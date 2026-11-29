@@ -99,13 +99,13 @@ function showLoginSuccessAndRedirect(
 ) {
     const nextPage = String(destination || "").split(/[?#]/)[0].replace(/^\.\//, "");
     // One dashboard per cohort: the shared dashboard for A/L students, and the
-    // separate Grade 10 / Grade 11 dashboards (in dashboards/grade-10/ and
-    // dashboards/grade-11/) for those cohorts. Each target carries its own
-    // cache-busting query so browsers fetch the current file.
+    // separate Grade 10 / Grade 11 dashboards (in grade-10/ and grade-11/)
+    // for those cohorts. Each target carries its own cache-busting query so
+    // browsers fetch the current file.
     const dashboardTargets = {
         "dashboard.html": "./dashboard.html?lms-ui=20261129-lmt-dashboard",
-        "dashboard-grade10.html": "./dashboards/grade-10/dashboard.html?v=lmt-20261129",
-        "dashboard-grade11.html": "./dashboards/grade-11/dashboard.html?v=lmt-20261129"
+        "dashboard-grade10.html": "./grade-10/dashboard.html?v=lmt-20261129",
+        "dashboard-grade11.html": "./grade-11/dashboard.html?v=lmt-20261129"
     };
     const isDashboardPage = Object.prototype.hasOwnProperty.call(dashboardTargets, nextPage);
     if (isDashboardPage) persistInstalledLmsStudentSession();
