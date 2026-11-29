@@ -1,42 +1,10 @@
 <!doctype html>
-<html lang="en" class="student-glass-ui lms-brand-glass">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0b1020">
-  <title>Model Paper Answers | Dr. Sandaruwan LMS</title>
-  <link rel="stylesheet" href="./student-glass-ui.css?v=25">
-  <style>
-    body.answers-hub-page{min-height:100vh;background:linear-gradient(145deg,#edf8fc,#e5f3f9 55%,#f7fbfd);color:#173a51}
-    .answers-shell{width:min(900px,calc(100% - 28px));margin:24px auto 116px}
-    .answers-heading{margin:0 0 18px;padding:21px;border:1px solid rgba(255,255,255,.96);border-radius:22px;background:linear-gradient(135deg,#fff,#e7f5fb);box-shadow:0 13px 30px rgba(39,104,134,.09)}
-    .answers-eyebrow{color:#4b91af;font-size:9px;font-weight:900;letter-spacing:1.4px}
-    .answers-heading h1{margin:7px 0 5px;color:#1b4058;font-size:clamp(22px,4vw,30px);font-weight:950;letter-spacing:-.7px}
-    .answers-heading p{margin:0;color:#69879a;font-size:11px;line-height:1.55}
-    .answers-group{display:grid;gap:10px}
-    .answers-group-title{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px 2px}
-    .answers-group-title h2{margin:0;color:#264c65;font-size:13px;font-weight:900}
-    .answers-group-title span{color:#7794a5;font-size:9px;font-weight:750}
-    .answer-row{display:flex;align-items:center;gap:12px;min-width:0;padding:13px;border:1px solid rgba(255,255,255,.98);border-radius:16px;background:linear-gradient(145deg,rgba(255,255,255,.97),rgba(238,248,252,.95));box-shadow:0 8px 20px rgba(39,104,134,.075);animation:answer-rise .28s ease both}
-    .answer-icon{width:38px;height:38px;flex:0 0 38px;display:grid;place-items:center;border:1px solid #d5eaf2;border-radius:12px;background:#e8f6fb;color:#3289ad;font-size:17px}
-    .answer-copy{min-width:0;flex:1}
-    .answer-copy strong{display:block;color:#20445b;font-size:11px;font-weight:900;line-height:1.35}
-    .answer-copy small{display:block;margin-top:4px;color:#7792a3;font-size:9px;line-height:1.4}
-    .answer-links{display:flex;align-items:center;flex-wrap:wrap;justify-content:flex-end;gap:6px}
-    .answer-link{display:inline-flex;align-items:center;justify-content:center;min-height:33px;padding:0 10px;border:1px solid #c8e5f0;border-radius:10px;background:linear-gradient(135deg,#eff9fc,#dff2f9);color:#267fa5;font-size:9px;font-weight:900;text-decoration:none;white-space:nowrap}
-    .answer-link.primary{border-color:#4da8cf;background:linear-gradient(135deg,#5bb4d9,#318fbf);color:#fff;box-shadow:0 5px 12px rgba(45,139,184,.15)}
-    .answers-note{margin-top:13px;padding:11px 13px;border:1px solid #d8eaf1;border-radius:13px;background:rgba(255,255,255,.64);color:#718d9e;font-size:9px;line-height:1.55}
-    .answers-empty{padding:20px;border:1px dashed #bfdce8;border-radius:16px;background:rgba(255,255,255,.6);color:#6f8b9d;font-size:11px;text-align:center}
-    @keyframes answer-rise{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
-    @media(max-width:560px){
-      .answers-shell{margin:15px auto 108px}
-      .answers-heading{padding:16px;border-radius:18px}
-      .answer-row{align-items:flex-start;flex-wrap:wrap;padding:11px}
-      .answer-links{width:100%;padding-left:50px;justify-content:flex-start}
-      .answer-link{flex:1}
-    }
-    @media(prefers-reduced-motion:reduce){.answer-row{animation:none}}
-  </style>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="theme-color" content="#060708" />
 <script id="lms-app-access-guard">
 (function(){
   if (sessionStorage.getItem("loggedIn") !== "true") {
@@ -44,43 +12,732 @@
   }
 })();
 </script>
-  <link id="lms-brand-glass-theme-stylesheet" rel="stylesheet" href="./brand-glass-theme.css?v=7">
-</head>
-<body class="dark-mode answers-hub-page">
-<header class="shared-mobile-header" aria-label="Student portal header">
-  <a class="shared-header-brand" href="dashboard.html" aria-label="Dr. Sandaruwan LMS home">
-    <img src="./icons/dr-sandaruwan-lms-192.png?v=approved-2026-11-21" alt="">
-    <span><strong>Dr. Sandaruwan LMS</strong><small>STUDENT PORTAL</small></span>
-  </a>
-  <a class="shared-header-action" href="announcements.html" aria-label="Announcements"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 7-3 9h18c0-2-3-2-3-9"></path><path d="M10 21h4"></path></svg></a>
-  <span class="shared-header-student" aria-label="Student">S</span>
-  <a class="shared-header-action" href="index.html" aria-label="Log out"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"></path><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"></path></svg></a>
-</header>
-<main class="answers-shell">
-  <section class="answers-heading">
-    <span class="answers-eyebrow">STUDENT ANSWER LIBRARY</span>
-    <h1 id="answersTitle">Model Paper Answers</h1>
-    <p id="answersDescription">Choose the answer set for your current study programme.</p>
-  </section>
-  <section id="answersList" class="answers-group" aria-live="polite">
-    <div class="answers-empty">Loading your answer resources…</div>
-  </section>
-  <p class="answers-note" id="answersNote">Only answer resources assigned to your student grade are shown here.</p>
-</main>
-<nav class="shared-bottom-nav" aria-label="Student navigation">
-  <a href="dashboard.html"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.5"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.5"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.5"/></svg><span>Dashboard</span></a>
-  <a class="active" href="my-program.html" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 1 4 17.5z"/><path d="M4 17.5A2.5 2.5 0 0 1 6.5 15H20M8 7h8M8 10.5h8"/></svg><span>Study</span></a>
-  <a class="shared-floating-teacher" href="dashboard.html#study-buddy" aria-label="Open AI Study Buddy"><img src="https://raw.githubusercontent.com/drsandaruwanperera/drsandaruwanperera.github.io/main/assets/sir-photo.png" alt="Dr. Sandaruwan"></a>
-  <a href="progress.html"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V12M10 19.5V5M16 19.5V9M22 19.5V3.5"/><path d="M3 20.5h18"/></svg><span>Results</span></a>
-  <details class="shared-more-menu">
-    <summary aria-label="More student pages" aria-expanded="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"/></svg><span>More</span></summary>
-    <div class="shared-more-panel">
-      <a href="announcements.html"><span aria-hidden="true">◉</span> Announcements</a>
-      <a href="support.html"><span aria-hidden="true">✚</span> Support Team</a>
-      <a href="profile.html"><span aria-hidden="true">◎</span> Profile</a>
+    <link rel="icon" href="data:," />
+    <title>Model Paper Answers | Dr. Sandaruwan LMS</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0b0d;
+        --bg-outer: #060708;
+        --surface: #17181d;
+        --surface-2: #1f2027;
+        --surface-3: #26272f;
+        --line: #282931;
+        --text: #f5f5f7;
+        --muted: #a2a6b0;
+        --muted-2: #767b87;
+        --lime: #a6ff2e;
+        --navy-1: #16336e;
+        --navy-2: #0d2150;
+        --navy-3: #081633;
+        --pill-light: #ececf1;
+        --radius-lg: 28px;
+        --radius-md: 22px;
+        --radius-sm: 16px;
+        --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+        --shadow-hero: 0 24px 50px rgba(2, 10, 34, 0.65);
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg-outer);
+        color: var(--text);
+        font-family: "Manrope", "Noto Sans Sinhala", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        min-height: 44px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      h1, h2, h3, p { margin: 0; }
+      svg { display: block; }
+      button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+
+      /* ---------- App column (phone-app feel, centred on desktop) ---------- */
+      .app {
+        max-width: 480px;
+        margin: 0 auto;
+        background: var(--bg);
+        min-height: 100dvh;
+        position: relative;
+        box-shadow: 0 0 0 1px #1b1c21, 0 0 80px rgba(0, 0, 0, 0.6);
+      }
+      main { padding-bottom: 128px; }
+
+      /* ---------- Top bar ---------- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 20px 4px;
+      }
+      .brand { line-height: 1.05; }
+      .brand .brand-name { font-weight: 800; font-size: 17px; letter-spacing: 0.01em; }
+      .brand .brand-name span { color: var(--lime); }
+      .brand .brand-sub {
+        font-size: 10px; font-weight: 700; letter-spacing: 0.32em;
+        color: var(--muted); margin-top: 3px;
+      }
+      .icon-btn {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--surface-2);
+        display: grid; place-items: center;
+        position: relative; flex: none;
+      }
+      .icon-btn .dot {
+        position: absolute; top: 11px; right: 12px;
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--lime); border: 2px solid var(--surface-2);
+      }
+
+      /* ---------- Greeting + cohort switcher ---------- */
+      .greeting { padding: 18px 20px 0; }
+      .greeting h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; }
+      .greeting .date { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--muted); }
+      .cohort-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+      .chip {
+        padding: 8px 14px; border-radius: 999px;
+        background: var(--surface-2); color: var(--muted);
+        font-size: 13px; font-weight: 700;
+        min-height: 38px;
+        display: inline-flex; align-items: center;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+      .chip.on { background: var(--lime); color: #131a05; }
+
+      /* ---------- Hero card ---------- */
+      .hero {
+        margin: 20px 20px 0;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(140deg, var(--navy-1) 0%, var(--navy-2) 52%, var(--navy-3) 100%);
+        box-shadow: var(--shadow-hero);
+        padding: 24px 22px 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background:
+          linear-gradient(115deg, transparent 55%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.05) 68%, transparent 68%),
+          linear-gradient(115deg, transparent 74%, rgba(166,255,46,0.07) 74%, rgba(166,255,46,0.07) 84%, transparent 84%);
+        pointer-events: none;
+      }
+      .hero > * { position: relative; }
+      .hero-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .hero-badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: var(--lime); color: #131a05;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+        border-radius: 999px; padding: 7px 12px;
+        white-space: nowrap; flex: none;
+      }
+      .hero-badge .bdot { width: 7px; height: 7px; border-radius: 50%; background: #131a05; }
+      .hero-eyebrow {
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.22em;
+        color: rgba(200, 214, 250, 0.75);
+        text-align: right;
+      }
+      .hero-si {
+        margin-top: 22px;
+        font-family: "Noto Sans Sinhala", "Manrope", sans-serif;
+        font-size: 19px; font-weight: 700; line-height: 1.5;
+        color: #ffffff;
+      }
+      .hero-title {
+        margin-top: 8px;
+        font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.14;
+        max-width: 340px;
+      }
+      .hero-desc {
+        margin-top: 12px;
+        font-size: 14.5px; font-weight: 600; line-height: 1.5;
+        color: rgba(225, 232, 250, 0.82);
+        max-width: 350px;
+      }
+      .hero-motto {
+        margin-top: 16px;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.3em;
+        color: var(--lime);
+      }
+      .hero-actions {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        padding-top: 16px;
+      }
+      .hero-cta {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-size: 16px; font-weight: 800;
+        padding: 6px 6px 6px 0;
+      }
+      .hero-cta .plus {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: var(--lime); color: #131a05;
+        display: grid; place-items: center;
+      }
+      .hero-link {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 15.5px; font-weight: 700;
+        color: rgba(240, 244, 255, 0.95);
+        padding: 10px 2px;
+      }
+
+      /* ---------- Milestone / countdown shell ---------- */
+      .mile-shell {
+        margin: 18px 20px 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 20px 18px;
+      }
+      .mile-kicker {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em;
+        color: var(--lime);
+      }
+      .mile-kicker .pulse {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--lime);
+        animation: pulse 1.8s ease-in-out infinite; flex: none;
+      }
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(166, 255, 46, 0.45); }
+        50% { box-shadow: 0 0 0 6px rgba(166, 255, 46, 0); }
+      }
+      .mile-lead { margin-top: 12px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+      .mile-window { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+      .mile-window b { color: var(--text); }
+      .countdown { display: flex; gap: 10px; margin-top: 16px; }
+      .cd-box {
+        flex: 1;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 10px 4px 8px;
+        text-align: center;
+      }
+      .cd-box .num { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+      .cd-box .lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); margin-top: 2px; }
+      .mile-notice {
+        margin-top: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.55;
+      }
+
+      /* ---------- Sections ---------- */
+      .section-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 28px 20px 14px;
+      }
+      .section-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+      .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
+      .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
+      a.study-card, a.row { text-decoration: none; color: inherit; }
+      .study-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        padding: 16px;
+        text-align: left;
+        min-height: 0;
+        display: flex; flex-direction: column;
+      }
+      .study-card.hl { border-color: rgba(166, 255, 46, 0.55); }
+      .study-card .ic {
+        width: 46px; height: 46px; border-radius: 14px;
+        background: var(--surface-3);
+        display: grid; place-items: center;
+        color: var(--lime);
+      }
+      .study-card.hl .ic { background: var(--lime); color: #131a05; }
+      .study-card h3 { font-size: 15.5px; font-weight: 800; line-height: 1.3; margin-top: 12px; }
+      .study-card p { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+      .study-card .go {
+        display: inline-flex; align-items: center; gap: 5px;
+        margin-top: auto; padding-top: 12px;
+        font-size: 13px; font-weight: 800; color: var(--lime);
+      }
+      .start-tag {
+        display: inline-block; align-self: flex-start;
+        font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+        background: rgba(166, 255, 46, 0.14); color: var(--lime);
+        border-radius: 999px; padding: 4px 9px; margin-top: 10px;
+      }
+
+      /* ---------- Study Buddy ---------- */
+      .buddy-card {
+        margin: 14px 20px 0;
+        border-radius: var(--radius-md);
+        background: linear-gradient(120deg, #1b2b12, #141a10 70%);
+        border: 1px solid rgba(166, 255, 46, 0.35);
+        padding: 18px;
+      }
+      .buddy-head { display: flex; align-items: center; gap: 14px; }
+      .buddy-head .ai-ic {
+        width: 44px; height: 44px; border-radius: 50%;
+        background: var(--lime); color: #131a05;
+        display: grid; place-items: center; flex: none;
+      }
+      .buddy-head h3 { font-size: 16.5px; font-weight: 800; }
+      .buddy-head p { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+      .prompt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .prompt-chip {
+        border: 1px solid rgba(166, 255, 46, 0.4);
+        background: rgba(166, 255, 46, 0.07);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 13.5px; font-weight: 700;
+        min-height: 40px;
+        text-align: left;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+      .prompt-chip.on { background: var(--lime); color: #131a05; border-color: var(--lime); }
+
+      /* ---------- Generic views ---------- */
+      .view { display: none; }
+      .view.active { display: block; animation: viewIn 0.28s ease both; }
+      @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .view-title { padding: 22px 20px 4px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+      .view-sub { padding: 4px 20px 0; font-size: 14.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+
+      .list-card {
+        margin: 16px 20px 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .row {
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 18px;
+        width: 100%;
+        text-align: left;
+        min-height: 0;
+      }
+      .row + .row { border-top: 1px solid var(--line); }
+      .row .r-ic {
+        width: 44px; height: 44px; border-radius: 13px;
+        background: var(--surface-3); color: var(--lime);
+        display: grid; place-items: center; flex: none;
+      }
+      .row .r-main { flex: 1; min-width: 0; }
+      .row .r-title { font-size: 16px; font-weight: 800; display: block; }
+      .row .r-sub { font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.4; display: block; }
+      .row .r-arrow { color: #e0654f; flex: none; }
+      .row .r-arrow.grey { color: var(--muted-2); }
+
+      .search-bar {
+        margin: 16px 20px 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        display: flex; align-items: center; gap: 12px;
+        padding: 8px 8px 8px 20px;
+        min-height: 60px;
+        width: calc(100% - 40px);
+        text-align: left;
+        box-shadow: var(--shadow-card);
+      }
+      .search-bar .sb-txt { flex: 1; min-width: 0; }
+      .search-bar .sb-q { font-size: 16.5px; font-weight: 800; display: block; }
+      .search-bar .sb-from { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+      .search-bar .sb-go {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--lime); color: #131a05;
+        display: grid; place-items: center; flex: none;
+      }
+
+      .empty-card {
+        margin: 16px 20px 0;
+        background: var(--surface);
+        border: 1px dashed #3a3b45;
+        border-radius: var(--radius-md);
+        padding: 26px 20px;
+        text-align: center;
+      }
+      .empty-card .e-ic {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--surface-3); color: var(--lime);
+        display: grid; place-items: center; margin: 0 auto;
+      }
+      .empty-card h3 { font-size: 16.5px; font-weight: 800; margin-top: 14px; }
+      .empty-card p { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.55; margin-top: 6px; }
+
+      /* ---------- Profile ---------- */
+      .profile-hero {
+        background: linear-gradient(150deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+        position: relative;
+        overflow: hidden;
+        padding: 26px 20px 26px;
+      }
+      .profile-hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background:
+          linear-gradient(115deg, transparent 58%, rgba(255,255,255,0.05) 58%, rgba(255,255,255,0.05) 72%, transparent 72%),
+          linear-gradient(115deg, transparent 80%, rgba(166,255,46,0.08) 80%, rgba(166,255,46,0.08) 90%, transparent 90%);
+        pointer-events: none;
+      }
+      .profile-hero .ph-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; }
+      .profile-hero h2 { font-size: 27px; font-weight: 800; letter-spacing: -0.01em; }
+      .ph-brand { text-align: right; line-height: 1.05; }
+      .ph-brand .b1 { font-weight: 800; font-size: 13px; }
+      .ph-brand .b1 span { color: var(--lime); }
+      .ph-brand .b2 { font-size: 8.5px; font-weight: 700; letter-spacing: 0.3em; color: rgba(230,236,255,0.7); margin-top: 2px; }
+      .ph-id { display: flex; gap: 16px; align-items: center; margin-top: 22px; position: relative; }
+      .avatar {
+        width: 84px; height: 84px; border-radius: 50%;
+        background: #f4f6ff; color: var(--navy-2);
+        display: grid; place-items: center;
+        font-size: 30px; font-weight: 800;
+        border: 3px solid rgba(255, 255, 255, 0.35);
+        flex: none;
+      }
+      .ph-id .p-name { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+      .ph-id .p-line { font-size: 15px; font-weight: 700; color: rgba(235,240,255,0.92); margin-top: 5px; }
+      .ph-id .p-sub { font-size: 14px; font-weight: 600; color: rgba(215,222,245,0.72); margin-top: 2px; }
+      .edit-btn {
+        margin-top: 22px; position: relative;
+        width: 100%;
+        background: #f7f8ff; color: var(--navy-2);
+        border-radius: 999px;
+        padding: 16px;
+        font-size: 16.5px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 56px;
+      }
+      .group-title { padding: 26px 20px 0; font-size: 20px; font-weight: 800; }
+
+      /* ---------- Bottom pill nav ---------- */
+      .tabbar-wrap {
+        position: fixed;
+        left: 50%; transform: translateX(-50%);
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        width: min(480px, calc(100% - 24px));
+        z-index: 50;
+      }
+      .tabbar {
+        background: rgba(30, 31, 38, 0.92);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid #33343e;
+        border-radius: 999px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+        display: flex;
+        padding: 6px;
+        gap: 2px;
+      }
+      .tab {
+        flex: 1;
+        border-radius: 999px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px;
+        padding: 9px 2px 8px;
+        color: #b9bcc6;
+        font-size: 11.5px; font-weight: 700;
+        min-height: 58px;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .tab.on { background: var(--pill-light); color: #131318; }
+
+      /* ---------- Desktop sidebar (hidden on phone) ---------- */
+      .sidebar { display: none; }
+
+      /* ---------- Desktop layout ≥1024px ---------- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: flex; flex-direction: column;
+          position: fixed; left: 0; top: 0; bottom: 0;
+          width: 280px; z-index: 60;
+          background: #101116;
+          border-right: 1px solid var(--line);
+          padding: 28px 20px 22px;
+        }
+        .side-brand { line-height: 1.05; padding: 2px 8px 0; }
+        .side-brand .brand-name { font-weight: 800; font-size: 19px; letter-spacing: 0.01em; }
+        .side-brand .brand-name span { color: var(--lime); }
+        .side-brand .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.32em; color: var(--muted); margin-top: 4px; }
+        .side-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 38px; }
+        .side-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; color: var(--muted-2); padding: 0 16px 8px; }
+        .side-btn {
+          display: flex; align-items: center; gap: 14px;
+          width: 100%; text-align: left;
+          padding: 12px 16px; border-radius: 14px;
+          color: #b9bcc6; font-size: 15.5px; font-weight: 700;
+          min-height: 52px;
+          transition: background 0.18s ease, color 0.18s ease;
+        }
+        .side-btn:hover { background: var(--surface-2); color: var(--text); }
+        .side-btn.on { background: var(--pill-light); color: #131318; }
+        .side-cohorts { margin-top: 30px; }
+        .side-chip-col { display: flex; flex-direction: column; gap: 6px; }
+        .side-chip-col .chip { justify-content: flex-start; padding: 10px 16px; font-size: 14px; min-height: 44px; border-radius: 14px; }
+        .side-student {
+          margin-top: auto;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-md);
+          padding: 16px;
+          display: flex; align-items: center; gap: 12px;
+        }
+        .side-student .s-av {
+          width: 44px; height: 44px; border-radius: 50%; flex: none;
+          background: #f4f6ff; color: var(--navy-2);
+          display: grid; place-items: center; font-size: 17px; font-weight: 800;
+        }
+        .side-student .s-name { font-size: 14.5px; font-weight: 800; line-height: 1.25; display: block; }
+        .side-student .s-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 1px; display: block; }
+        .side-ai {
+          margin-top: 12px; width: 100%;
+          border-radius: var(--radius-md);
+          background: linear-gradient(120deg, #1b2b12, #141a10 70%);
+          border: 1px solid rgba(166, 255, 46, 0.35);
+          padding: 14px 16px;
+          display: flex; align-items: center; gap: 12px; text-align: left;
+        }
+        .side-ai .ai-ic {
+          width: 38px; height: 38px; border-radius: 50%; flex: none;
+          background: var(--lime); color: #131a05; display: grid; place-items: center;
+        }
+        .side-ai h3 { font-size: 14.5px; font-weight: 800; }
+        .side-ai p { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+
+        .app { max-width: none; margin: 0 0 0 280px; box-shadow: none; min-height: 100dvh; }
+        .tabbar-wrap { display: none; }
+        main { padding-bottom: 0; }
+        .view { max-width: 1220px; margin: 0 auto; padding: 0 44px 56px; }
+
+        .topbar { padding: 26px 0 4px; justify-content: flex-end; }
+        .topbar .brand { display: none; }
+        .greeting { padding: 10px 0 0; }
+        .greeting h1 { font-size: 42px; }
+        .greeting .date { font-size: 17px; }
+        .greeting .cohort-row { display: none; }
+        .chip { padding: 10px 18px; font-size: 14px; min-height: 42px; }
+
+        .hero { margin: 26px 0 0; padding: 36px 38px 28px; border-radius: 32px; }
+        .hero-si { font-size: 23px; margin-top: 26px; }
+        .hero-title { font-size: 46px; max-width: 620px; }
+        .hero-desc { font-size: 16.5px; max-width: 560px; }
+        .hero-eyebrow { font-size: 13px; }
+
+        .mile-shell { margin: 22px 0 0; padding: 26px 28px; border-radius: 32px; }
+        .mile-lead { font-size: 23px; }
+        .countdown { gap: 14px; max-width: 640px; }
+        .cd-box .num { font-size: 32px; }
+
+        .section-head { padding: 34px 0 16px; }
+        .section-head h2 { font-size: 24px; }
+        .study-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0; }
+        .study-grid.n1 { grid-template-columns: minmax(0, 420px); }
+        .study-grid.n2 { grid-template-columns: repeat(2, 1fr); }
+        .study-grid.n3 { grid-template-columns: repeat(3, 1fr); }
+        .study-card { padding: 20px; }
+        .study-card h3 { font-size: 16.5px; }
+        .buddy-card { margin: 18px 0 0; padding: 22px 24px; }
+        .buddy-head h3 { font-size: 18px; }
+
+        .view-title { padding: 34px 0 4px; font-size: 36px; }
+        .view-sub { padding: 4px 0 0; font-size: 16px; max-width: 640px; }
+        .list-card { margin: 20px 0 0; }
+        .row { padding: 18px 22px; }
+        .search-bar { margin: 20px 0 0; width: 100%; }
+        .empty-card { margin: 20px 0 0; padding: 34px 24px; }
+
+        .profile-hero { border-radius: 32px; margin-top: 28px; padding: 34px 38px 32px; }
+        .profile-hero h2 { font-size: 32px; }
+        .ph-id .p-name { font-size: 30px; }
+        .avatar { width: 96px; height: 96px; font-size: 34px; }
+        .group-title { padding: 30px 0 0; font-size: 22px; }
+      }
+
+      .btn-lime { display: inline-flex; align-items: center; gap: 8px; background: var(--lime); color: #131a05;
+        font-size: 15px; font-weight: 800; border-radius: 999px; padding: 12px 18px; min-height: 48px; }
+      .hero-idline { margin-top: 10px; font-size: 14px; font-weight: 600; color: rgba(225, 232, 250, 0.82); }
+      .hero-idline b { color: #fff; }
+      .info-card { margin: 18px 20px 0; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 20px; }
+      .info-head { display: flex; align-items: center; gap: 10px; }
+      .info-head .ic { width: 38px; height: 38px; border-radius: 12px; flex: none; background: rgba(166, 255, 46, 0.14);
+        color: var(--lime); display: grid; place-items: center; }
+      .info-head h3 { font-size: 16.5px; font-weight: 800; }
+      .info-card ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+      .info-card li { display: flex; gap: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; color: rgba(235, 240, 255, 0.88); }
+      .info-card li svg { flex: none; margin-top: 2px; color: var(--lime); }
+      footer { padding: 26px 20px 8px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted-2); }
+      .empty-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 800; color: var(--lime); text-decoration: none; }
+      .hero-actions { flex-wrap: wrap; gap: 12px; }
+      .hero-cta, .hero-link { text-decoration: none; }
+      .dash-label { margin-top: 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--muted); }
+      .dash-label b { color: var(--lime); }
+      @media (min-width: 1024px) {
+        .info-card { margin: 18px 0 0; }
+        footer { padding: 30px 0 0; text-align: left; }
+      }
+      @media (min-width: 1440px) {
+        .view { max-width: 1280px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mile-kicker .pulse { animation: none; }
+        .view.active { animation: none; }
+        .tab, .chip, .prompt-chip { transition: none; }
+      }
+      @media (max-width: 480px) {
+        .hero-eyebrow { font-size: 10px; letter-spacing: 0.16em; }
+        .hero-badge { font-size: 10.5px; padding: 7px 11px; }
+      }
+      @media (max-width: 360px) {
+        .greeting h1 { font-size: 29px; }
+        .hero-title { font-size: 27px; }
+        .study-grid { grid-template-columns: 1fr; }
+        .countdown { gap: 7px; }
+        .cd-box .num { font-size: 20px; }
+      }
+    
+
+      .answers-group { display: grid; gap: 10px; padding: 0 20px; }
+      .answers-group-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin: 0 2px 2px; }
+      .answers-group-title h2 { font-size: 14px; font-weight: 800; color: var(--text); }
+      .answers-group-title span { font-size: 11px; font-weight: 700; color: var(--muted); }
+      .answer-row { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 14px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: var(--shadow-card); animation: answer-rise .28s ease both; }
+      .answer-icon { width: 44px; height: 44px; flex: 0 0 44px; display: grid; place-items: center; border-radius: 13px; background: var(--surface-3); color: var(--lime); }
+      .answer-copy { min-width: 0; flex: 1; }
+      .answer-copy strong { display: block; font-size: 14.5px; font-weight: 800; line-height: 1.35; }
+      .answer-copy small { display: block; margin-top: 3px; font-size: 12px; font-weight: 600; color: var(--muted); line-height: 1.4; }
+      .answer-links { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: 6px; }
+      .answer-link { display: inline-flex; align-items: center; justify-content: center; min-height: 38px; padding: 0 12px; border-radius: 10px; border: 1px solid var(--line); background: var(--surface-2); color: var(--text); font-size: 12.5px; font-weight: 800; text-decoration: none; white-space: nowrap; }
+      .answer-link.primary { border-color: var(--lime); background: var(--lime); color: #131a05; }
+      .answers-note { margin: 14px 20px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.55; }
+      .answers-empty { padding: 22px 18px; border: 1px dashed #3a3b45; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: 13.5px; font-weight: 600; text-align: center; line-height: 1.55; }
+      @keyframes answer-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
+      .avatar-btn { width: 46px; height: 46px; border-radius: 50%; background: #f4f6ff; color: var(--navy-2); display: grid; place-items: center; font-size: 17px; font-weight: 800; flex: none; text-decoration: none; }
+      .more-panel { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); width: min(480px, calc(100% - 24px)); background: rgba(30,31,38,.97); border: 1px solid #33343e; border-radius: 22px; box-shadow: 0 18px 44px rgba(0,0,0,.6); padding: 8px; z-index: 51; }
+      .more-panel.open { display: block; }
+      .more-panel a { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px; font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; }
+      .more-panel a:hover { background: var(--surface-2); }
+      @media (max-width: 560px) {
+        .answer-row { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
+        .answer-links { width: 100%; padding-left: 56px; justify-content: flex-start; }
+        .answer-link { flex: 1; }
+      }
+      @media (min-width: 1024px) {
+        .answers-group { padding: 0; }
+        .answers-note { margin: 16px 0 0; }
+      }
+      @media (prefers-reduced-motion: reduce) { .answer-row { animation: none; } }
+
+    </style>
+  </head>
+<body>
+    <!-- LMT-style Model Paper Answers (live). Structure + ids preserved from the
+         live page: #answersTitle, #answersDescription, #answersList, #answersNote.
+         Cohort content is rendered by the inline script below (verbatim from the
+         live page, with the Grade 10 answer links fixed to grade-10/).
+         NOT loaded on this page (deliberate): student-glass-ui.css,
+         brand-glass-theme.css, student-glass-ui.js, brand-glass-runtime.js and
+         christmas-theme.js — the first two inject the old light theme, and the
+         scripts inject the old light header/bottom-nav into the DOM. -->
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="side-brand">
+        <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
+        <div class="brand-sub">STUDENT PORTAL</div>
+      </div>
+      <nav class="side-nav" aria-label="Main">
+        <p class="side-lbl">MENU</p>
+        <a class="side-btn" href="dashboard.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></a>
+        <a class="side-btn on" href="my-program.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Study</span></a>
+        <a class="side-btn" href="progress.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v-4M12 17V7M17 13v-2"/></svg><span>Results</span></a>
+        <a class="side-btn" href="profile.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Profile</span></a>
+      </nav>
+      <div class="side-cohorts">
+        <p class="side-lbl">YOUR PROGRAMME</p>
+        <div class="side-chip-col"><span class="chip on">Model Paper Answers</span></div>
+      </div>
+      <div class="side-student">
+        <span class="s-av" aria-hidden="true">S</span>
+        <span><span class="s-name">Student</span><span class="s-sub">Model Paper Answers</span></span>
+      </div>
+      <a class="side-ai" href="dashboard.html#study-buddy">
+        <span class="ai-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+        <span><h3>Ask Study AI</h3><p>Your study buddy, ready when you are.</p></span>
+      </a>
+    </aside>
+    <div class="app">
+      <main>
+        <section class="view active" aria-label="Model Paper Answers">
+          <header class="topbar">
+            <div class="brand">
+              <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
+              <div class="brand-sub">STUDENT PORTAL</div>
+            </div>
+            <div style="display:flex;align-items:center;gap:10px;">
+              <a class="icon-btn" href="announcements.html" aria-label="Announcements"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" aria-hidden="true"></span></a>
+              <a class="avatar-btn" href="profile.html" aria-label="Student profile">S</a>
+              <a class="icon-btn" href="index.html" aria-label="Log out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></a>
+            </div>
+          </header>
+          <div class="hero">
+            <div class="hero-toprow">
+              <span class="hero-badge"><span class="bdot" aria-hidden="true"></span>STUDENT ANSWER LIBRARY</span>
+              <p class="hero-eyebrow">MODEL PAPER ANSWERS</p>
+            </div>
+            <p class="hero-si">ඔබගේ ඉගෙනුම් ගමන, එකම තැනකින්</p>
+            <h1 class="hero-title" id="answersTitle">Model Paper Answers</h1>
+            <p class="hero-desc" id="answersDescription">Choose the answer set for your current study programme.</p>
+            <p class="hero-motto">LEARN. RANK. RISE.</p>
+            <div class="hero-actions">
+              <div class="cohort-row" style="margin-top:0;" aria-label="Your programme">
+                <span class="chip on" data-cohort="grade10">Grade 10</span>
+                <span class="chip" data-cohort="grade11">Grade 11</span>
+                <span class="chip" data-cohort="al2028">A/L 2028</span>
+              </div>
+            </div>
+          </div>
+          <div class="section-head"><h2>Your answer sets</h2><span class="sh-sub" id="answersCount"></span></div>
+          <section id="answersList" class="answers-group" aria-live="polite">
+            <div class="answers-empty">Loading your answer resources…</div>
+          </section>
+          <p class="answers-note" id="answersNote">Only answer resources assigned to your student grade are shown here.</p>
+          <div class="buddy-card">
+            <div class="buddy-head">
+              <span class="ai-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
+              <div><h3>Ask Study AI</h3><p>Stuck on an answer? Ask your study buddy to explain it.</p></div>
+            </div>
+            <div class="prompt-chips">
+              <a class="prompt-chip" href="dashboard.html#study-buddy">Explain an answer</a>
+              <a class="prompt-chip" href="dashboard.html#study-buddy">How can I improve my marks?</a>
+            </div>
+          </div>
+          <footer>© 2026 Student Assessment Portal</footer>
+        </section>
+      </main>
     </div>
-  </details>
-</nav>
+    <div class="more-panel" id="morePanel" aria-label="More student pages">
+      <a href="announcements.html">Announcements</a>
+      <a href="support.html">Support Team</a>
+      <a href="profile.html">Profile</a>
+    </div>
+    <div class="tabbar-wrap"><nav class="tabbar" aria-label="Student navigation">
+      <a class="tab" href="dashboard.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></a>
+      <a class="tab on" href="my-program.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Study</span></a>
+      <a class="tab" href="progress.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v-4M12 17V7M17 13v-2"/></svg><span>Results</span></a>
+      <button class="tab" type="button" id="moreTab" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>More</span></button>
+    </nav></div>
 <script>
 (function(){
   if (sessionStorage.getItem("loggedIn") !== "true") {
@@ -110,19 +767,27 @@
   }
 
   const list = document.getElementById("answersList");
+  const countEl = document.getElementById("answersCount");
+  document.querySelectorAll("[data-cohort]").forEach(function (chip) {
+    chip.classList.toggle("on", chip.getAttribute("data-cohort") === cohort);
+  });
   const title = document.getElementById("answersTitle");
   const description = document.getElementById("answersDescription");
   const note = document.getElementById("answersNote");
   const name = String(sessionStorage.getItem("studentName") || "Student").trim().split(/\s+/)[0] || "Student";
-  const avatar = document.querySelector(".shared-header-student");
-  if (avatar) { avatar.textContent = name.charAt(0).toUpperCase(); avatar.setAttribute("aria-label", "Student " + name); }
+  document.querySelectorAll(".shared-header-student, .avatar-btn, .s-av").forEach(function (el) {
+    el.textContent = name.charAt(0).toUpperCase();
+    el.setAttribute("aria-label", "Student " + name);
+  });
+
+  const DOC_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>';
 
   function row(heading, sub, links) {
     const article = document.createElement("article");
     article.className = "answer-row";
     const icon = document.createElement("span");
     icon.className = "answer-icon";
-    icon.textContent = "📝";
+    icon.innerHTML = DOC_ICON;
     const copy = document.createElement("span");
     copy.className = "answer-copy";
     const strong = document.createElement("strong");
@@ -154,10 +819,11 @@
     for (let paper = 1; paper <= 4; paper++) {
       const no = String(paper).padStart(2, "0");
       list.appendChild(row("Term 2 · Model Paper " + no, "Grade 10 official answers", [
-        {label:"Answer Scheme",primary:true,href:"grade10-answer.html?term=2&paper="+paper},
-        {label:"MCQ Answer",href:"grade10-answer.html?term=2&paper="+paper+"&type=mcq"}
+        {label:"Answer Scheme",primary:true,href:"grade-10/grade10-answer.html?term=2&paper="+paper},
+        {label:"MCQ Answer",href:"grade-10/grade10-answer.html?term=2&paper="+paper+"&type=mcq"}
       ]));
     }
+    if (countEl) countEl.textContent = "Paper 01\u201304";
     note.textContent = "Only papers with answer files currently published in the LMS are listed.";
   } else if (cohort === "al2028") {
     title.textContent = "A/L 2028 Model Paper Answers";
@@ -179,12 +845,23 @@
         {label:"Part B",href:"grade-11/grade11-answer.html?file="+encodeURIComponent(base+"-part-b.pdf")+"&title="+encodeURIComponent("TOP Ranking Paper "+no+" — Part B")}
       ]));
     }
+    if (countEl) countEl.textContent = "Paper 01\u201304";
     note.textContent = "Answer PDFs are opened in the LMS document viewer.";
   }
 })();
+
 </script>
-<script defer src="./student-glass-ui.js?v=8"></script>
-<script type="module" src="./christmas-theme.js?v=20261121-dashboard-contrast7"></script>
-<script defer src="./brand-glass-runtime.js?v=8"></script>
-</body>
+    <script>
+      // "More" sheet toggle for the pill bottom nav.
+      (function () {
+        var moreTab = document.getElementById("moreTab");
+        var morePanel = document.getElementById("morePanel");
+        if (!moreTab || !morePanel) return;
+        moreTab.addEventListener("click", function () {
+          var open = morePanel.classList.toggle("open");
+          moreTab.setAttribute("aria-expanded", open ? "true" : "false");
+        });
+      })();
+    </script>
+  </body>
 </html>
