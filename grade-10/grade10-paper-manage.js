@@ -4,7 +4,7 @@ import {
     doc,
     getDoc,
     setDoc
-} from "./firebase.js";
+} from "../firebase.js";
 
 import {
     ref,

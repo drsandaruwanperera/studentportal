@@ -246,6 +246,7 @@
       .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
       .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
       a.study-card, a.row { text-decoration: none; color: inherit; }
+      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn { text-decoration: none; }
       .study-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -747,7 +748,7 @@
   let cohort = "";
   if (rawType.includes("grade10") || rawType === "g10" || rawGrade.includes("grade10") || rawGrade === "10") cohort = "grade10";
   else if (rawType.includes("grade11") || rawType === "g11" || rawGrade.includes("grade11") || rawGrade === "11") cohort = "grade11";
-  else if (/^\\d{5}$/.test(studentId)) {
+  else if (/^\d{5}$/.test(studentId)) {
     const value = Number(studentId);
     if (value >= 27000 && value <= 27999) cohort = "grade10";
     else if (value >= 26000 && value <= 26999) cohort = "grade11";
