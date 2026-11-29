@@ -12,7 +12,7 @@ if (
 ) {
 
     window.location.replace(
-        "../../index.html"
+        "../index.html"
     );
 
 }
@@ -62,7 +62,7 @@ import {
     getDoc,
     updateDoc,
     onSnapshot
-} from "../../firebase.js";
+} from "../firebase.js";
 
 
 // =====================================================
@@ -323,7 +323,7 @@ const idleChecker =
 
 
                 window.location.replace(
-                    "../../index.html"
+                    "../index.html"
                 );
 
             }
@@ -438,7 +438,7 @@ if (logoutBtn) {
             // ---------------------------------------------
 
             window.location.replace(
-                "../../index.html"
+                "../index.html"
             );
 
         }
