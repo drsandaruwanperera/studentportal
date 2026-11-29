@@ -1,248 +1,742 @@
 <!doctype html>
 <html lang="en">
-<head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-<meta name="color-scheme" content="dark" />
-<link rel="icon" href="data:," />
-<title>Grade 10 Student Portal</title>
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@600;700&display=swap" rel="stylesheet" />
-<style>
-  :root{
-    --bg:#0a0b0d; --bg-outer:#060708; --surface:#17181d; --surface-2:#1f2027;
-    --line:#282931; --text:#f5f5f7; --muted:#a2a6b0; --muted-2:#767b87;
-    --lime:#a6ff2e; --navy-1:#16336e; --navy-2:#0d2150; --navy-3:#081633;
-    --pill-light:#ececf1; --radius-lg:28px; --radius-md:22px; --radius-sm:16px;
-    --shadow-card:0 18px 40px rgba(0,0,0,.45); --shadow-hero:0 24px 50px rgba(2,10,34,.65);
-  }
-  *{box-sizing:border-box}
-  html{-webkit-text-size-adjust:100%}
-  body{margin:0;background:var(--bg-outer);color:var(--text);
-    font-family:"Manrope","Noto Sans Sinhala",system-ui,-apple-system,"Segoe UI",sans-serif;
-    -webkit-font-smoothing:antialiased}
-  h1,h2,h3,p{margin:0}
-  a{color:inherit;text-decoration:none}
-  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
-  button:focus-visible,a:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
-  svg{display:block}
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="dark" />
+    <link rel="icon" href="data:," />
+    <title>Grade 10 Student Portal</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=Noto+Sans+Sinhala:wght@600;700&display=swap" rel="stylesheet" />
+    <style>
+      :root {
+        --bg: #0a0b0d;
+        --bg-outer: #060708;
+        --surface: #17181d;
+        --surface-2: #1f2027;
+        --surface-3: #26272f;
+        --line: #282931;
+        --text: #f5f5f7;
+        --muted: #a2a6b0;
+        --muted-2: #767b87;
+        --lime: #a6ff2e;
+        --navy-1: #16336e;
+        --navy-2: #0d2150;
+        --navy-3: #081633;
+        --pill-light: #ececf1;
+        --radius-lg: 28px;
+        --radius-md: 22px;
+        --radius-sm: 16px;
+        --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+        --shadow-hero: 0 24px 50px rgba(2, 10, 34, 0.65);
+      }
+      * { box-sizing: border-box; }
+      html { -webkit-text-size-adjust: 100%; }
+      body {
+        margin: 0;
+        background: var(--bg-outer);
+        color: var(--text);
+        font-family: "Manrope", "Noto Sans Sinhala", system-ui, -apple-system, "Segoe UI", sans-serif;
+        -webkit-font-smoothing: antialiased;
+      }
+      button {
+        font: inherit;
+        color: inherit;
+        background: none;
+        border: 0;
+        cursor: pointer;
+        min-height: 44px;
+        -webkit-tap-highlight-color: transparent;
+      }
+      h1, h2, h3, p { margin: 0; }
+      svg { display: block; }
+      button:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
 
-  .app{max-width:480px;margin:0 auto;background:var(--bg);min-height:100dvh;position:relative;
-    box-shadow:0 0 0 1px #1b1c21,0 0 80px rgba(0,0,0,.6)}
-  main{padding-bottom:128px}
+      /* ---------- App column (phone-app feel, centred on desktop) ---------- */
+      .app {
+        max-width: 480px;
+        margin: 0 auto;
+        background: var(--bg);
+        min-height: 100dvh;
+        position: relative;
+        box-shadow: 0 0 0 1px #1b1c21, 0 0 80px rgba(0, 0, 0, 0.6);
+      }
+      main { padding-bottom: 128px; }
 
-  /* ---------- Top bar ---------- */
-  .topbar{display:flex;align-items:center;justify-content:space-between;padding:20px 20px 4px}
-  .brand{line-height:1.05}
-  .brand-name{font-weight:800;font-size:17px}
-  .brand-name span{color:var(--lime)}
-  .brand-sub{font-size:10px;font-weight:700;letter-spacing:.32em;color:var(--muted);margin-top:3px}
-  .avatar{width:46px;height:46px;border-radius:50%;flex:none;background:#f4f6ff;color:var(--navy-2);
-    display:grid;place-items:center;font-size:17px;font-weight:800}
+      /* ---------- Top bar ---------- */
+      .topbar {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 20px 20px 4px;
+      }
+      .brand { line-height: 1.05; }
+      .brand .brand-name { font-weight: 800; font-size: 17px; letter-spacing: 0.01em; }
+      .brand .brand-name span { color: var(--lime); }
+      .brand .brand-sub {
+        font-size: 10px; font-weight: 700; letter-spacing: 0.32em;
+        color: var(--muted); margin-top: 3px;
+      }
+      .icon-btn {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--surface-2);
+        display: grid; place-items: center;
+        position: relative; flex: none;
+      }
+      .icon-btn .dot {
+        position: absolute; top: 11px; right: 12px;
+        width: 8px; height: 8px; border-radius: 50%;
+        background: var(--lime); border: 2px solid var(--surface-2);
+      }
 
-  /* ---------- Greeting ---------- */
-  .greeting{padding:18px 20px 0}
-  .greeting h1{font-size:34px;font-weight:800;letter-spacing:-.02em;line-height:1.12}
-  .greeting .date{margin-top:6px;font-size:16px;font-weight:600;color:var(--muted)}
+      /* ---------- Greeting + cohort switcher ---------- */
+      .greeting { padding: 18px 20px 0; }
+      .greeting h1 { font-size: 34px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.12; }
+      .greeting .date { margin-top: 6px; font-size: 16px; font-weight: 600; color: var(--muted); }
+      .cohort-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
+      .chip {
+        padding: 8px 14px; border-radius: 999px;
+        background: var(--surface-2); color: var(--muted);
+        font-size: 13px; font-weight: 700;
+        min-height: 38px;
+        display: inline-flex; align-items: center;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+      .chip.on { background: var(--lime); color: #131a05; }
 
-  /* ---------- Hero ---------- */
-  .hero{margin:20px 20px 0;border-radius:var(--radius-lg);
-    background:linear-gradient(140deg,var(--navy-1) 0%,var(--navy-2) 52%,var(--navy-3) 100%);
-    box-shadow:var(--shadow-hero);padding:24px 22px 20px;position:relative;overflow:hidden}
-  .hero::before{content:"";position:absolute;inset:0;
-    background:linear-gradient(115deg,transparent 55%,rgba(255,255,255,.05) 55%,rgba(255,255,255,.05) 68%,transparent 68%),
-    linear-gradient(115deg,transparent 74%,rgba(166,255,46,.07) 74%,rgba(166,255,46,.07) 84%,transparent 84%);
-    pointer-events:none}
-  .hero>*{position:relative}
-  .hero-toprow{display:flex;align-items:center;justify-content:space-between;gap:12px}
-  .hero-badge{display:inline-flex;align-items:center;gap:7px;background:var(--lime);color:#131a05;
-    font-size:11px;font-weight:800;letter-spacing:.14em;border-radius:999px;padding:7px 12px;white-space:nowrap;flex:none}
-  .hero-badge .bdot{width:7px;height:7px;border-radius:50%;background:#131a05}
-  .hero-eyebrow{font-size:11.5px;font-weight:800;letter-spacing:.22em;color:rgba(200,214,250,.75);text-align:right}
-  .hero-si{margin-top:22px;font-family:"Noto Sans Sinhala","Manrope",sans-serif;font-size:19px;font-weight:700;line-height:1.5;color:#fff}
-  .hero-title{margin-top:8px;font-size:32px;font-weight:800;letter-spacing:-.02em;line-height:1.14}
-  .hero-desc{margin-top:12px;font-size:14.5px;font-weight:600;line-height:1.5;color:rgba(225,232,250,.82)}
-  .hero-desc b{color:#fff}
-  .hero-motto{margin-top:16px;font-size:12px;font-weight:800;letter-spacing:.3em;color:var(--lime)}
-  .hero-actions{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:20px;
-    border-top:1px solid rgba(255,255,255,.14);padding-top:16px;flex-wrap:wrap}
-  .btn-lime{display:inline-flex;align-items:center;gap:8px;background:var(--lime);color:#131a05;
-    font-size:15px;font-weight:800;border-radius:999px;padding:12px 18px;min-height:48px}
-  .hero-link{display:inline-flex;align-items:center;gap:4px;font-size:15.5px;font-weight:700;
-    color:rgba(240,244,255,.95);padding:10px 2px}
+      /* ---------- Hero card ---------- */
+      .hero {
+        margin: 20px 20px 0;
+        border-radius: var(--radius-lg);
+        background: linear-gradient(140deg, var(--navy-1) 0%, var(--navy-2) 52%, var(--navy-3) 100%);
+        box-shadow: var(--shadow-hero);
+        padding: 24px 22px 20px;
+        position: relative;
+        overflow: hidden;
+      }
+      .hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background:
+          linear-gradient(115deg, transparent 55%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.05) 68%, transparent 68%),
+          linear-gradient(115deg, transparent 74%, rgba(166,255,46,0.07) 74%, rgba(166,255,46,0.07) 84%, transparent 84%);
+        pointer-events: none;
+      }
+      .hero > * { position: relative; }
+      .hero-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+      .hero-badge {
+        display: inline-flex; align-items: center; gap: 7px;
+        background: var(--lime); color: #131a05;
+        font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
+        border-radius: 999px; padding: 7px 12px;
+        white-space: nowrap; flex: none;
+      }
+      .hero-badge .bdot { width: 7px; height: 7px; border-radius: 50%; background: #131a05; }
+      .hero-eyebrow {
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.22em;
+        color: rgba(200, 214, 250, 0.75);
+        text-align: right;
+      }
+      .hero-si {
+        margin-top: 22px;
+        font-family: "Noto Sans Sinhala", "Manrope", sans-serif;
+        font-size: 19px; font-weight: 700; line-height: 1.5;
+        color: #ffffff;
+      }
+      .hero-title {
+        margin-top: 8px;
+        font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.14;
+        max-width: 340px;
+      }
+      .hero-desc {
+        margin-top: 12px;
+        font-size: 14.5px; font-weight: 600; line-height: 1.5;
+        color: rgba(225, 232, 250, 0.82);
+        max-width: 350px;
+      }
+      .hero-motto {
+        margin-top: 16px;
+        font-size: 12px; font-weight: 800; letter-spacing: 0.3em;
+        color: var(--lime);
+      }
+      .hero-actions {
+        display: flex; align-items: center; justify-content: space-between;
+        margin-top: 20px;
+        border-top: 1px solid rgba(255, 255, 255, 0.14);
+        padding-top: 16px;
+      }
+      .hero-cta {
+        display: inline-flex; align-items: center; gap: 10px;
+        font-size: 16px; font-weight: 800;
+        padding: 6px 6px 6px 0;
+      }
+      .hero-cta .plus {
+        width: 42px; height: 42px; border-radius: 50%;
+        background: var(--lime); color: #131a05;
+        display: grid; place-items: center;
+      }
+      .hero-link {
+        display: inline-flex; align-items: center; gap: 4px;
+        font-size: 15.5px; font-weight: 700;
+        color: rgba(240, 244, 255, 0.95);
+        padding: 10px 2px;
+      }
 
-  /* ---------- Sections ---------- */
-  .section-head{padding:28px 20px 0;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
-  .section-head h2{font-size:21px;font-weight:800;letter-spacing:-.01em}
-  .section-head span{font-size:12px;font-weight:700;letter-spacing:.14em;color:var(--muted)}
+      /* ---------- Milestone / countdown shell ---------- */
+      .mile-shell {
+        margin: 18px 20px 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-card);
+        padding: 20px 18px;
+      }
+      .mile-kicker {
+        display: flex; align-items: center; gap: 8px;
+        font-size: 11.5px; font-weight: 800; letter-spacing: 0.2em;
+        color: var(--lime);
+      }
+      .mile-kicker .pulse {
+        width: 8px; height: 8px; border-radius: 50%; background: var(--lime);
+        animation: pulse 1.8s ease-in-out infinite; flex: none;
+      }
+      @keyframes pulse {
+        0%, 100% { box-shadow: 0 0 0 0 rgba(166, 255, 46, 0.45); }
+        50% { box-shadow: 0 0 0 6px rgba(166, 255, 46, 0); }
+      }
+      .mile-lead { margin-top: 12px; font-size: 19px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.3; }
+      .mile-window { margin-top: 6px; font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.5; }
+      .mile-window b { color: var(--text); }
+      .countdown { display: flex; gap: 10px; margin-top: 16px; }
+      .cd-box {
+        flex: 1;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 10px 4px 8px;
+        text-align: center;
+      }
+      .cd-box .num { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; font-variant-numeric: tabular-nums; }
+      .cd-box .lbl { font-size: 10px; font-weight: 700; letter-spacing: 0.18em; color: var(--muted); margin-top: 2px; }
+      .mile-notice {
+        margin-top: 14px;
+        background: var(--surface-2);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 14px 16px;
+        font-size: 14px; font-weight: 600; color: var(--muted); line-height: 1.55;
+      }
 
-  .material-grid{display:grid;grid-template-columns:1fr;gap:12px;padding:16px 20px 0}
-  .material-card{display:flex;align-items:center;gap:16px;background:var(--surface);
-    border:1px solid var(--line);border-radius:var(--radius-md);box-shadow:var(--shadow-card);
-    padding:20px;transition:transform .18s ease,border-color .18s ease}
-  .material-card:hover{transform:translateY(-3px);border-color:rgba(166,255,46,.45)}
-  .material-icon{width:56px;height:56px;border-radius:16px;flex:none;
-    background:linear-gradient(125deg,var(--navy-1),var(--navy-2) 60%,var(--navy-3));
-    border:1px solid rgba(166,255,46,.35);display:grid;place-items:center;color:var(--lime)}
-  .material-card h3{font-size:17px;font-weight:800}
-  .material-card p{font-size:13.5px;font-weight:600;color:var(--muted);margin-top:3px;line-height:1.45}
-  .material-arrow{margin-left:auto;color:var(--muted);flex:none}
+      /* ---------- Sections ---------- */
+      .section-head {
+        display: flex; align-items: center; justify-content: space-between;
+        padding: 28px 20px 14px;
+      }
+      .section-head h2 { font-size: 21px; font-weight: 800; letter-spacing: -0.01em; }
+      .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
+      .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
+      a.study-card, a.row { text-decoration: none; color: inherit; }
+      .study-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        padding: 16px;
+        text-align: left;
+        min-height: 0;
+        display: flex; flex-direction: column;
+      }
+      .study-card.hl { border-color: rgba(166, 255, 46, 0.55); }
+      .study-card .ic {
+        width: 46px; height: 46px; border-radius: 14px;
+        background: var(--surface-3);
+        display: grid; place-items: center;
+        color: var(--lime);
+      }
+      .study-card.hl .ic { background: var(--lime); color: #131a05; }
+      .study-card h3 { font-size: 15.5px; font-weight: 800; line-height: 1.3; margin-top: 12px; }
+      .study-card p { font-size: 12.5px; font-weight: 600; color: var(--muted); line-height: 1.45; margin-top: 4px; }
+      .study-card .go {
+        display: inline-flex; align-items: center; gap: 5px;
+        margin-top: auto; padding-top: 12px;
+        font-size: 13px; font-weight: 800; color: var(--lime);
+      }
+      .start-tag {
+        display: inline-block; align-self: flex-start;
+        font-size: 10px; font-weight: 800; letter-spacing: 0.14em;
+        background: rgba(166, 255, 46, 0.14); color: var(--lime);
+        border-radius: 999px; padding: 4px 9px; margin-top: 10px;
+      }
 
-  .info-card{margin:18px 20px 0;background:var(--surface);border:1px solid var(--line);
-    border-radius:var(--radius-md);box-shadow:var(--shadow-card);padding:20px}
-  .info-head{display:flex;align-items:center;gap:10px}
-  .info-head .ic{width:38px;height:38px;border-radius:12px;flex:none;background:rgba(166,255,46,.14);
-    color:var(--lime);display:grid;place-items:center}
-  .info-head h3{font-size:16.5px;font-weight:800}
-  .info-card ul{list-style:none;margin:14px 0 0;padding:0;display:flex;flex-direction:column;gap:11px}
-  .info-card li{display:flex;gap:10px;font-size:14px;font-weight:600;line-height:1.5;color:rgba(235,240,255,.88)}
-  .info-card li svg{flex:none;margin-top:2px;color:var(--lime)}
+      /* ---------- Study Buddy ---------- */
+      .buddy-card {
+        margin: 14px 20px 0;
+        border-radius: var(--radius-md);
+        background: linear-gradient(120deg, #1b2b12, #141a10 70%);
+        border: 1px solid rgba(166, 255, 46, 0.35);
+        padding: 18px;
+      }
+      .buddy-head { display: flex; align-items: center; gap: 14px; }
+      .buddy-head .ai-ic {
+        width: 44px; height: 44px; border-radius: 50%;
+        background: var(--lime); color: #131a05;
+        display: grid; place-items: center; flex: none;
+      }
+      .buddy-head h3 { font-size: 16.5px; font-weight: 800; }
+      .buddy-head p { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.4; }
+      .prompt-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
+      .prompt-chip {
+        border: 1px solid rgba(166, 255, 46, 0.4);
+        background: rgba(166, 255, 46, 0.07);
+        color: var(--text);
+        border-radius: 999px;
+        padding: 9px 14px;
+        font-size: 13.5px; font-weight: 700;
+        min-height: 40px;
+        text-align: left;
+        transition: background 0.18s ease, color 0.18s ease;
+      }
+      .prompt-chip.on { background: var(--lime); color: #131a05; border-color: var(--lime); }
 
-  footer{padding:26px 20px 8px;text-align:center;font-size:12.5px;font-weight:600;color:var(--muted-2)}
+      /* ---------- Generic views ---------- */
+      .view { display: none; }
+      .view.active { display: block; animation: viewIn 0.28s ease both; }
+      @keyframes viewIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+      .view-title { padding: 22px 20px 4px; font-size: 28px; font-weight: 800; letter-spacing: -0.02em; }
+      .view-sub { padding: 4px 20px 0; font-size: 14.5px; font-weight: 600; color: var(--muted); line-height: 1.5; }
 
-  /* ---------- Bottom pill nav ---------- */
-  .tabbar-wrap{position:fixed;left:50%;transform:translateX(-50%);
-    bottom:calc(14px + env(safe-area-inset-bottom));width:min(480px,calc(100% - 24px));z-index:50}
-  .tabbar{background:rgba(30,31,38,.92);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
-    border:1px solid #33343e;border-radius:999px;box-shadow:0 18px 44px rgba(0,0,0,.6);
-    display:flex;padding:6px;gap:2px}
-  .tab{flex:1;border-radius:999px;display:flex;flex-direction:column;align-items:center;justify-content:center;
-    gap:3px;padding:9px 2px 8px;color:#b9bcc6;font-size:11.5px;font-weight:700;min-height:58px;
-    transition:background .2s ease,color .2s ease}
-  .tab.on{background:var(--pill-light);color:#131318}
+      .list-card {
+        margin: 16px 20px 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+      }
+      .row {
+        display: flex; align-items: center; gap: 14px;
+        padding: 16px 18px;
+        width: 100%;
+        text-align: left;
+        min-height: 0;
+      }
+      .row + .row { border-top: 1px solid var(--line); }
+      .row .r-ic {
+        width: 44px; height: 44px; border-radius: 13px;
+        background: var(--surface-3); color: var(--lime);
+        display: grid; place-items: center; flex: none;
+      }
+      .row .r-main { flex: 1; min-width: 0; }
+      .row .r-title { font-size: 16px; font-weight: 800; display: block; }
+      .row .r-sub { font-size: 13.5px; font-weight: 600; color: var(--muted); margin-top: 2px; line-height: 1.4; display: block; }
+      .row .r-arrow { color: #e0654f; flex: none; }
+      .row .r-arrow.grey { color: var(--muted-2); }
 
-  /* ---------- Desktop sidebar ---------- */
-  .sidebar{display:none}
-  @media (min-width:1024px){
-    .sidebar{display:flex;flex-direction:column;position:fixed;left:0;top:0;bottom:0;width:280px;z-index:60;
-      background:#101116;border-right:1px solid var(--line);padding:28px 20px 22px}
-    .side-brand{line-height:1.05;padding:2px 8px 0}
-    .side-brand .brand-name{font-weight:800;font-size:19px}
-    .side-brand .brand-name span{color:var(--lime)}
-    .side-brand .brand-sub{font-size:10px;font-weight:700;letter-spacing:.32em;color:var(--muted);margin-top:4px}
-    .side-nav{display:flex;flex-direction:column;gap:6px;margin-top:38px}
-    .side-lbl{font-size:11px;font-weight:800;letter-spacing:.22em;color:var(--muted-2);padding:0 16px 8px}
-    .side-btn{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 16px;
-      border-radius:14px;color:#b9bcc6;font-size:15.5px;font-weight:700;min-height:52px;
-      transition:background .18s ease,color .18s ease}
-    .side-btn:hover{background:var(--surface-2);color:var(--text)}
-    .side-btn.on{background:var(--pill-light);color:#131318}
-    .side-student{margin-top:auto;background:var(--surface);border:1px solid var(--line);
-      border-radius:var(--radius-md);padding:16px;display:flex;align-items:center;gap:12px}
-    .side-student .s-av{width:44px;height:44px;border-radius:50%;flex:none;background:#f4f6ff;color:var(--navy-2);
-      display:grid;place-items:center;font-size:17px;font-weight:800}
-    .side-student .s-name{font-size:14.5px;font-weight:800;line-height:1.25;display:block}
-    .side-student .s-sub{font-size:12.5px;font-weight:600;color:var(--muted);margin-top:1px;display:block}
-    .app{max-width:none;margin:0 0 0 280px;box-shadow:none;min-height:100dvh}
-    .tabbar-wrap{display:none}
-    main{padding-bottom:0}
-    .view{max-width:1220px;margin:0 auto;padding:0 44px 56px}
-    .topbar{padding:26px 0 4px;justify-content:flex-end}
-    .topbar .brand{display:none}
-    .greeting{padding:10px 0 0}
-    .greeting h1{font-size:42px}
-    .greeting .date{font-size:17px}
-    .hero{margin:26px 0 0;padding:36px 38px 28px;border-radius:32px}
-    .hero-si{font-size:23px;margin-top:26px}
-    .hero-title{font-size:46px}
-    .hero-desc{font-size:16.5px;max-width:560px}
-    .section-head{padding:34px 0 16px}
-    .section-head h2{font-size:24px}
-    .material-grid{padding:0;grid-template-columns:minmax(0,520px)}
-    .info-card{margin:18px 0 0}
-    footer{padding:30px 0 0;text-align:left}
-  }
-  @media (min-width:1440px){.view{max-width:1280px}}
-  @media (max-width:360px){.greeting h1{font-size:29px}.hero-title{font-size:27px}}
-  @media (prefers-reduced-motion:reduce){.material-card,.tab{transition:none}}
-</style>
-</head>
-<body>
-<!-- Desktop sidebar (hidden on phone) -->
-<aside class="sidebar" aria-label="Sidebar">
-  <div class="side-brand">
-    <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
-    <div class="brand-sub">STUDENT PORTAL</div>
-  </div>
-  <nav class="side-nav" aria-label="Student navigation">
-    <div class="side-lbl">MENU</div>
-    <button type="button" class="side-btn on" data-scroll="top">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 10.5v10h13v-10"/></svg>
-      Dashboard
-    </button>
-    <button type="button" class="side-btn" data-scroll="study">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      Study Materials
-    </button>
-    <button type="button" class="side-btn" data-scroll="info">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-      Instructions
-    </button>
-  </nav>
-  <div class="side-student">
-    <div class="s-av" id="sidebarAvatar">S</div>
-    <div><span class="s-name">Student</span><span class="s-sub">Student ID: <span class="student-id-text"></span></span></div>
-  </div>
-</aside>
+      .search-bar {
+        margin: 16px 20px 0;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        display: flex; align-items: center; gap: 12px;
+        padding: 8px 8px 8px 20px;
+        min-height: 60px;
+        width: calc(100% - 40px);
+        text-align: left;
+        box-shadow: var(--shadow-card);
+      }
+      .search-bar .sb-txt { flex: 1; min-width: 0; }
+      .search-bar .sb-q { font-size: 16.5px; font-weight: 800; display: block; }
+      .search-bar .sb-from { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: block; }
+      .search-bar .sb-go {
+        width: 46px; height: 46px; border-radius: 50%;
+        background: var(--lime); color: #131a05;
+        display: grid; place-items: center; flex: none;
+      }
 
-<div class="app">
-  <main>
-    <div class="view">
-      <header class="topbar">
-        <div class="brand">
-          <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
-          <div class="brand-sub">STUDENT PORTAL</div>
-        </div>
-        <div class="avatar" id="topAvatar">S</div>
-      </header>
+      .empty-card {
+        margin: 16px 20px 0;
+        background: var(--surface);
+        border: 1px dashed #3a3b45;
+        border-radius: var(--radius-md);
+        padding: 26px 20px;
+        text-align: center;
+      }
+      .empty-card .e-ic {
+        width: 52px; height: 52px; border-radius: 50%;
+        background: var(--surface-3); color: var(--lime);
+        display: grid; place-items: center; margin: 0 auto;
+      }
+      .empty-card h3 { font-size: 16.5px; font-weight: 800; margin-top: 14px; }
+      .empty-card p { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.55; margin-top: 6px; }
 
-      <section class="greeting">
-        <h1 id="greetingTitle">Good morning</h1>
-        <p class="date" id="greetingDate"></p>
-      </section>
+      /* ---------- Profile ---------- */
+      .profile-hero {
+        background: linear-gradient(150deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
+        position: relative;
+        overflow: hidden;
+        padding: 26px 20px 26px;
+      }
+      .profile-hero::before {
+        content: "";
+        position: absolute; inset: 0;
+        background:
+          linear-gradient(115deg, transparent 58%, rgba(255,255,255,0.05) 58%, rgba(255,255,255,0.05) 72%, transparent 72%),
+          linear-gradient(115deg, transparent 80%, rgba(166,255,46,0.08) 80%, rgba(166,255,46,0.08) 90%, transparent 90%);
+        pointer-events: none;
+      }
+      .profile-hero .ph-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; }
+      .profile-hero h2 { font-size: 27px; font-weight: 800; letter-spacing: -0.01em; }
+      .ph-brand { text-align: right; line-height: 1.05; }
+      .ph-brand .b1 { font-weight: 800; font-size: 13px; }
+      .ph-brand .b1 span { color: var(--lime); }
+      .ph-brand .b2 { font-size: 8.5px; font-weight: 700; letter-spacing: 0.3em; color: rgba(230,236,255,0.7); margin-top: 2px; }
+      .ph-id { display: flex; gap: 16px; align-items: center; margin-top: 22px; position: relative; }
+      .avatar {
+        width: 84px; height: 84px; border-radius: 50%;
+        background: #f4f6ff; color: var(--navy-2);
+        display: grid; place-items: center;
+        font-size: 30px; font-weight: 800;
+        border: 3px solid rgba(255, 255, 255, 0.35);
+        flex: none;
+      }
+      .ph-id .p-name { font-size: 24px; font-weight: 800; letter-spacing: -0.01em; line-height: 1.15; }
+      .ph-id .p-line { font-size: 15px; font-weight: 700; color: rgba(235,240,255,0.92); margin-top: 5px; }
+      .ph-id .p-sub { font-size: 14px; font-weight: 600; color: rgba(215,222,245,0.72); margin-top: 2px; }
+      .edit-btn {
+        margin-top: 22px; position: relative;
+        width: 100%;
+        background: #f7f8ff; color: var(--navy-2);
+        border-radius: 999px;
+        padding: 16px;
+        font-size: 16.5px; font-weight: 800;
+        display: flex; align-items: center; justify-content: center; gap: 10px;
+        min-height: 56px;
+      }
+      .group-title { padding: 26px 20px 0; font-size: 20px; font-weight: 800; }
 
-      <!-- Hero -->
-      <section class="hero" aria-label="Grade 10 Student Portal">
-        <div class="hero-toprow">
-          <span class="hero-badge"><span class="bdot"></span>GRADE 10 PATHWAY</span>
-          <span class="hero-eyebrow">STUDENT PORTAL</span>
-        </div>
-        <p class="hero-si">ඔබගේ ඉගෙනුම් ගමන, එකම තැනකින්</p>
-        <h2 class="hero-title">Grade 10 Student Portal</h2>
-        <p class="hero-desc">Student ID: <b><span id="studentId" class="student-id-text"></span></b></p>
-        <p class="hero-motto">LEARN. RANK. RISE.</p>
-        <div class="hero-actions">
-          <button type="button" class="btn-lime" id="logoutBtn">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
-            Sign Out
+      /* ---------- Bottom pill nav ---------- */
+      .tabbar-wrap {
+        position: fixed;
+        left: 50%; transform: translateX(-50%);
+        bottom: calc(14px + env(safe-area-inset-bottom));
+        width: min(480px, calc(100% - 24px));
+        z-index: 50;
+      }
+      .tabbar {
+        background: rgba(30, 31, 38, 0.92);
+        backdrop-filter: blur(14px);
+        -webkit-backdrop-filter: blur(14px);
+        border: 1px solid #33343e;
+        border-radius: 999px;
+        box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6);
+        display: flex;
+        padding: 6px;
+        gap: 2px;
+      }
+      .tab {
+        flex: 1;
+        border-radius: 999px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px;
+        padding: 9px 2px 8px;
+        color: #b9bcc6;
+        font-size: 11.5px; font-weight: 700;
+        min-height: 58px;
+        transition: background 0.2s ease, color 0.2s ease;
+      }
+      .tab.on { background: var(--pill-light); color: #131318; }
+
+      /* ---------- Desktop sidebar (hidden on phone) ---------- */
+      .sidebar { display: none; }
+
+      /* ---------- Desktop layout ≥1024px ---------- */
+      @media (min-width: 1024px) {
+        .sidebar {
+          display: flex; flex-direction: column;
+          position: fixed; left: 0; top: 0; bottom: 0;
+          width: 280px; z-index: 60;
+          background: #101116;
+          border-right: 1px solid var(--line);
+          padding: 28px 20px 22px;
+        }
+        .side-brand { line-height: 1.05; padding: 2px 8px 0; }
+        .side-brand .brand-name { font-weight: 800; font-size: 19px; letter-spacing: 0.01em; }
+        .side-brand .brand-name span { color: var(--lime); }
+        .side-brand .brand-sub { font-size: 10px; font-weight: 700; letter-spacing: 0.32em; color: var(--muted); margin-top: 4px; }
+        .side-nav { display: flex; flex-direction: column; gap: 6px; margin-top: 38px; }
+        .side-lbl { font-size: 11px; font-weight: 800; letter-spacing: 0.22em; color: var(--muted-2); padding: 0 16px 8px; }
+        .side-btn {
+          display: flex; align-items: center; gap: 14px;
+          width: 100%; text-align: left;
+          padding: 12px 16px; border-radius: 14px;
+          color: #b9bcc6; font-size: 15.5px; font-weight: 700;
+          min-height: 52px;
+          transition: background 0.18s ease, color 0.18s ease;
+        }
+        .side-btn:hover { background: var(--surface-2); color: var(--text); }
+        .side-btn.on { background: var(--pill-light); color: #131318; }
+        .side-cohorts { margin-top: 30px; }
+        .side-chip-col { display: flex; flex-direction: column; gap: 6px; }
+        .side-chip-col .chip { justify-content: flex-start; padding: 10px 16px; font-size: 14px; min-height: 44px; border-radius: 14px; }
+        .side-student {
+          margin-top: auto;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius-md);
+          padding: 16px;
+          display: flex; align-items: center; gap: 12px;
+        }
+        .side-student .s-av {
+          width: 44px; height: 44px; border-radius: 50%; flex: none;
+          background: #f4f6ff; color: var(--navy-2);
+          display: grid; place-items: center; font-size: 17px; font-weight: 800;
+        }
+        .side-student .s-name { font-size: 14.5px; font-weight: 800; line-height: 1.25; display: block; }
+        .side-student .s-sub { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 1px; display: block; }
+        .side-ai {
+          margin-top: 12px; width: 100%;
+          border-radius: var(--radius-md);
+          background: linear-gradient(120deg, #1b2b12, #141a10 70%);
+          border: 1px solid rgba(166, 255, 46, 0.35);
+          padding: 14px 16px;
+          display: flex; align-items: center; gap: 12px; text-align: left;
+        }
+        .side-ai .ai-ic {
+          width: 38px; height: 38px; border-radius: 50%; flex: none;
+          background: var(--lime); color: #131a05; display: grid; place-items: center;
+        }
+        .side-ai h3 { font-size: 14.5px; font-weight: 800; }
+        .side-ai p { font-size: 12.5px; font-weight: 600; color: var(--muted); margin-top: 1px; line-height: 1.4; }
+
+        .app { max-width: none; margin: 0 0 0 280px; box-shadow: none; min-height: 100dvh; }
+        .tabbar-wrap { display: none; }
+        main { padding-bottom: 0; }
+        .view { max-width: 1220px; margin: 0 auto; padding: 0 44px 56px; }
+
+        .topbar { padding: 26px 0 4px; justify-content: flex-end; }
+        .topbar .brand { display: none; }
+        .greeting { padding: 10px 0 0; }
+        .greeting h1 { font-size: 42px; }
+        .greeting .date { font-size: 17px; }
+        .greeting .cohort-row { display: none; }
+        .chip { padding: 10px 18px; font-size: 14px; min-height: 42px; }
+
+        .hero { margin: 26px 0 0; padding: 36px 38px 28px; border-radius: 32px; }
+        .hero-si { font-size: 23px; margin-top: 26px; }
+        .hero-title { font-size: 46px; max-width: 620px; }
+        .hero-desc { font-size: 16.5px; max-width: 560px; }
+        .hero-eyebrow { font-size: 13px; }
+
+        .mile-shell { margin: 22px 0 0; padding: 26px 28px; border-radius: 32px; }
+        .mile-lead { font-size: 23px; }
+        .countdown { gap: 14px; max-width: 640px; }
+        .cd-box .num { font-size: 32px; }
+
+        .section-head { padding: 34px 0 16px; }
+        .section-head h2 { font-size: 24px; }
+        .study-grid { grid-template-columns: repeat(4, 1fr); gap: 16px; padding: 0; }
+        .study-grid.n1 { grid-template-columns: minmax(0, 420px); }
+        .study-grid.n2 { grid-template-columns: repeat(2, 1fr); }
+        .study-grid.n3 { grid-template-columns: repeat(3, 1fr); }
+        .study-card { padding: 20px; }
+        .study-card h3 { font-size: 16.5px; }
+        .buddy-card { margin: 18px 0 0; padding: 22px 24px; }
+        .buddy-head h3 { font-size: 18px; }
+
+        .view-title { padding: 34px 0 4px; font-size: 36px; }
+        .view-sub { padding: 4px 0 0; font-size: 16px; max-width: 640px; }
+        .list-card { margin: 20px 0 0; }
+        .row { padding: 18px 22px; }
+        .search-bar { margin: 20px 0 0; width: 100%; }
+        .empty-card { margin: 20px 0 0; padding: 34px 24px; }
+
+        .profile-hero { border-radius: 32px; margin-top: 28px; padding: 34px 38px 32px; }
+        .profile-hero h2 { font-size: 32px; }
+        .ph-id .p-name { font-size: 30px; }
+        .avatar { width: 96px; height: 96px; font-size: 34px; }
+        .group-title { padding: 30px 0 0; font-size: 22px; }
+      }
+
+      .btn-lime { display: inline-flex; align-items: center; gap: 8px; background: var(--lime); color: #131a05;
+        font-size: 15px; font-weight: 800; border-radius: 999px; padding: 12px 18px; min-height: 48px; }
+      .hero-idline { margin-top: 10px; font-size: 14px; font-weight: 600; color: rgba(225, 232, 250, 0.82); }
+      .hero-idline b { color: #fff; }
+      .info-card { margin: 18px 20px 0; background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 20px; }
+      .info-head { display: flex; align-items: center; gap: 10px; }
+      .info-head .ic { width: 38px; height: 38px; border-radius: 12px; flex: none; background: rgba(166, 255, 46, 0.14);
+        color: var(--lime); display: grid; place-items: center; }
+      .info-head h3 { font-size: 16.5px; font-weight: 800; }
+      .info-card ul { list-style: none; margin: 14px 0 0; padding: 0; display: flex; flex-direction: column; gap: 11px; }
+      .info-card li { display: flex; gap: 10px; font-size: 14px; font-weight: 600; line-height: 1.5; color: rgba(235, 240, 255, 0.88); }
+      .info-card li svg { flex: none; margin-top: 2px; color: var(--lime); }
+      footer { padding: 26px 20px 8px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted-2); }
+      .empty-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 800; color: var(--lime); text-decoration: none; }
+      .hero-actions { flex-wrap: wrap; gap: 12px; }
+      .hero-cta, .hero-link { text-decoration: none; }
+      .dash-label { margin-top: 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--muted); }
+      .dash-label b { color: var(--lime); }
+      @media (min-width: 1024px) {
+        .info-card { margin: 18px 0 0; }
+        footer { padding: 30px 0 0; text-align: left; }
+      }
+      @media (min-width: 1440px) {
+        .view { max-width: 1280px; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .mile-kicker .pulse { animation: none; }
+        .view.active { animation: none; }
+        .tab, .chip, .prompt-chip { transition: none; }
+      }
+      @media (max-width: 480px) {
+        .hero-eyebrow { font-size: 10px; letter-spacing: 0.16em; }
+        .hero-badge { font-size: 10.5px; padding: 7px 11px; }
+      }
+      @media (max-width: 360px) {
+        .greeting h1 { font-size: 29px; }
+        .hero-title { font-size: 27px; }
+        .study-grid { grid-template-columns: 1fr; }
+        .countdown { gap: 7px; }
+        .cd-box .num { font-size: 20px; }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- ================= Desktop sidebar ================= -->
+    <aside class="sidebar" aria-label="Sidebar">
+      <div class="side-brand">
+        <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
+        <div class="brand-sub">STUDENT PORTAL</div>
+      </div>
+      <nav class="side-nav" aria-label="Main">
+        <p class="side-lbl">MENU</p>
+        <button class="side-btn on" type="button" data-side="home" aria-current="page">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+          Home
+        </button>
+        <button class="side-btn" type="button" data-side="study">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M8 6h8"/></svg>
+          Study
+        </button>
+        <button class="side-btn" type="button" data-side="results">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2" stroke-linejoin="round"/></svg>
+          Results
+        </button>
+        <button class="side-btn" type="button" data-side="activity">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3 2" stroke-linejoin="round"/></svg>
+          Activity
+        </button>
+        <button class="side-btn" type="button" data-side="profile">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          Profile
+        </button>
+      </nav>
+      <div class="side-student">
+        <span class="s-av" id="sidebarStudentAvatar" aria-hidden="true">S</span>
+        <span>
+          <span class="s-name" id="sidebarStudentName">Student</span>
+          <span class="s-sub" id="sideCohort">Grade 10</span>
+          <span class="s-sub" id="sidebarStudentId">Student ID: <span class="student-id-text"></span></span>
+        </span>
+      </div>
+      <button class="side-ai" type="button" id="sideBuddyBtn">
+        <span class="ai-ic">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+        </span>
+        <span>
+          <h3>Study Buddy</h3>
+          <p>Guided help for your cohort.</p>
+        </span>
+      </button>
+    </aside>
+
+    <div class="app">
+      <main>
+      <!-- ================= HOME ================= -->
+      <section class="view active" id="view-home" aria-label="Home">
+        <header class="topbar">
+          <div class="brand">
+            <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
+            <div class="brand-sub">STUDENT PORTAL</div>
+          </div>
+          <button class="icon-btn" type="button" aria-label="Notifications">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+            <span class="dot" aria-hidden="true"></span>
           </button>
-          <a class="hero-link" href="../../grade10-model-papers.html">Open Model Papers &rarr;</a>
-        </div>
-      </section>
+        </header>
 
-      <!-- Study Materials -->
-      <section id="study" aria-label="Study Materials">
-        <div class="section-head"><h2>Study Materials</h2><span>YOUR STUDY SPACE</span></div>
-        <div class="material-grid">
-          <a class="material-card" href="../../grade10-model-papers.html">
-            <span class="material-icon">
-              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        <div class="greeting">
+          <h1 id="greetingText">Good morning</h1>
+          <p class="date" id="dateText"></p>
+        </div>
+
+        <!-- Hero card -->
+        <div class="hero">
+          <div class="hero-toprow">
+            <span class="hero-badge"><span class="bdot" aria-hidden="true"></span><span id="heroBadge">A/L 2028 PATHWAY</span></span>
+            <p class="hero-eyebrow" id="heroEyebrow">YOUR LEARNING JOURNEY</p>
+          </div>
+          <p class="hero-si">ඔබගේ ඉගෙනුම් ගමන, එකම තැනකින්</p>
+          <h2 class="hero-title" id="heroTitle">Build strong foundations. Be ready for what is next.</h2>
+          <p class="hero-desc" id="heroDesc"></p>
+          <p class="hero-idline">Student ID: <b><span class="student-id-text"></span></b></p>
+          <p class="hero-motto">LEARN. RANK. RISE.</p>
+          <div class="hero-actions">
+            <button type="button" class="btn-lime" id="logoutBtn">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
+              Sign Out
+            </button>
+            <a class="hero-cta" id="heroCta" href="#">
+              <span class="plus">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+              </span>
+              Continue study
+            </a>
+          </div>
+        </div>
+
+        <!-- Milestone / countdown -->
+        <div class="mile-shell" id="examFocus" aria-label="Your next big milestone">
+          <p class="mile-kicker"><span class="pulse" aria-hidden="true"></span>YOUR NEXT BIG MILESTONE</p>
+          <div id="mileCountdown">
+            <p class="mile-lead" id="mileLead"></p>
+            <p class="mile-window">Official examination window: <b id="mileWindow"></b></p>
+            <div class="countdown" role="timer" aria-label="Countdown to the first day of the examination window">
+              <div class="cd-box"><div class="num" id="cdD">–</div><div class="lbl">DAYS</div></div>
+              <div class="cd-box"><div class="num" id="cdH">–</div><div class="lbl">HOURS</div></div>
+              <div class="cd-box"><div class="num" id="cdM">–</div><div class="lbl">MINUTES</div></div>
+              <div class="cd-box"><div class="num" id="cdS">–</div><div class="lbl">SECONDS</div></div>
+            </div>
+          </div>
+          <p class="mile-notice" id="mileNotice" hidden>An official A/L 2028 examination date has not been published yet. Please check the Department of Examinations calendar for official updates.</p>
+        </div>
+
+        <!-- Study space -->
+        <div class="section-head">
+          <h2>Your study space</h2>
+          <span class="sh-sub" id="studySpaceCohort">A/L 2028</span>
+        </div>
+        <div class="study-grid" id="studyGrid"></div>
+
+        <!-- Study Buddy -->
+        <div class="section-head"><h2>Study Buddy</h2></div>
+        <div class="buddy-card" id="buddyCard" style="margin-top:0;">
+          <div class="buddy-head">
+            <span class="ai-ic">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
             </span>
             <span>
-              <h3>Model Papers</h3>
-              <p>Grade 10 Model Papers</p>
+              <h3>Ask Study Buddy</h3>
+              <p>Start with one of these prompts for <span id="buddyCohort">A/L 2028</span>.</p>
             </span>
-            <span class="material-arrow" aria-hidden="true">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
-            </span>
-          </a>
+          </div>
+          <div class="prompt-chips" id="promptChips"></div>
         </div>
-      </section>
 
-      <!-- Instructions -->
-      <section id="info" aria-label="Instructions">
-        <div class="info-card">
+        <!-- Instructions (verbatim from the original live page) -->
+        <div class="section-head"><h2>Instructions</h2></div>
+        <div class="info-card" id="info">
           <div class="info-head">
             <span class="ic">
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 11 18-5v12L3 13v-2z"/><path d="M11.6 16.8a3 3 0 1 1-5.8-1.6"/></svg>
@@ -264,77 +758,444 @@
             </li>
           </ul>
         </div>
+
+        <footer>&copy; 2026 Student Assessment Portal</footer>
       </section>
 
-      <footer>&copy; 2026 Student Assessment Portal</footer>
+      <!-- ================= STUDY ================= -->
+      <section class="view" id="view-study" aria-label="Study">
+        <h2 class="view-title">Study</h2>
+        <p class="view-sub" id="studySub"></p>
+        <button class="search-bar" id="paperSearch" type="button" aria-label="Search papers and answers">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <span class="sb-txt">
+            <span class="sb-q">What to study?</span>
+            <span class="sb-from">Papers, answers &amp; books</span>
+          </span>
+          <span class="sb-go">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </span>
+        </button>
+        <div class="list-card" id="studyList"></div>
+      </section>
+
+      <!-- ================= RESULTS ================= -->
+      <section class="view" id="view-results" aria-label="Results">
+        <h2 class="view-title">Results</h2>
+        <p class="view-sub" id="resultsSub"></p>
+        <div class="empty-card">
+          <span class="e-ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>No results here yet</h3>
+          <p>When your paper results are published, your marks and rankings will appear on this page.</p>
+          <a class="empty-link" href="progress.html">View progress &rarr;</a>
+        </div>
+      </section>
+
+      <!-- ================= ACTIVITY ================= -->
+      <section class="view" id="view-activity" aria-label="Activity">
+        <h2 class="view-title">Activity</h2>
+        <p class="view-sub">Your recent study activity for <span id="activityCohort">A/L 2028</span>.</p>
+        <div class="empty-card">
+          <span class="e-ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3 2" stroke-linejoin="round"/></svg>
+          </span>
+          <h3>Nothing here yet</h3>
+          <p>Papers you open, answers you review and downloads you save will appear here as you study.</p>
+        </div>
+        <div class="section-head"><h2>Study Buddy</h2></div>
+        <div class="buddy-card" style="margin-top:0;">
+          <div class="buddy-head">
+            <span class="ai-ic">
+              <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>
+            </span>
+            <span>
+              <h3>Ask Study Buddy</h3>
+              <p>Prompts for <span id="buddyCohort2">A/L 2028</span>.</p>
+            </span>
+          </div>
+          <div class="prompt-chips" id="promptChips2"></div>
+        </div>
+      </section>
+
+      <!-- ================= PROFILE ================= -->
+      <section class="view" id="view-profile" aria-label="Profile">
+        <div class="profile-hero">
+          <div class="ph-top">
+            <h2>Profile</h2>
+            <div class="ph-brand" aria-hidden="true">
+              <div class="b1">Dr. Sandaruwan <span>LMS</span></div>
+              <div class="b2">STUDENT PORTAL</div>
+            </div>
+          </div>
+          <div class="ph-id">
+            <div class="avatar" id="mobileAvatar" aria-hidden="true">S</div>
+            <div>
+              <p class="p-name" id="studentName">Student</p>
+              <p class="p-line"><span id="profileCohort">Grade 10</span> · Dr. Sandaruwan LMS</p>
+              <p class="p-sub">Student ID: <span id="studentId" class="student-id-text"></span></p>
+              <p class="p-sub" id="profileBadge">A/L 2028 PATHWAY</p>
+            </div>
+          </div>
+          <button class="edit-btn" type="button">
+            <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+            Edit details
+          </button>
+        </div>
+
+        <h3 class="group-title">My learning</h3>
+        <div class="list-card">
+          <button class="row" type="button" data-goto="study">
+            <span class="r-main">
+              <span class="r-title">My study space</span>
+              <span class="r-sub" id="profileStudySub">Your A/L 2028 papers and answers</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="row" type="button" data-goto="results">
+            <span class="r-main">
+              <span class="r-title">Results</span>
+              <span class="r-sub">Your marks and rankings, once published</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <h3 class="group-title">Account</h3>
+        <div class="list-card">
+          <button class="row" type="button" data-action="signout">
+            <span class="r-main">
+              <span class="r-title">Sign Out</span>
+              <span class="r-sub">End this session and return to sign-in</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="row" type="button">
+            <span class="r-main">
+              <span class="r-title">Change password</span>
+              <span class="r-sub">Update your portal password</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="row" type="button">
+            <span class="r-main">
+              <span class="r-title">Recovery key</span>
+              <span class="r-sub">Used only to reset a forgotten password</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="row" type="button">
+            <span class="r-main">
+              <span class="r-title">Alerts</span>
+              <span class="r-sub">New papers and results, as they land</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+        </div>
+
+        <h3 class="group-title">App</h3>
+        <div class="list-card">
+          <button class="row" type="button">
+            <span class="r-main">
+              <span class="r-title">Install LMS App</span>
+              <span class="r-sub">Faster access, straight from your home screen</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+          <button class="row" type="button">
+            <span class="r-main">
+              <span class="r-title">Help &amp; support</span>
+              <span class="r-sub">Message the LMS team on WhatsApp</span>
+            </span>
+            <span class="r-arrow">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+            </span>
+          </button>
+        </div>
+      </section>
+      </main>
     </div>
-  </main>
-</div>
 
-<!-- Bottom pill nav (phones) -->
-<nav class="tabbar-wrap" aria-label="Student navigation">
-  <div class="tabbar">
-    <button type="button" class="tab on" data-scroll="top">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3.5 10.5 8.5-7 8.5 7"/><path d="M5.5 10.5v10h13v-10"/></svg>
-      Dashboard
-    </button>
-    <button type="button" class="tab" data-scroll="study">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-      Study
-    </button>
-    <button type="button" class="tab" data-scroll="info">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
-      Results
-    </button>
-    <button type="button" class="tab" data-scroll="top">
-      <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
-      More
-    </button>
-  </div>
-</nav>
+    <!-- ================= Bottom pill nav ================= -->
+    <div class="tabbar-wrap">
+      <nav class="tabbar" aria-label="Main">
+        <button class="tab on" type="button" data-tab="home" aria-current="page">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg>
+          Home
+        </button>
+        <button class="tab" type="button" data-tab="study">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M8 6h8"/></svg>
+          Study
+        </button>
+        <button class="tab" type="button" data-tab="results">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2" stroke-linejoin="round"/></svg>
+          Results
+        </button>
+        <button class="tab" type="button" data-tab="activity">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3 2" stroke-linejoin="round"/></svg>
+          Activity
+        </button>
+        <button class="tab" type="button" data-tab="profile">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg>
+          Profile
+        </button>
+      </nav>
+    </div>
+    <script>
+      (function () {
+        "use strict";
 
-<script>
-(function(){
-  /* Login gate (as in the original page). Only enforced over http(s), so the
-     file can still be previewed locally from disk. */
+  /* Login gate (as in the original live pages). Only enforced over http(s),
+     so the file can still be previewed locally from disk. */
   if ((location.protocol === "http:" || location.protocol === "https:") &&
       sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("../../index.html");
+    window.location.replace("index.html");
   }
-  /* Greeting + live date */
-  var h = new Date().getHours();
-  var g = h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening";
-  document.getElementById("greetingTitle").textContent = g;
-  document.getElementById("greetingDate").textContent =
-    new Date().toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
-  /* Student ID placeholder, filled from the portal session when present */
-  var id = "";
-  try { id = sessionStorage.getItem("studentId") || ""; } catch (e) {}
-  var idSpans = document.querySelectorAll(".student-id-text");
-  idSpans.forEach(function(el){ el.textContent = id; });
-  document.getElementById("studentId") && (document.getElementById("studentId").textContent = id);
-  var initial = (id || "S").trim().charAt(0).toUpperCase() || "S";
-  document.getElementById("topAvatar").textContent = initial;
-  document.getElementById("sidebarAvatar").textContent = initial;
-  /* Sign out (same behaviour as the original page) */
-  document.getElementById("logoutBtn").addEventListener("click", function(){
-    try { sessionStorage.clear(); } catch (e) {}
-    window.location.href = "../../index.html";
-  });
-  /* In-page navigation (sidebar + bottom pill nav) */
-  function go(target){
-    if (target === "top") { window.scrollTo({ top: 0, behavior: "smooth" }); return; }
-    var el = document.getElementById(target);
-    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
-  }
-  document.querySelectorAll("[data-scroll]").forEach(function(btn){
-    btn.addEventListener("click", function(){
-      document.querySelectorAll(".tab.on, .side-btn.on").forEach(function(b){ b.classList.remove("on"); });
-      btn.classList.add("on");
-      go(btn.getAttribute("data-scroll"));
+  /* Student identity from the portal session (name/ID shown, never invented). */
+  var sessionName = "";
+  var sessionId = "";
+  try {
+    sessionName = sessionStorage.getItem("studentName") || "";
+    sessionId = sessionStorage.getItem("studentId") || "";
+  } catch (e) {}
+  var displayName = sessionName || "Student";
+  document.querySelectorAll(".student-id-text").forEach(function (el) { el.textContent = sessionId; });
+  var sidEl = document.getElementById("studentId");
+  if (sidEl) sidEl.textContent = sessionId;
+  var avInitial = (sessionId || displayName || "S").trim().charAt(0).toUpperCase() || "S";
+  document.querySelectorAll(".avatar, .s-av").forEach(function (el) { el.textContent = avInitial; });
+  var profName = document.getElementById("studentName");
+  if (profName) profName.textContent = displayName;
+  var sideName = document.getElementById("sidebarStudentName");
+  if (sideName) sideName.textContent = displayName;
+  /* Sign out (same behaviour as the original live pages). */
+  document.querySelectorAll("#logoutBtn, [data-action=\"signout\"]").forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      try { sessionStorage.clear(); } catch (e) {}
+      window.location.href = "index.html";
     });
   });
-})();
-</script>
-</body>
+
+        var ICONS = {
+          paper: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h4"/></svg>',
+          answers: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="m9 12 2 2 4-4"/></svg>',
+          trophy: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 4h10v6a5 5 0 0 1-10 0z"/><path d="M7 6H4a1 1 0 0 0-1 1c0 2 1.5 3.5 4 3.5"/><path d="M17 6h3a1 1 0 0 1 1 1c0 2-1.5 3.5-4 3.5"/></svg>',
+          smart: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="M12 21V11"/><path d="m4 7 8 4 8-4"/></svg>',
+          school: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 21h18"/><path d="M5 21V8l7-5 7 5v13"/><path d="M10 21v-6h4v6"/></svg>',
+          hub: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/></svg>',
+          arrow: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>',
+          arrowRow: '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>'
+        };
+
+var COHORTS = {
+          g10: {
+            label: "Grade 10",
+            eyebrow: "YOUR GRADE 10 LEARNING JOURNEY",
+            title: "Build confidence. Make every lesson count.",
+            desc: "Your Grade 10 papers, learning resources and progress — organized in one place to help you keep moving forward.",
+            badge: "GRADE 10 PATHWAY",
+            milestone: { lead: "Your O/L exams are getting closer.", window: "07–17 December 2027", target: [2027, 11, 7] },
+            cards: [
+              { id: "modelPapersCard", icon: "paper", title: "Term Test Model Papers", titleId: "modelPapersTitle", desc: "Grade 10 term test papers for practice.", descId: "modelPapersDescription", href: "grade10-model-papers.html", go: "Open Papers" },
+              { id: "modelPaperAnswersCard", icon: "answers", title: "Model Paper Answers", titleId: "modelPaperAnswersTitle", desc: "Official answer schemes and MCQ answers for Grade 10 model papers.", descId: "modelPaperAnswersDescription", href: "student-model-answers.html", go: "View Answers" }
+            ],
+            prompts: ["Build a weekly study plan", "Find my term test papers", "Explain an Accounting topic", "How can I improve my marks?"]
+          },
+        };
+
+        var current = "g10";
+        var tabs = Array.prototype.slice.call(document.querySelectorAll(".tab"));
+        var sideBtns = Array.prototype.slice.call(document.querySelectorAll(".side-btn"));
+        var views = {
+          home: document.getElementById("view-home"),
+          study: document.getElementById("view-study"),
+          results: document.getElementById("view-results"),
+          activity: document.getElementById("view-activity"),
+          profile: document.getElementById("view-profile")
+        };
+
+        function show(name) {
+          if (!views[name]) return;
+          Object.keys(views).forEach(function (k) {
+            views[k].classList.toggle("active", k === name);
+          });
+          tabs.forEach(function (t) {
+            var on = t.getAttribute("data-tab") === name;
+            t.classList.toggle("on", on);
+            if (on) { t.setAttribute("aria-current", "page"); } else { t.removeAttribute("aria-current"); }
+          });
+          sideBtns.forEach(function (b) {
+            var on = b.getAttribute("data-side") === name;
+            b.classList.toggle("on", on);
+            if (on) { b.setAttribute("aria-current", "page"); } else { b.removeAttribute("aria-current"); }
+          });
+          window.scrollTo({ top: 0, behavior: "auto" });
+        }
+
+        tabs.forEach(function (t) {
+          t.addEventListener("click", function () { show(t.getAttribute("data-tab")); });
+        });
+        sideBtns.forEach(function (b) {
+          b.addEventListener("click", function () { show(b.getAttribute("data-side")); });
+        });
+        document.querySelectorAll("[data-goto]").forEach(function (el) {
+          el.addEventListener("click", function () { show(el.getAttribute("data-goto")); });
+        });
+        document.getElementById("sideBuddyBtn").addEventListener("click", function () {
+          show("home");
+          var card = document.getElementById("buddyCard");
+          if (card && card.scrollIntoView) {
+            setTimeout(function () { card.scrollIntoView({ behavior: "smooth", block: "center" }); }, 60);
+          }
+        });
+
+        function el(tag, cls, html) {
+          var n = document.createElement(tag);
+          if (cls) n.className = cls;
+          if (html != null) n.innerHTML = html;
+          return n;
+        }
+
+        function renderPrompts(container, prompts) {
+          container.innerHTML = "";
+          prompts.forEach(function (p) {
+            var b = el("button", "prompt-chip");
+            b.type = "button";
+            b.textContent = p;
+            b.addEventListener("click", function () {
+              var sibs = container.querySelectorAll(".prompt-chip");
+              sibs.forEach(function (s) { s.classList.remove("on"); });
+              b.classList.add("on");
+            });
+            container.appendChild(b);
+          });
+        }
+
+        function renderCohort(key) {
+          var c = COHORTS[key];
+          if (!c) return;
+          current = key;
+
+          document.querySelectorAll("[data-cohort]").forEach(function (chip) {
+            chip.classList.toggle("on", chip.getAttribute("data-cohort") === key);
+          });
+
+          document.getElementById("heroBadge").textContent = c.badge;
+          document.getElementById("heroEyebrow").textContent = c.eyebrow;
+          document.getElementById("heroTitle").textContent = c.title;
+          document.getElementById("heroDesc").textContent = c.desc;
+          document.getElementById("studySpaceCohort").textContent = c.label;
+          document.getElementById("buddyCohort").textContent = c.label;
+          document.getElementById("buddyCohort2").textContent = c.label;
+          document.getElementById("activityCohort").textContent = c.label;
+          document.getElementById("sideCohort").textContent = c.label;
+          document.getElementById("profileCohort").textContent = c.label;
+          document.getElementById("profileBadge").textContent = c.badge;
+          document.getElementById("profileStudySub").textContent = "Your " + c.label + " papers and answers";
+          document.getElementById("studySub").textContent = c.desc;
+          document.getElementById("resultsSub").textContent = "Your marks and rankings across the " + c.label + " programme.";
+
+          // Milestone / countdown
+          var cdWrap = document.getElementById("mileCountdown");
+          var notice = document.getElementById("mileNotice");
+          if (c.milestone) {
+            cdWrap.hidden = false;
+            notice.hidden = true;
+            document.getElementById("mileLead").textContent = c.milestone.lead;
+            document.getElementById("mileWindow").textContent = c.milestone.window;
+          } else {
+            cdWrap.hidden = true;
+            notice.hidden = false;
+          }
+          tick();
+
+          // Study cards (home grid)
+          var grid = document.getElementById("studyGrid");
+          grid.innerHTML = "";
+          grid.className = "study-grid n" + c.cards.length;
+          c.cards.forEach(function (card, i) {
+            var b = el("a", "study-card" + (i === 0 ? " hl" : ""));
+            b.href = card.href;
+            if (card.id) b.id = card.id;
+            var inner = '<span class="ic">' + ICONS[card.icon] + "</span>";
+            if (i === 0) inner += '<span class="start-tag">START HERE</span>';
+            inner += "<h3" + (card.titleId ? ' id="' + card.titleId + '"' : "") + ">" + card.title + "</h3>";
+            if (card.desc) inner += "<p" + (card.descId ? ' id="' + card.descId + '"' : "") + ">" + card.desc + "</p>";
+            inner += '<span class="go">' + card.go + " " + ICONS.arrow + "</span>";
+            b.innerHTML = inner;
+            grid.appendChild(b);
+          });
+          var heroCta = document.getElementById("heroCta");
+          if (heroCta && c.cards[0]) heroCta.href = c.cards[0].href;
+
+          // Study view list
+          var list = document.getElementById("studyList");
+          list.innerHTML = "";
+          c.cards.forEach(function (card) {
+            var b = el("a", "row");
+            b.href = card.href;
+            var inner = '<span class="r-ic">' + ICONS[card.icon] + "</span>" +
+              '<span class="r-main"><span class="r-title">' + card.title + "</span>";
+            if (card.desc) inner += '<span class="r-sub">' + card.desc + "</span>";
+            inner += "</span>" + '<span class="r-arrow">' + ICONS.arrowRow + "</span>";
+            b.innerHTML = inner;
+            list.appendChild(b);
+          });
+
+          // Study Buddy prompts (home + activity)
+          renderPrompts(document.getElementById("promptChips"), c.prompts);
+          renderPrompts(document.getElementById("promptChips2"), c.prompts);
+        }
+
+        // Greeting + date from the viewer's clock
+        var now = new Date();
+        var h = now.getHours();
+        var greet = h < 12 ? "Good morning" : (h < 17 ? "Good afternoon" : "Good evening");
+        document.getElementById("greetingText").textContent = greet + ", " + displayName;
+        var days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+        var months = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+        document.getElementById("dateText").textContent =
+          days[now.getDay()] + ", " + now.getDate() + " " + months[now.getMonth()] + " " + now.getFullYear();
+
+        // Live countdown to the first day of the cohort's examination window
+        var elD = document.getElementById("cdD"), elH = document.getElementById("cdH"),
+            elM = document.getElementById("cdM"), elS = document.getElementById("cdS");
+        function pad(n) { return (n < 10 ? "0" : "") + n; }
+        function tick() {
+          var c = COHORTS[current];
+          if (!c || !c.milestone) return;
+          var t = c.milestone.target;
+          var target = new Date(t[0], t[1] - 1, t[2], 0, 0, 0);
+          var diff = target - new Date();
+          if (diff <= 0) {
+            elD.textContent = "0"; elH.textContent = "00"; elM.textContent = "00"; elS.textContent = "00";
+            return;
+          }
+          var s = Math.floor(diff / 1000);
+          elD.textContent = Math.floor(s / 86400);
+          elH.textContent = pad(Math.floor(s % 86400 / 3600));
+          elM.textContent = pad(Math.floor(s % 3600 / 60));
+          elS.textContent = pad(s % 60);
+        }
+
+        renderCohort(current);
+        setInterval(tick, 1000);
+      })();
+    </script>
+  </body>
 </html>
