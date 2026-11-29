@@ -2,7 +2,7 @@ import {
     db,
     doc,
     getDoc
-} from "./firebase.js";
+} from "../firebase.js";
 
 
 // =====================================================
@@ -66,45 +66,21 @@ function showError(error) {
     termGrid.innerHTML = `
 
         <div
-            style="
-                grid-column:1/-1;
-                background:#ffffff;
-                border-radius:20px;
-                padding:40px 25px;
-                text-align:center;
-                box-shadow:0 10px 30px rgba(0,0,0,.08);
-            "
+            class="empty-card"
+            style="grid-column:1/-1;margin:0;"
         >
 
-            <div
-                style="
-                    font-size:48px;
-                    margin-bottom:15px;
-                "
-            >
-                ⚠️
+            <div class="e-ic">
+                ${BOOK_ICON}
             </div>
 
 
-            <h2
-                style="
-                    margin:0 0 12px;
-                    color:#111827;
-                "
-            >
+            <h3>
                 Unable to Load Model Papers
-            </h2>
+            </h3>
 
 
-            <p
-                style="
-                    color:#64748b;
-                    line-height:1.6;
-                    margin:0 auto 20px;
-                    max-width:700px;
-                    word-break:break-word;
-                "
-            >
+            <p>
                 ${escapeHTML(message)}
             </p>
 
@@ -112,17 +88,10 @@ function showError(error) {
             <button
                 type="button"
                 id="retryBtn"
-                style="
-                    border:0;
-                    padding:12px 24px;
-                    border-radius:10px;
-                    background:#6d35f2;
-                    color:white;
-                    font-weight:600;
-                    cursor:pointer;
-                "
+                class="btn-lime"
+                style="margin-top:16px;"
             >
-                🔄 Try Again
+                Try Again
             </button>
 
         </div>
@@ -287,6 +256,14 @@ function isTermEnabled(
 
 
 // =====================================================
+// CARD ICON (SVG, matching the LMT page design)
+// =====================================================
+
+const BOOK_ICON =
+    '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>';
+
+
+// =====================================================
 // CREATE TERM CARD
 // =====================================================
 
@@ -294,30 +271,32 @@ function createTermCard(term) {
 
     const card =
         document.createElement(
-            "div"
+            "a"
         );
 
 
     card.className =
-        "term-card";
+        "study-card term-card";
 
 
-    card.style.cursor =
-        "pointer";
+    card.href =
+        `grade10-term.html?term=${encodeURIComponent(
+            term.number
+        )}`;
 
 
     card.innerHTML = `
 
-        <div class="term-icon">
-            📚
-        </div>
+        <span class="ic">
+            ${BOOK_ICON}
+        </span>
 
 
-        <h2>
+        <h3>
             ${escapeHTML(
                 term.title
             )}
-        </h2>
+        </h3>
 
 
         <p>
@@ -326,20 +305,13 @@ function createTermCard(term) {
             )}
         </p>
 
+
+        <span class="go">
+            Open papers
+            <span aria-hidden="true">→</span>
+        </span>
+
     `;
-
-
-    card.addEventListener(
-        "click",
-        () => {
-
-            window.location.href =
-                `grade10-term.html?term=${encodeURIComponent(
-                    term.number
-                )}`;
-
-        }
-    );
 
 
     return card;
@@ -356,42 +328,21 @@ function showNoTerms() {
     termGrid.innerHTML = `
 
         <div
-            style="
-                grid-column:1/-1;
-                background:#ffffff;
-                border-radius:20px;
-                padding:50px 25px;
-                text-align:center;
-                box-shadow:0 10px 30px rgba(0,0,0,.08);
-            "
+            class="empty-card"
+            style="grid-column:1/-1;margin:0;"
         >
 
-            <div
-                style="
-                    font-size:50px;
-                    margin-bottom:15px;
-                "
-            >
-                🔒
+            <div class="e-ic">
+                ${BOOK_ICON}
             </div>
 
 
-            <h2
-                style="
-                    margin:0 0 10px;
-                    color:#111827;
-                "
-            >
+            <h3>
                 No Model Papers Available
-            </h2>
+            </h3>
 
 
-            <p
-                style="
-                    margin:0;
-                    color:#64748b;
-                "
-            >
+            <p>
                 Model papers are currently unavailable.
             </p>
 
@@ -446,14 +397,7 @@ async function loadTerms() {
 
         termGrid.innerHTML = `
 
-            <div
-                style="
-                    grid-column:1/-1;
-                    text-align:center;
-                    padding:40px;
-                    color:#64748b;
-                "
-            >
+            <div class="term-loading">
                 Loading...
             </div>
 
