@@ -6,7 +6,6 @@
 
   const page = (window.location.pathname.split("/").pop() || "dashboard.html").toLowerCase();
   // Website and installed-app sessions share the same student dashboard.
-  }
 
   // Some hosting routes and home-screen shortcuts serve the dashboard from "/" or an alias.
   // Detect the actual dashboard markup as well as the filename so the mobile navigation
