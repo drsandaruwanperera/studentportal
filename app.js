@@ -116,7 +116,7 @@ function showLoginSuccessAndRedirect(
     msg?.classList.remove("is-login-processing-message");
     msg?.classList.add("is-login-transition-message");
 
-    const target = nextPage === "dashboard.html" ? "./dashboard.html?lms-ui=20261122-dashboard-content-clearance" : destination;
+    const target = nextPage === "dashboard.html" ? "./dashboard.html?lms-ui=20261129-lmt-dashboard" : destination;
     window.setTimeout(() => {
         if (nextPage !== "dashboard.html" || isInstalledLmsApp()) {
             window.location.replace(target);
