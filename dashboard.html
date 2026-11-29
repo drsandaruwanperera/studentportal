@@ -1933,7 +1933,27 @@ document.addEventListener(
 
 <script src="./push-config.js?v=1"></script>
 <script type="module" src="./push-notifications.js?v=15"></script>
-<script type="module" src="./dashboard-study-content.js?v=6"></script>\n</body>
+<script type="module" src="./dashboard-study-content.js?v=6"></script>
+<style id="lmt-dashboard-hero-fix">
+/* LMT hero/avatar fix. Second override, placed at the very end of <body> so it wins over every stylesheet and inline <style> in <head>. Literal hex colours (no var()) so the navy hero and light avatar cannot fall back to the purple brand-glass values. Presentation only; no login, cohort, auth, Firestore, recovery, or data logic touched. */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-learning-banner,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-analytics-hero {
+  background: linear-gradient(125deg, #16336e 0%, #0d2150 48%, #081633 100%) !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-learning-banner::before,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-learning-banner::after,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-analytics-hero::before,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-analytics-hero::after {
+  background: transparent !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .student-avatar,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-avatar,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-avatar {
+  background: #f4f6ff !important;
+  color: #0d2150 !important;
+}
+</style>
+\n</body>
 
 </html>
 
