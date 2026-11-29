@@ -1064,6 +1064,13 @@ var COHORTS = {
           }
         });
 
+        /* Open a view from a link on another page, e.g. ?view=results —
+           the same as tapping that tab on this dashboard. */
+        try {
+          var startView = new URLSearchParams(window.location.search).get("view");
+          if (startView && views[startView]) show(startView);
+        } catch (e) {}
+
         function el(tag, cls, html) {
           var n = document.createElement(tag);
           if (cls) n.className = cls;

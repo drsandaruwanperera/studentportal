@@ -112,6 +112,7 @@
         transition: background 0.18s ease, color 0.18s ease;
       }
       .chip.on { background: var(--lime); color: #131a05; }
+      .chip[hidden] { display: none; }
 
       /* ---------- Hero card ---------- */
       .hero {
@@ -626,10 +627,6 @@
       .answers-empty { padding: 22px 18px; border: 1px dashed #3a3b45; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: 13.5px; font-weight: 600; text-align: center; line-height: 1.55; }
       @keyframes answer-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
       .avatar-btn { width: 46px; height: 46px; border-radius: 50%; background: #f4f6ff; color: var(--navy-2); display: grid; place-items: center; font-size: 17px; font-weight: 800; flex: none; text-decoration: none; }
-      .more-panel { display: none; position: fixed; left: 50%; transform: translateX(-50%); bottom: calc(96px + env(safe-area-inset-bottom)); width: min(480px, calc(100% - 24px)); background: rgba(30,31,38,.97); border: 1px solid #33343e; border-radius: 22px; box-shadow: 0 18px 44px rgba(0,0,0,.6); padding: 8px; z-index: 51; }
-      .more-panel.open { display: block; }
-      .more-panel a { display: flex; align-items: center; gap: 12px; padding: 13px 14px; border-radius: 14px; font-size: 15px; font-weight: 700; color: var(--text); text-decoration: none; }
-      .more-panel a:hover { background: var(--surface-2); }
       @media (max-width: 560px) {
         .answer-row { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
         .answer-links { width: 100%; padding-left: 56px; justify-content: flex-start; }
@@ -659,10 +656,11 @@
       </div>
       <nav class="side-nav" aria-label="Main">
         <p class="side-lbl">MENU</p>
-        <a class="side-btn" href="dashboard.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></a>
-        <a class="side-btn on" href="my-program.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Study</span></a>
-        <a class="side-btn" href="progress.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v-4M12 17V7M17 13v-2"/></svg><span>Results</span></a>
-        <a class="side-btn" href="profile.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg><span>Profile</span></a>
+        <a class="side-btn" data-nav="home" href="dashboard.html"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></a>
+        <a class="side-btn on" data-nav="study" href="dashboard.html?view=study" aria-current="page"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M8 6h8"/></svg><span>Study</span></a>
+        <a class="side-btn" data-nav="results" href="dashboard.html?view=results"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2" stroke-linejoin="round"/></svg><span>Results</span></a>
+        <a class="side-btn" data-nav="activity" href="dashboard.html?view=activity"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3 2" stroke-linejoin="round"/></svg><span>Activity</span></a>
+        <a class="side-btn" data-nav="profile" href="dashboard.html?view=profile"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Profile</span></a>
       </nav>
       <div class="side-cohorts">
         <p class="side-lbl">YOUR PROGRAMME</p>
@@ -672,7 +670,7 @@
         <span class="s-av" aria-hidden="true">S</span>
         <span><span class="s-name">Student</span><span class="s-sub">Model Paper Answers</span></span>
       </div>
-      <a class="side-ai" href="dashboard.html#study-buddy">
+      <a class="side-ai" data-buddy-link href="dashboard.html#buddyCard">
         <span class="ai-ic"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4z"/><path d="M18.5 15l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z"/></svg></span>
         <span><h3>Ask Study AI</h3><p>Your study buddy, ready when you are.</p></span>
       </a>
@@ -687,7 +685,7 @@
             </div>
             <div style="display:flex;align-items:center;gap:10px;">
               <a class="icon-btn" href="announcements.html" aria-label="Announcements"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" aria-hidden="true"></span></a>
-              <a class="avatar-btn" href="profile.html" aria-label="Student profile">S</a>
+              <a class="avatar-btn" data-nav="profile" href="dashboard.html?view=profile" aria-label="Student profile">S</a>
               <a class="icon-btn" href="index.html" aria-label="Log out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></a>
             </div>
           </header>
@@ -719,24 +717,20 @@
               <div><h3>Ask Study AI</h3><p>Stuck on an answer? Ask your study buddy to explain it.</p></div>
             </div>
             <div class="prompt-chips">
-              <a class="prompt-chip" href="dashboard.html#study-buddy">Explain an answer</a>
-              <a class="prompt-chip" href="dashboard.html#study-buddy">How can I improve my marks?</a>
+              <a class="prompt-chip" data-buddy-link href="dashboard.html#buddyCard">Explain an answer</a>
+              <a class="prompt-chip" data-buddy-link href="dashboard.html#buddyCard">How can I improve my marks?</a>
             </div>
           </div>
           <footer>© 2026 Student Assessment Portal</footer>
         </section>
       </main>
     </div>
-    <div class="more-panel" id="morePanel" aria-label="More student pages">
-      <a href="announcements.html">Announcements</a>
-      <a href="support.html">Support Team</a>
-      <a href="profile.html">Profile</a>
-    </div>
-    <div class="tabbar-wrap"><nav class="tabbar" aria-label="Student navigation">
-      <a class="tab" href="dashboard.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/></svg><span>Dashboard</span></a>
-      <a class="tab on" href="my-program.html" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg><span>Study</span></a>
-      <a class="tab" href="progress.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v18h18"/><path d="M7 15v-4M12 17V7M17 13v-2"/></svg><span>Results</span></a>
-      <button class="tab" type="button" id="moreTab" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="5" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.6" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.6" fill="currentColor" stroke="none"/></svg><span>More</span></button>
+    <div class="tabbar-wrap"><nav class="tabbar" aria-label="Main">
+      <a class="tab" data-nav="home" href="dashboard.html"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10.5 9-8 9 8"/><path d="M5 9.5V21h14V9.5"/><path d="M9.5 21v-6h5v6"/></svg><span>Home</span></a>
+      <a class="tab on" data-nav="study" href="dashboard.html?view=study" aria-current="page"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4a2 2 0 0 0-2-2H6.5A2.5 2.5 0 0 0 4 4.5z"/><path d="M8 6h8"/></svg><span>Study</span></a>
+      <a class="tab" data-nav="results" href="dashboard.html?view=results"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2" stroke-linejoin="round"/></svg><span>Results</span></a>
+      <a class="tab" data-nav="activity" href="dashboard.html?view=activity"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.2"/><path d="M12 7v5l3 2" stroke-linejoin="round"/></svg><span>Activity</span></a>
+      <a class="tab" data-nav="profile" href="dashboard.html?view=profile"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-6.5 8-6.5s8 2.5 8 6.5"/></svg><span>Profile</span></a>
     </nav></div>
 <script>
 (function(){
@@ -769,7 +763,26 @@
   const list = document.getElementById("answersList");
   const countEl = document.getElementById("answersCount");
   document.querySelectorAll("[data-cohort]").forEach(function (chip) {
-    chip.classList.toggle("on", chip.getAttribute("data-cohort") === cohort);
+    var mine = chip.getAttribute("data-cohort") === cohort;
+    chip.classList.toggle("on", mine);
+    /* Show only the student's own cohort chip — the other cohorts' chips
+       are hidden, never just dimmed. */
+    chip.hidden = !mine;
+  });
+
+  /* Main nav — the same Home / Study / Results / Activity / Profile as the
+     dashboard. Home goes to the student's own cohort dashboard; the other
+     tabs open that dashboard on the matching view (?view=...). */
+  var dashBase = cohort === "grade10" ? "grade-10/dashboard.html"
+    : cohort === "grade11" ? "grade-11/dashboard.html" : "dashboard.html";
+  var navViews = { home: "", study: "?view=study", results: "?view=results", activity: "?view=activity", profile: "?view=profile" };
+  document.querySelectorAll("[data-nav]").forEach(function (a) {
+    var v = a.getAttribute("data-nav");
+    if (navViews[v] !== undefined) a.href = dashBase + navViews[v];
+  });
+  /* Study Buddy links go to the cohort dashboard's buddy card. */
+  document.querySelectorAll("[data-buddy-link]").forEach(function (a) {
+    a.href = dashBase + "#buddyCard";
   });
   const title = document.getElementById("answersTitle");
   const description = document.getElementById("answersDescription");
@@ -851,17 +864,5 @@
 })();
 
 </script>
-    <script>
-      // "More" sheet toggle for the pill bottom nav.
-      (function () {
-        var moreTab = document.getElementById("moreTab");
-        var morePanel = document.getElementById("morePanel");
-        if (!moreTab || !morePanel) return;
-        moreTab.addEventListener("click", function () {
-          var open = morePanel.classList.toggle("open");
-          moreTab.setAttribute("aria-expanded", open ? "true" : "false");
-        });
-      })();
-    </script>
   </body>
 </html>
