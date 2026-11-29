@@ -3,7 +3,7 @@ import {
     doc,
     getDoc,
     setDoc
-} from "./firebase.js";
+} from "../firebase.js";
 
 // ==========================
 // Super Admin Protection

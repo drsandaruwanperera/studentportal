@@ -139,7 +139,7 @@ async function loadFirebase() {
 
         const firebase =
             await import(
-                "./firebase.js"
+                "../firebase.js"
             );
 
 
