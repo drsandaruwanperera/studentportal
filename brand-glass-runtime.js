@@ -87,9 +87,14 @@
 
   function refresh() {
     ensureSnowfall();
-    // Keep the shared brand layer last, then place login/loading specifics above it.
+    // On the dashboard, preserve the authored cascade: dashboard-lmt.css and
+    // its final inline overrides must remain after the shared brand stylesheet.
+    // Re-appending this link on pageshow/visibilitychange used to move it below
+    // those overrides, making the mobile dashboard visibly change after load.
     link.href = cssUrl;
-    document.head.appendChild(link);
+    if (!document.body?.classList.contains("dashboard-page")) {
+      document.head.appendChild(link);
+    }
     ensureLoginGlassStylesheet();
   }
 
