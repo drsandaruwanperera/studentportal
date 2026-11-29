@@ -37,7 +37,6 @@
         --radius-md: 22px;
         --radius-sm: 16px;
         --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.45);
-        --shadow-hero: 0 24px 50px rgba(2, 10, 34, 0.65);
       }
       * { box-sizing: border-box; }
       html { -webkit-text-size-adjust: 100%; }
@@ -86,17 +85,6 @@
         font-size: 10px; font-weight: 700; letter-spacing: 0.32em;
         color: var(--muted); margin-top: 3px;
       }
-      .icon-btn {
-        width: 46px; height: 46px; border-radius: 50%;
-        background: var(--surface-2);
-        display: grid; place-items: center;
-        position: relative; flex: none;
-      }
-      .icon-btn .dot {
-        position: absolute; top: 11px; right: 12px;
-        width: 8px; height: 8px; border-radius: 50%;
-        background: var(--lime); border: 2px solid var(--surface-2);
-      }
 
       /* ---------- Greeting + cohort switcher ---------- */
       .greeting { padding: 18px 20px 0; }
@@ -113,84 +101,6 @@
       }
       .chip.on { background: var(--lime); color: #131a05; }
       .chip[hidden] { display: none; }
-
-      /* ---------- Hero card ---------- */
-      .hero {
-        margin: 20px 20px 0;
-        border-radius: var(--radius-lg);
-        background: linear-gradient(140deg, var(--navy-1) 0%, var(--navy-2) 52%, var(--navy-3) 100%);
-        box-shadow: var(--shadow-hero);
-        padding: 24px 22px 20px;
-        position: relative;
-        overflow: hidden;
-      }
-      .hero::before {
-        content: "";
-        position: absolute; inset: 0;
-        background:
-          linear-gradient(115deg, transparent 55%, rgba(255,255,255,0.05) 55%, rgba(255,255,255,0.05) 68%, transparent 68%),
-          linear-gradient(115deg, transparent 74%, rgba(166,255,46,0.07) 74%, rgba(166,255,46,0.07) 84%, transparent 84%);
-        pointer-events: none;
-      }
-      .hero > * { position: relative; }
-      .hero-toprow { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-      .hero-badge {
-        display: inline-flex; align-items: center; gap: 7px;
-        background: var(--lime); color: #131a05;
-        font-size: 11px; font-weight: 800; letter-spacing: 0.14em;
-        border-radius: 999px; padding: 7px 12px;
-        white-space: nowrap; flex: none;
-      }
-      .hero-badge .bdot { width: 7px; height: 7px; border-radius: 50%; background: #131a05; }
-      .hero-eyebrow {
-        font-size: 11.5px; font-weight: 800; letter-spacing: 0.22em;
-        color: rgba(200, 214, 250, 0.75);
-        text-align: right;
-      }
-      .hero-si {
-        margin-top: 22px;
-        font-family: "Noto Sans Sinhala", "Manrope", sans-serif;
-        font-size: 19px; font-weight: 700; line-height: 1.5;
-        color: #ffffff;
-      }
-      .hero-title {
-        margin-top: 8px;
-        font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.14;
-        max-width: 340px;
-      }
-      .hero-desc {
-        margin-top: 12px;
-        font-size: 14.5px; font-weight: 600; line-height: 1.5;
-        color: rgba(225, 232, 250, 0.82);
-        max-width: 350px;
-      }
-      .hero-motto {
-        margin-top: 16px;
-        font-size: 12px; font-weight: 800; letter-spacing: 0.3em;
-        color: var(--lime);
-      }
-      .hero-actions {
-        display: flex; align-items: center; justify-content: space-between;
-        margin-top: 20px;
-        border-top: 1px solid rgba(255, 255, 255, 0.14);
-        padding-top: 16px;
-      }
-      .hero-cta {
-        display: inline-flex; align-items: center; gap: 10px;
-        font-size: 16px; font-weight: 800;
-        padding: 6px 6px 6px 0;
-      }
-      .hero-cta .plus {
-        width: 42px; height: 42px; border-radius: 50%;
-        background: var(--lime); color: #131a05;
-        display: grid; place-items: center;
-      }
-      .hero-link {
-        display: inline-flex; align-items: center; gap: 4px;
-        font-size: 15.5px; font-weight: 700;
-        color: rgba(240, 244, 255, 0.95);
-        padding: 10px 2px;
-      }
 
       /* ---------- Milestone / countdown shell ---------- */
       .mile-shell {
@@ -246,7 +156,7 @@
       .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
       .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
       a.study-card, a.row { text-decoration: none; color: inherit; }
-      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn { text-decoration: none; }
+      a.side-btn, a.tab, a.side-ai, a.prompt-chip { text-decoration: none; }
       .study-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -524,19 +434,13 @@
         main { padding-bottom: 0; }
         .view { max-width: 1220px; margin: 0 auto; padding: 0 44px 56px; }
 
-        .topbar { padding: 26px 0 4px; justify-content: flex-end; }
-        .topbar .brand { display: none; }
+        .topbar { display: none; }
         .greeting { padding: 10px 0 0; }
         .greeting h1 { font-size: 42px; }
         .greeting .date { font-size: 17px; }
         .greeting .cohort-row { display: none; }
         .chip { padding: 10px 18px; font-size: 14px; min-height: 42px; }
 
-        .hero { margin: 26px 0 0; padding: 36px 38px 28px; border-radius: 32px; }
-        .hero-si { font-size: 23px; margin-top: 26px; }
-        .hero-title { font-size: 46px; max-width: 620px; }
-        .hero-desc { font-size: 16.5px; max-width: 560px; }
-        .hero-eyebrow { font-size: 13px; }
 
         .mile-shell { margin: 22px 0 0; padding: 26px 28px; border-radius: 32px; }
         .mile-lead { font-size: 23px; }
@@ -570,8 +474,6 @@
 
       .btn-lime { display: inline-flex; align-items: center; gap: 8px; background: var(--lime); color: #131a05;
         font-size: 15px; font-weight: 800; border-radius: 999px; padding: 12px 18px; min-height: 48px; }
-      .hero-idline { margin-top: 10px; font-size: 14px; font-weight: 600; color: rgba(225, 232, 250, 0.82); }
-      .hero-idline b { color: #fff; }
       .info-card { margin: 18px 20px 0; background: var(--surface); border: 1px solid var(--line);
         border-radius: var(--radius-md); box-shadow: var(--shadow-card); padding: 20px; }
       .info-head { display: flex; align-items: center; gap: 10px; }
@@ -583,8 +485,6 @@
       .info-card li svg { flex: none; margin-top: 2px; color: var(--lime); }
       footer { padding: 26px 20px 8px; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--muted-2); }
       .empty-link { display: inline-block; margin-top: 14px; font-size: 15px; font-weight: 800; color: var(--lime); text-decoration: none; }
-      .hero-actions { flex-wrap: wrap; gap: 12px; }
-      .hero-cta, .hero-link { text-decoration: none; }
       .dash-label { margin-top: 14px; font-size: 11px; font-weight: 800; letter-spacing: 0.2em; color: var(--muted); }
       .dash-label b { color: var(--lime); }
       @media (min-width: 1024px) {
@@ -599,13 +499,8 @@
         .view.active { animation: none; }
         .tab, .chip, .prompt-chip { transition: none; }
       }
-      @media (max-width: 480px) {
-        .hero-eyebrow { font-size: 10px; letter-spacing: 0.16em; }
-        .hero-badge { font-size: 10.5px; padding: 7px 11px; }
-      }
       @media (max-width: 360px) {
         .greeting h1 { font-size: 29px; }
-        .hero-title { font-size: 27px; }
         .study-grid { grid-template-columns: 1fr; }
         .countdown { gap: 7px; }
         .cd-box .num { font-size: 20px; }
@@ -627,7 +522,6 @@
       .answers-note { margin: 14px 20px 0; padding: 12px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); color: var(--muted); font-size: 12.5px; font-weight: 600; line-height: 1.55; }
       .answers-empty { padding: 22px 18px; border: 1px dashed #3a3b45; border-radius: var(--radius-sm); background: var(--surface); color: var(--muted); font-size: 13.5px; font-weight: 600; text-align: center; line-height: 1.55; }
       @keyframes answer-rise { from { opacity: 0; transform: translateY(7px); } to { opacity: 1; transform: none; } }
-      .avatar-btn { width: 46px; height: 46px; border-radius: 50%; background: #f4f6ff; color: var(--navy-2); display: grid; place-items: center; font-size: 17px; font-weight: 800; flex: none; text-decoration: none; }
       @media (max-width: 560px) {
         .answer-row { align-items: flex-start; flex-wrap: wrap; padding: 12px; }
         .answer-links { width: 100%; padding-left: 56px; justify-content: flex-start; }
@@ -643,7 +537,9 @@
   </head>
 <body>
     <!-- LMT-style Model Paper Answers (live). Structure + ids preserved from the
-         live page: #answersTitle, #answersDescription, #answersList, #answersNote.
+         live page: #answersList, #answersNote (the hero card and its
+         #answersTitle / #answersDescription were removed; the script guards
+         those writes, so the answers list still renders).
          Cohort content is rendered by the inline script below (verbatim from the
          live page, with the Grade 10 answer links fixed to grade-10/).
          NOT loaded on this page (deliberate): student-glass-ui.css,
@@ -684,29 +580,7 @@
               <div class="brand-name">Dr. Sandaruwan <span>LMS</span></div>
               <div class="brand-sub">STUDENT PORTAL</div>
             </div>
-            <div style="display:flex;align-items:center;gap:10px;">
-              <a class="icon-btn" href="announcements.html" aria-label="Announcements"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" aria-hidden="true"></span></a>
-              <a class="avatar-btn" data-nav="profile" href="dashboard.html?view=profile" aria-label="Student profile">S</a>
-              <a class="icon-btn" href="index.html" aria-label="Log out"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 17l5-5-5-5M15 12H3"/><path d="M12 3h6a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-6"/></svg></a>
-            </div>
           </header>
-          <div class="hero">
-            <div class="hero-toprow">
-              <span class="hero-badge"><span class="bdot" aria-hidden="true"></span>STUDENT ANSWER LIBRARY</span>
-              <p class="hero-eyebrow">MODEL PAPER ANSWERS</p>
-            </div>
-            <p class="hero-si">ඔබගේ ඉගෙනුම් ගමන, එකම තැනකින්</p>
-            <h1 class="hero-title" id="answersTitle">Model Paper Answers</h1>
-            <p class="hero-desc" id="answersDescription">Choose the answer set for your current study programme.</p>
-            <p class="hero-motto">LEARN. RANK. RISE.</p>
-            <div class="hero-actions">
-              <div class="cohort-row" style="margin-top:0;" aria-label="Your programme">
-                <span class="chip on" data-cohort="grade10">Grade 10</span>
-                <span class="chip" data-cohort="grade11">Grade 11</span>
-                <span class="chip" data-cohort="al2028">A/L 2028</span>
-              </div>
-            </div>
-          </div>
           <div class="section-head"><h2>Your answer sets</h2><span class="sh-sub" id="answersCount"></span></div>
           <section id="answersList" class="answers-group" aria-live="polite">
             <div class="answers-empty">Loading your answer resources…</div>
@@ -824,8 +698,8 @@
 
   list.innerHTML = "";
   if (cohort === "grade10") {
-    title.textContent = "Grade 10 Model Paper Answers";
-    description.textContent = "Term 2 answer schemes and MCQ answers for the available Grade 10 model papers.";
+    if (title) title.textContent = "Grade 10 Model Paper Answers";
+    if (description) description.textContent = "Term 2 answer schemes and MCQ answers for the available Grade 10 model papers.";
     const heading = document.createElement("div");
     heading.className = "answers-group-title";
     heading.innerHTML = "<h2>2nd Term · Available Papers</h2><span>Paper 01–04</span>";
@@ -840,13 +714,13 @@
     if (countEl) countEl.textContent = "Paper 01\u201304";
     note.textContent = "Only papers with answer files currently published in the LMS are listed.";
   } else if (cohort === "al2028") {
-    title.textContent = "A/L 2028 Model Paper Answers";
-    description.textContent = "Official model-paper answers for your A/L 2028 study programme.";
+    if (title) title.textContent = "A/L 2028 Model Paper Answers";
+    if (description) description.textContent = "Official model-paper answers for your A/L 2028 study programme.";
     list.innerHTML = '<div class="answers-empty">A/L 2028 model-paper answer resources will appear here when they are published in the LMS.</div>';
     note.textContent = "This section is reserved for A/L 2028 model-paper answers.";
   } else {
-    title.textContent = "Grade 11 Model Paper Answers";
-    description.textContent = "TOP Ranking Paper answers for Grade 11 · Term 3.";
+    if (title) title.textContent = "Grade 11 Model Paper Answers";
+    if (description) description.textContent = "TOP Ranking Paper answers for Grade 11 · Term 3.";
     const heading = document.createElement("div");
     heading.className = "answers-group-title";
     heading.innerHTML = "<h2>Term 3 · TOP Ranking Papers</h2><span>Paper 01–04</span>";
