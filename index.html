@@ -138,7 +138,17 @@
             document.documentElement.dataset.lmsInstalledSessionRestored === "true" &&
             sessionStorage.getItem("loggedIn") === "true"
           ) {
-            window.location.replace("./dashboard.html?lms-ui=20261129-lmt-dashboard");
+            // Route the restored installed-app session to the student's own
+            // cohort dashboard (Grade 10 / Grade 11 have separate dashboards;
+            // A/L students and any unknown type fall back to the shared one).
+            const restoredType = String(sessionStorage.getItem("studentType") || "").trim().toLowerCase();
+            if (restoredType === "grade10") {
+              window.location.replace("./dashboard-grade10.html?v=lmt-20261129");
+            } else if (restoredType === "grade11") {
+              window.location.replace("./dashboard-grade11.html?v=lmt-20261129");
+            } else {
+              window.location.replace("./dashboard.html?lms-ui=20261129-lmt-dashboard");
+            }
           }
         }, 420);
       }, wait);
@@ -715,7 +725,7 @@ openWhatsAppHelp?.addEventListener("click", openWhatsAppWidget);
 </script>
 
 
-<script type="module" src="app.js?v=admin-controlled-install-popup-9"></script>
+<script type="module" src="app.js?v=admin-controlled-install-popup-10"></script>
 
 <script type="module" src="site-theme-runtime.js?v=6"></script>
 <script defer src="./pwa-install.js?v=7"></script>

@@ -98,7 +98,16 @@ function showLoginSuccessAndRedirect(
     statusMessage = "Welcome back! Redirecting to your dashboard..."
 ) {
     const nextPage = String(destination || "").split(/[?#]/)[0].replace(/^\.\//, "");
-    if (nextPage === "dashboard.html") persistInstalledLmsStudentSession();
+    // One dashboard per cohort: the shared dashboard for A/L students, and the
+    // separate Grade 10 / Grade 11 dashboards for those cohorts. Each target
+    // carries its own cache-busting query so browsers fetch the current file.
+    const dashboardTargets = {
+        "dashboard.html": "./dashboard.html?lms-ui=20261129-lmt-dashboard",
+        "dashboard-grade10.html": "./dashboard-grade10.html?v=lmt-20261129",
+        "dashboard-grade11.html": "./dashboard-grade11.html?v=lmt-20261129"
+    };
+    const isDashboardPage = Object.prototype.hasOwnProperty.call(dashboardTargets, nextPage);
+    if (isDashboardPage) persistInstalledLmsStudentSession();
 
     loginRedirecting = true;
     if (loginBtn) {
@@ -116,9 +125,9 @@ function showLoginSuccessAndRedirect(
     msg?.classList.remove("is-login-processing-message");
     msg?.classList.add("is-login-transition-message");
 
-    const target = nextPage === "dashboard.html" ? "./dashboard.html?lms-ui=20261129-lmt-dashboard" : destination;
+    const target = isDashboardPage ? dashboardTargets[nextPage] : destination;
     window.setTimeout(() => {
-        if (nextPage !== "dashboard.html" || isInstalledLmsApp()) {
+        if (!isDashboardPage || isInstalledLmsApp()) {
             window.location.replace(target);
             return;
         }
@@ -1183,6 +1192,7 @@ async function loginStudent() {
 
         // =================================================
         // GRADE 10 / GRADE 11 NORMAL LOGIN
+        // Route each student to their own cohort dashboard.
         // =================================================
 
         if (
@@ -1193,7 +1203,7 @@ async function loginStudent() {
             clearPasswordChangeSession();
 
             showLoginSuccessAndRedirect(
-                "dashboard.html",
+                studentType === "grade10" ? "dashboard-grade10.html" : "dashboard-grade11.html",
                 "Success!",
                 "Welcome back! Redirecting to your dashboard..."
             );
