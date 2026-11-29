@@ -68,7 +68,7 @@ if (
 ) {
 
     window.location.replace(
-        "grade11-past-papers.html"
+        "../grade11-past-papers.html"
     );
 
 }
@@ -85,7 +85,7 @@ else if (
 ) {
 
     window.location.replace(
-        "index.html"
+        "../index.html"
     );
 
 }
@@ -170,7 +170,7 @@ else {
                 updateDoc
             } =
                 await import(
-                    "./firebase.js"
+                    "../firebase.js"
                 );
 
 

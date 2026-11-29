@@ -38,7 +38,7 @@ if (
 ) {
 
     window.location.href =
-        "index.html";
+        "../index.html";
 
 }
 
@@ -72,7 +72,7 @@ if (
     );
 
     window.location.href =
-        "grade11-past-papers.html";
+        "../grade11-past-papers.html";
 
 }
 

@@ -61,7 +61,7 @@ if (
 ) {
 
     window.location.replace(
-        "grade11-past-papers.html"
+        "../grade11-past-papers.html"
     );
 
 }
@@ -78,7 +78,7 @@ else {
     ) {
 
         window.location.replace(
-            "index.html"
+            "../index.html"
         );
 
     }

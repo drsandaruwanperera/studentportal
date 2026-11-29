@@ -7,7 +7,7 @@ import {
     db,
     doc,
     getDoc
-} from "./firebase.js";
+} from "../firebase.js";
 
 
 // =====================================================
@@ -181,7 +181,7 @@ function getPDFFile(
 ) {
 
     return (
-        "answers/grade11/" +
+        "../answers/grade11/" +
         currentTerm +
         "/top-ranking-" +
         String(number).padStart(2, "0") +
