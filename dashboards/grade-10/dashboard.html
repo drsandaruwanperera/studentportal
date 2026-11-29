@@ -789,7 +789,7 @@
           </span>
           <h3>No results here yet</h3>
           <p>When your paper results are published, your marks and rankings will appear on this page.</p>
-          <a class="empty-link" href="progress.html">View progress &rarr;</a>
+          <a class="empty-link" href="../progress.html">View progress &rarr;</a>
         </div>
       </section>
 
@@ -964,7 +964,7 @@
      so the file can still be previewed locally from disk. */
   if ((location.protocol === "http:" || location.protocol === "https:") &&
       sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("index.html");
+    window.location.replace("../index.html");
   }
   /* Student identity from the portal session (name/ID shown, never invented). */
   var sessionName = "";
@@ -987,7 +987,7 @@
   document.querySelectorAll("#logoutBtn, [data-action=\"signout\"]").forEach(function (btn) {
     btn.addEventListener("click", function () {
       try { sessionStorage.clear(); } catch (e) {}
-      window.location.href = "index.html";
+      window.location.href = "../index.html";
     });
   });
 
@@ -1011,8 +1011,8 @@ var COHORTS = {
             badge: "GRADE 10 PATHWAY",
             milestone: { lead: "Your O/L exams are getting closer.", window: "07–17 December 2027", target: [2027, 11, 7] },
             cards: [
-              { id: "modelPapersCard", icon: "paper", title: "Term Test Model Papers", titleId: "modelPapersTitle", desc: "Grade 10 term test papers for practice.", descId: "modelPapersDescription", href: "grade10-model-papers.html", go: "Open Papers" },
-              { id: "modelPaperAnswersCard", icon: "answers", title: "Model Paper Answers", titleId: "modelPaperAnswersTitle", desc: "Official answer schemes and MCQ answers for Grade 10 model papers.", descId: "modelPaperAnswersDescription", href: "student-model-answers.html", go: "View Answers" }
+              { id: "modelPapersCard", icon: "paper", title: "Term Test Model Papers", titleId: "modelPapersTitle", desc: "Grade 10 term test papers for practice.", descId: "modelPapersDescription", href: "../grade10-model-papers.html", go: "Open Papers" },
+              { id: "modelPaperAnswersCard", icon: "answers", title: "Model Paper Answers", titleId: "modelPaperAnswersTitle", desc: "Official answer schemes and MCQ answers for Grade 10 model papers.", descId: "modelPaperAnswersDescription", href: "../student-model-answers.html", go: "View Answers" }
             ],
             prompts: ["Build a weekly study plan", "Find my term test papers", "Explain an Accounting topic", "How can I improve my marks?"]
           },
