@@ -1953,7 +1953,380 @@ html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-avatar {
   color: #0d2150 !important;
 }
 </style>
-\n</body>
+
+
+<style id="lmt-dashboard-responsive-final">
+/* Final LMT dashboard integration: presentation only; all live content,
+   authentication, cohort routing, links and Firestore bindings stay intact. */
+html.lms-brand-glass.student-glass-ui body.dashboard-page {
+  background: #060708 !important;
+  color: #f5f5f7 !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .app,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .main-content {
+  background: transparent !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-dashboard {
+  width: 100% !important;
+  max-width: 1440px !important;
+  margin-inline: auto !important;
+  box-sizing: border-box !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-home-section {
+  margin-top: 26px !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-heading {
+  align-items: end !important;
+  gap: 14px !important;
+  margin-bottom: 15px !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-heading h2 {
+  color: #f5f5f7 !important;
+  font-size: clamp(20px, 2.2vw, 25px) !important;
+  letter-spacing: -.55px !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-heading p {
+  color: #a2a6b0 !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-link {
+  color: #a6ff2e !important;
+  font-weight: 800 !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card {
+  min-height: 168px !important;
+  padding: 21px !important;
+  gap: 15px !important;
+  transition: transform .2s ease, border-color .2s ease, box-shadow .2s ease !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card:focus-visible,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .hero-continue-btn:focus-visible {
+  outline: 3px solid #a6ff2e !important;
+  outline-offset: 3px !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-card-arrow {
+  color: #a6ff2e !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-summary-loading,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-summary-card {
+  background: #17181d !important;
+  border: 1px solid #282931 !important;
+  border-radius: 18px !important;
+  color: #f5f5f7 !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-announcement-tab {
+  border-radius: 999px !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-announcement-tab.active {
+  background: #a6ff2e !important;
+  color: #131a05 !important;
+  border-color: #a6ff2e !important;
+}
+@media (max-width: 767px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page {
+    overflow-x: hidden !important;
+    background: #060708 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .app {
+    width: 100% !important;
+    max-width: 560px !important;
+    min-height: 100dvh !important;
+    margin: 0 auto !important;
+    padding: 0 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .sidebar {
+    z-index: 1200 !important;
+    background: #111216 !important;
+    border-right: 1px solid #282931 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-lms-header {
+    position: sticky !important;
+    top: 0 !important;
+    z-index: 1000 !important;
+    min-height: 70px !important;
+    padding: 10px 15px !important;
+    background: rgba(10, 11, 13, .94) !important;
+    border-bottom: 1px solid #282931 !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-lms-title span {
+    color: #a6ff2e !important;
+    letter-spacing: .16em !important;
+    font-size: 9px !important;
+    font-weight: 800 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-lms-title strong {
+    color: #f5f5f7 !important;
+    font-size: 16px !important;
+    line-height: 1.2 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-lms-title b {
+    color: #a2a6b0 !important;
+    font-size: 11px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-menu-btn,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-notification {
+    background: #1f2027 !important;
+    color: #f5f5f7 !important;
+    border: 1px solid #30313a !important;
+    border-radius: 15px !important;
+    min-width: 42px !important;
+    min-height: 42px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-notification .announcement-button-label {
+    display: none !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-avatar {
+    width: 40px !important;
+    height: 40px !important;
+    border-radius: 50% !important;
+    background: #ececf1 !important;
+    color: #0d2150 !important;
+    font-weight: 850 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .main-content {
+    width: 100% !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    padding: 0 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-header {
+    display: none !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-dashboard {
+    padding: 14px 14px calc(112px + env(safe-area-inset-bottom)) !important;
+    max-width: 560px !important;
+    width: 100% !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-learning-banner {
+    display: block !important;
+    min-height: 0 !important;
+    padding: 17px !important;
+    margin: 0 0 19px !important;
+    border-radius: 25px !important;
+    background: linear-gradient(140deg, #16336e 0%, #0d2150 54%, #081633 100%) !important;
+    border: 1px solid rgba(166,255,46,.24) !important;
+    box-shadow: 0 20px 44px rgba(0,0,0,.42) !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-overview {
+    display: block !important;
+    padding: 0 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-overview-top {
+    display: flex !important;
+    align-items: center !important;
+    gap: 13px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-date-tile {
+    width: 62px !important;
+    min-width: 62px !important;
+    min-height: 72px !important;
+    padding: 8px 5px !important;
+    border-radius: 17px !important;
+    background: #ececf1 !important;
+    color: #0d2150 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-date-tile strong {
+    color: #0d2150 !important;
+    font-size: 25px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-greeting {
+    min-width: 0 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-greeting h2 {
+    color: #fff !important;
+    font-size: clamp(19px, 5.3vw, 25px) !important;
+    line-height: 1.15 !important;
+    letter-spacing: -.6px !important;
+    overflow-wrap: anywhere !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-greeting p {
+    color: #cbd7ef !important;
+    font-size: 11px !important;
+    margin-top: 5px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-next-step {
+    display: flex !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+    gap: 12px !important;
+    margin-top: 18px !important;
+    padding: 14px !important;
+    border-radius: 17px !important;
+    background: rgba(4, 12, 32, .46) !important;
+    border: 1px solid rgba(255,255,255,.13) !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-next-copy span {
+    color: #a6ff2e !important;
+    font-size: 9px !important;
+    font-weight: 850 !important;
+    letter-spacing: .16em !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-next-copy strong {
+    display: block !important;
+    color: #fff !important;
+    font-size: 14px !important;
+    margin-top: 4px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-next-copy small {
+    display: block !important;
+    color: #cbd7ef !important;
+    font-size: 10px !important;
+    line-height: 1.4 !important;
+    margin-top: 4px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-next-step > a {
+    flex: none !important;
+    display: inline-flex !important;
+    align-items: center !important;
+    gap: 5px !important;
+    min-height: 40px !important;
+    padding: 0 12px !important;
+    border-radius: 999px !important;
+    background: #a6ff2e !important;
+    color: #131a05 !important;
+    font-size: 11px !important;
+    font-weight: 850 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .learning-banner-copy,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .learning-orbit {
+    display: none !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-home-section {
+    margin-top: 22px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-heading {
+    align-items: flex-start !important;
+    margin: 0 1px 13px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-heading h2 {
+    font-size: 20px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-heading p {
+    font-size: 11px !important;
+    line-height: 1.45 !important;
+    margin-top: 4px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-section-link {
+    font-size: 10px !important;
+    white-space: nowrap !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-grid {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 11px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card {
+    min-height: 124px !important;
+    padding: 16px !important;
+    border-radius: 20px !important;
+    gap: 12px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-icon {
+    width: 46px !important;
+    height: 46px !important;
+    min-width: 46px !important;
+    border-radius: 15px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-copy > strong {
+    font-size: 15px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-copy > span:not(.material-link) {
+    font-size: 11px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-focus {
+    display: grid !important;
+    grid-template-columns: minmax(0,1fr) !important;
+    gap: 14px !important;
+    padding: 17px !important;
+    margin: 0 0 18px !important;
+    border-radius: 21px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-timer {
+    justify-content: flex-start !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav {
+    display: flex !important;
+    position: fixed !important;
+    left: 50% !important;
+    right: auto !important;
+    bottom: calc(10px + env(safe-area-inset-bottom)) !important;
+    transform: translateX(-50%) !important;
+    width: min(470px, calc(100% - 22px)) !important;
+    min-height: 66px !important;
+    padding: 6px 8px !important;
+    justify-content: space-around !important;
+    align-items: center !important;
+    border-radius: 22px !important;
+    background: rgba(23,24,29,.94) !important;
+    border: 1px solid #343640 !important;
+    box-shadow: 0 16px 42px rgba(0,0,0,.58) !important;
+    backdrop-filter: blur(18px) !important;
+    -webkit-backdrop-filter: blur(18px) !important;
+    z-index: 1100 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav > a:not(.shared-floating-teacher),
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav .shared-more-menu > summary {
+    display: flex !important;
+    flex: 1 1 0 !important;
+    min-width: 0 !important;
+    min-height: 52px !important;
+    flex-direction: column !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 3px !important;
+    border-radius: 15px !important;
+    color: #a2a6b0 !important;
+    background: transparent !important;
+    font-size: 9px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav > a.active {
+    color: #131a05 !important;
+    background: #a6ff2e !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav svg {
+    width: 19px !important;
+    height: 19px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav .shared-floating-teacher {
+    width: 42px !important;
+    height: 42px !important;
+    flex: 0 0 42px !important;
+    margin: 0 4px !important;
+    border: 2px solid #a6ff2e !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav .shared-more-menu {
+    flex: 1 1 0 !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav .shared-more-panel {
+    bottom: 74px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .study-buddy-launcher {
+    right: 14px !important;
+    bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+    width: 48px !important;
+    height: 48px !important;
+  }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-dashboard {
+    padding: 22px 22px 110px !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-grid {
+    grid-template-columns: repeat(2, minmax(0,1fr)) !important;
+  }
+}
+@media (min-width: 1024px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .mobile-lms-header {
+    display: none !important;
+  }
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-mobile-header {
+    display: none !important;
+  }
+}
+</style>
+
+</body>
 
 </html>
 
