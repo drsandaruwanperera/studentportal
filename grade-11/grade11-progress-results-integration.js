@@ -1,4 +1,4 @@
-import { db, collection, query, where, getDocs } from "./firebase.js";
+import { db, collection, query, where, getDocs } from "../firebase.js";
 import { GRADE11_RESULTS } from "./grade11-results-data.js";
 import { TOP_RANKING_EXAM_02 } from "./grade11-results-exam02.js";
 import { TOP_RANKING_2026_OL_RESULTS } from "./grade11-top-ranking-2026-ol-data.js";

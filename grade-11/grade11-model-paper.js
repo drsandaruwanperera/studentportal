@@ -6,7 +6,7 @@ import {
     db,
     doc,
     getDoc
-} from "./firebase.js";
+} from "../firebase.js";
 
 
 // =====================================================

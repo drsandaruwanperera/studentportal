@@ -208,7 +208,7 @@ function getDashboardData(
                 "Grade 10",
 
             model:
-                "grade10-model-papers.html",
+                "../grade-10/grade10-model-papers.html",
 
             past:
                 "grade10-past-papers.html"

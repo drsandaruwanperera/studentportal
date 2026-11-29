@@ -173,10 +173,10 @@
     list.appendChild(heading);
     for (let paper = 1; paper <= 4; paper++) {
       const no = String(paper).padStart(2, "0");
-      const base = "answers/grade11/term3/top-ranking-"+no;
+      const base = "../answers/grade11/term3/top-ranking-"+no;
       list.appendChild(row("TOP Ranking Paper " + no, "Grade 11 · Term 3 answer PDF files", [
-        {label:"Part A",primary:true,href:"grade11-answer.html?file="+encodeURIComponent(base+"-part-a.pdf")+"&title="+encodeURIComponent("TOP Ranking Paper "+no+" — Part A")},
-        {label:"Part B",href:"grade11-answer.html?file="+encodeURIComponent(base+"-part-b.pdf")+"&title="+encodeURIComponent("TOP Ranking Paper "+no+" — Part B")}
+        {label:"Part A",primary:true,href:"grade-11/grade11-answer.html?file="+encodeURIComponent(base+"-part-a.pdf")+"&title="+encodeURIComponent("TOP Ranking Paper "+no+" — Part A")},
+        {label:"Part B",href:"grade-11/grade11-answer.html?file="+encodeURIComponent(base+"-part-b.pdf")+"&title="+encodeURIComponent("TOP Ranking Paper "+no+" — Part B")}
       ]));
     }
     note.textContent = "Answer PDFs are opened in the LMS document viewer.";

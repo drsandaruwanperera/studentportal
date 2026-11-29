@@ -1,4 +1,4 @@
-import { db, doc, getDoc } from "./firebase.js";
+import { db, doc, getDoc } from "../firebase.js";
 import { TOP_RANKING_2026_OL_RESULTS } from "./grade11-top-ranking-2026-ol-data.js";
 
 (() => {
@@ -9,7 +9,7 @@ import { TOP_RANKING_2026_OL_RESULTS } from "./grade11-top-ranking-2026-ol-data.
   const RELEASE_ID = "top-ranking-2026-ol-pilot-01-06-v1";
   const STYLE_ID = "grade11-results-release-popup-styles";
   const POPUP_ID = "grade11-results-release-popup";
-  const RESULTS_URL = "progress.html";
+  const RESULTS_URL = "../progress.html";
   const PAPER_NAMES = [
     "Pilot Paper No. 01",
     "Pilot Paper No. 02",

@@ -206,7 +206,7 @@ function getDashboardData(type) {
     if (type === "grade10") {
         return {
             grade: "Grade 10",
-            model: "grade10-model-papers.html",
+            model: "grade-10/grade10-model-papers.html",
             past: "grade10-past-papers.html"
         };
     }
@@ -241,7 +241,7 @@ function getDashboardData(type) {
 
     return {
         grade: "Grade 11",
-        model: "grade11-model-papers.html",
+        model: "grade-11/grade11-model-papers.html",
         past: "grade11-past-paper.html"
     };
 }

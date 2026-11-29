@@ -244,8 +244,8 @@ html,body{background:#080d1b!important;color:#f5f7ff!important}
 </main>
 <script type="module">
 import {db,doc,getDoc,collection,query,where,getDocs} from "./firebase.js";
-import {GRADE11_RESULTS} from "./grade11-results-data.js";
-import {TOP_RANKING_EXAM_02} from "./grade11-results-exam02.js";
+import {GRADE11_RESULTS} from "./grade-11/grade11-results-data.js";
+import {TOP_RANKING_EXAM_02} from "./grade-11/grade11-results-exam02.js";
 if(sessionStorage.getItem("loggedIn")!=="true")location.replace("index.html");
 document.body.classList.add("dark-mode");localStorage.setItem("lmsTheme","dark");
 
@@ -369,7 +369,7 @@ document.getElementById("sideAvatar").textContent=studentName.charAt(0).toUpperC
     })();
 </script>
 
-<script type="module" src="grade11-progress-results-integration.js?v=1"></script>
+<script type="module" src="grade-11/grade11-progress-results-integration.js?v=1"></script>
 
 <script type="module" src="./christmas-theme.js?v=20261121-dashboard-contrast7"></script>
 <script type="module" src="./student-pop-notices.js?v=4"></script>
