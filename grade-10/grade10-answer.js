@@ -22,7 +22,7 @@ const answerContainer = document.getElementById("answerContainer");
 // ==========================
 
 if (sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("index.html");
+    window.location.replace("../index.html");
 }
 
 

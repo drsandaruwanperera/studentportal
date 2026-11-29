@@ -26,7 +26,7 @@ const adminRole =
 if (!adminLoggedIn) {
 
     window.location.replace(
-        "admin-login.html"
+        "../admin-login.html"
     );
 
 }
@@ -38,7 +38,7 @@ if (adminRole !== "full") {
     );
 
     window.location.replace(
-        "admin.html"
+        "../admin.html"
     );
 
 }
