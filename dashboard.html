@@ -549,6 +549,385 @@ body{background:radial-gradient(circle at 76% 10%,rgba(103,60,255,.10),transpare
 </style>
   <link id="lms-brand-glass-theme-stylesheet" rel="stylesheet" href="./brand-glass-theme.css?v=12">
     <link rel="stylesheet" href="dashboard-lmt.css?v=2">
+<style id="lmt-dashboard-override">
+/* LMT dashboard override, inlined so it cannot lose to the external-file cascade. Same rules as dashboard-lmt.css (kept as an external file too), with selectors strengthened to html.lms-brand-glass.student-glass-ui body.dashboard-page so they beat the brand-glass/student-glass rules, plus ID-qualified overrides for #studentSidebar / #examFocus. Placed last in <head> so equal-specificity ties resolve in its favour. */
+/* ============================================================
+   DASHBOARD — LMT STYLE (PR: LMT-style LMS dashboard)
+   Presentation only. No auth, Firestore, cohort routing,
+   links, ids, or login logic are touched here. This file is
+   loaded LAST in dashboard.html so these rules win over the
+   earlier dashboard stylesheets. All numbers shown on the
+   page still come from the existing live data sources
+   (dashboard.js / dashboard-home-experience.js / Firestore):
+   no invented progress, rank, date, or paper counts are
+   added here — the draft's demo-only progress ring,
+   countdown date and rank tiles were NOT copied, because
+   they have no live data source. The live stat grid stays hidden as
+   before; the live exam countdown, announcements and
+   Study Buddy keep working exactly as before.
+   LMT cues, rebranded to LMS deep navy + lime #A6FF2E:
+   near-black background, large navy hero card, rounded
+   cards, pill bottom nav on phones, fixed 280px sidebar
+   on desktop (1024px+).
+   ============================================================ */
+
+:root {
+  --lmt-bg: #060708;
+  --lmt-surface: #17181d;
+  --lmt-surface-2: #1f2027;
+  --lmt-line: #282931;
+  --lmt-text: #f5f5f7;
+  --lmt-muted: #a2a6b0;
+  --lmt-lime: #a6ff2e;
+  --lmt-navy-1: #16336e;
+  --lmt-navy-2: #0d2150;
+  --lmt-navy-3: #081633;
+  --lmt-pill: #ececf1;
+}
+
+/* ---------- Page base ---------- */
+html.lms-brand-glass.student-glass-ui body.dashboard-page,
+html.lms-brand-glass.student-glass-ui body.dashboard-page {
+  background: var(--lmt-bg) !important;
+  color: var(--lmt-text) !important;
+  font-family: "Manrope", Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .app {
+  background: transparent !important;
+}
+
+/* Brighter small grey text (was low-contrast on dark) */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-kicker,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-copy > small,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .sidebar-section-title,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-eyebrow {
+  color: var(--lmt-muted) !important;
+}
+
+/* ---------- Hero: large navy card (LMT wallet card, navy) ---------- */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-learning-banner,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-analytics-hero {
+  background: linear-gradient(125deg, var(--lmt-navy-1) 0%, var(--lmt-navy-2) 48%, var(--lmt-navy-3) 100%) !important;
+  border: 1px solid rgba(166, 255, 46, 0.28) !important;
+  border-radius: 28px !important;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.45) !important;
+  overflow: hidden !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .learning-banner-copy h2 {
+  color: #fff !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .learning-banner-copy h2 b {
+  color: var(--lmt-lime) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .learning-banner-copy p {
+  color: #dbe4ff !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .hero-continue-btn {
+  background: var(--lmt-lime) !important;
+  color: #131a05 !important;
+  border-radius: 999px !important;
+  font-weight: 800 !important;
+}
+
+/* Greeting date tile: light card, like the LMT white tiles */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-date-tile {
+  background: #f4f6ff !important;
+  color: var(--lmt-navy-2) !important;
+  border-radius: 20px !important;
+  border: 0 !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-date-tile span,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-date-tile small {
+  color: #5a6b8c !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-greeting h2 {
+  color: #fff !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-greeting p {
+  color: #dbe4ff !important;
+}
+
+/* Journey chart: glass panel inside the hero */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .learning-orbit.dashboard-journey-chart {
+  background: rgba(6, 12, 32, 0.55) !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 22px !important;
+  backdrop-filter: blur(10px) !important;
+}
+
+/* ---------- Exam countdown: dark card, lime numbers ---------- */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-focus {
+  background: var(--lmt-surface) !important;
+  border: 1px solid var(--lmt-line) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-focus .timer-unit strong {
+  color: var(--lmt-lime) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-focus .exam-kicker {
+  color: var(--lmt-lime) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-focus h3,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .exam-focus p {
+  color: var(--lmt-text) !important;
+}
+
+/* ---------- Study-space cards: rounded LMT cards ---------- */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card {
+  background: var(--lmt-surface) !important;
+  border: 1px solid var(--lmt-line) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.3) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card:hover {
+  border-color: rgba(166, 255, 46, 0.45) !important;
+  transform: translateY(-3px) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card.portal-program-primary {
+  background: linear-gradient(125deg, var(--lmt-navy-1) 0%, var(--lmt-navy-2) 60%, var(--lmt-navy-3) 100%) !important;
+  border-color: rgba(166, 255, 46, 0.35) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-copy > strong {
+  color: #fff !important;
+  font-size: 16px !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-copy > span:not(.material-link) {
+  color: #c6cad4 !important;
+  font-size: 13px !important;
+  line-height: 1.5 !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-copy .material-link {
+  color: var(--lmt-lime) !important;
+  font-size: 13px !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-icon {
+  background: rgba(166, 255, 46, 0.14) !important;
+  color: var(--lmt-lime) !important;
+  border-radius: 16px !important;
+}
+
+/* Cards stack one-per-row on phones (fixes the narrow 2-column squeeze) */
+@media (max-width: 639px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-grid {
+    grid-template-columns: 1fr !important;
+    gap: 12px !important;
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  }
+}
+
+@media (min-width: 1024px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+  }
+}
+
+/* ---------- Announcements ---------- */
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-summary-card {
+  background: var(--lmt-surface) !important;
+  border: 1px solid var(--lmt-line) !important;
+  border-radius: 18px !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-summary-top strong,
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-summary-copy p {
+  color: var(--lmt-text) !important;
+}
+
+html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-announcement-tab.active {
+  background: var(--lmt-pill) !important;
+  color: #131318 !important;
+}
+
+/* ---------- Header: search wraps full-width on phones ---------- */
+@media (max-width: 640px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-header {
+    flex-wrap: wrap !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-search {
+    order: 3 !important;
+    flex: 1 1 100% !important;
+    margin-top: 10px !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-search input::placeholder {
+    color: var(--lmt-muted) !important;
+  }
+
+  /* Room for the pill nav */
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-dashboard {
+    padding-bottom: calc(128px + env(safe-area-inset-bottom)) !important;
+  }
+
+  /* Ask Study AI: compact icon-only pill so it stops covering card edges */
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .study-buddy-launcher {
+    min-width: 0 !important;
+    width: 52px !important;
+    height: 52px !important;
+    padding: 0 !important;
+    border-radius: 50% !important;
+    justify-content: center !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .study-buddy-launcher > span:last-child {
+    display: none !important;
+  }
+}
+
+/* ---------- Pill bottom nav on phones (LMT tab bar) ---------- */
+@media (max-width: 1023px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-nav,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav {
+    left: 50% !important;
+    right: auto !important;
+    transform: translateX(-50%) !important;
+    bottom: calc(12px + env(safe-area-inset-bottom)) !important;
+    width: min(480px, calc(100% - 24px)) !important;
+    border-radius: 999px !important;
+    background: rgba(30, 31, 38, 0.92) !important;
+    border: 1px solid #33343e !important;
+    box-shadow: 0 18px 44px rgba(0, 0, 0, 0.6) !important;
+    backdrop-filter: blur(14px) !important;
+    -webkit-backdrop-filter: blur(14px) !important;
+    padding: 6px !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-nav a,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav > a:not(.shared-floating-teacher),
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav .shared-more-menu > summary {
+    border-radius: 999px !important;
+    min-height: 56px !important;
+    color: #b9bcc6 !important;
+    background: transparent !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-nav a.active,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav > a.active,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav .shared-more-menu.is-current > summary {
+    background: var(--lmt-pill) !important;
+    color: #131318 !important;
+    box-shadow: none !important;
+  }
+}
+
+/* ---------- Desktop 1024px+: fixed 280px sidebar (LMT desktop) ---------- */
+@media (min-width: 1024px) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .sidebar {
+    position: fixed !important;
+    left: 0 !important;
+    top: 0 !important;
+    bottom: 0 !important;
+    width: 280px !important;
+    min-height: 100dvh !important;
+    background: #101116 !important;
+    border-right: 1px solid var(--lmt-line) !important;
+    box-shadow: none !important;
+    z-index: 60 !important;
+    padding: 28px 20px 22px !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .main-content {
+    width: calc(100% - 280px) !important;
+    margin-left: 280px !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .brand-logo {
+    background: var(--lmt-lime) !important;
+    color: #131a05 !important;
+    box-shadow: none !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .brand-text strong {
+    color: #fff !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .brand-text span {
+    color: var(--lmt-muted) !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .sidebar-link {
+    border-radius: 14px !important;
+    color: #b9bcc6 !important;
+    border: 1px solid transparent !important;
+    min-height: 52px !important;
+    font-size: 15.5px !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .sidebar-link:hover {
+    background: var(--lmt-surface-2) !important;
+    color: var(--lmt-text) !important;
+    transform: none !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .sidebar-link.active {
+    background: var(--lmt-pill) !important;
+    color: #131318 !important;
+    box-shadow: none !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .student-avatar {
+    background: #f4f6ff !important;
+    color: var(--lmt-navy-2) !important;
+  }
+
+  /* Sidebar replaces the bottom navs on desktop */
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-mobile-nav,
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .shared-bottom-nav {
+    display: none !important;
+  }
+
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .lms-dashboard {
+    max-width: 1220px !important;
+    padding-bottom: 56px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html.lms-brand-glass.student-glass-ui body.dashboard-page .portal-program-card {
+    transition: none !important;
+  }
+}
+
+/* --- ID-qualified overrides (beat the #studentSidebar / #examFocus ID rules) --- */
+html.lms-brand-glass.student-glass-ui body.dashboard-page #studentSidebar .sidebar-link.active {
+  background: var(--lmt-pill) !important;
+  color: #131318 !important;
+  box-shadow: none !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page #studentSidebar .sidebar-link.active .nav-icon {
+  color: #131318 !important;
+}
+html.lms-brand-glass.student-glass-ui body.dashboard-page #examFocus {
+  background: var(--lmt-surface) !important;
+  border: 1px solid var(--lmt-line) !important;
+  border-radius: 22px !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.35) !important;
+}
+
+</style>
 </head>
 
 
