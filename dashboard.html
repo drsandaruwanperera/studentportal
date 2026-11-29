@@ -1030,7 +1030,7 @@ html.lms-brand-glass.student-glass-ui body.dashboard-page #examFocus {
                 class="sidebar-link"
             >
                 <span class="nav-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5h6v6H5zM13 5h6v6h-6zM5 13h6v6H5zM13 13h6v6h-6z"/></svg></span>
-                <span>My Program</span>
+                <span>Study</span>
             </a>
 
             <a
@@ -1167,6 +1167,19 @@ html.lms-brand-glass.student-glass-ui body.dashboard-page #examFocus {
                 </div>
             </section>
 
+            <nav class="lmt-dashboard-shortcuts" aria-label="Quick access">
+                <a class="lmt-shortcut lmt-shortcut-study" href="my-program.html">
+                    <span class="lmt-shortcut-icon" aria-hidden="true">📚</span>
+                    <span class="lmt-shortcut-copy"><small>YOUR LEARNING SPACE</small><strong>Study</strong><em>Open papers, answers and learning resources</em></span>
+                    <span class="lmt-shortcut-arrow" aria-hidden="true">↗</span>
+                </a>
+                <a class="lmt-shortcut lmt-shortcut-results" href="progress.html">
+                    <span class="lmt-shortcut-icon" aria-hidden="true">🏆</span>
+                    <span class="lmt-shortcut-copy"><small>YOUR PERFORMANCE</small><strong>Results</strong><em>View published marks and progress</em></span>
+                    <span class="lmt-shortcut-arrow" aria-hidden="true">↗</span>
+                </a>
+            </nav>
+
             <section class="exam-focus" id="examFocus" hidden aria-live="polite" aria-label="Upcoming examination countdown">
                 <div class="exam-copy"><p class="exam-kicker" id="examKicker">YOUR NEXT BIG MILESTONE</p><h3 id="examTitle"></h3><p id="examCopy"></p><a class="exam-link" href="https://www.doenets.lk/examcalendar/" target="_blank" rel="noopener noreferrer">Check Department exam calendar ↗</a></div>
                 <div class="exam-timer" id="examTimer" aria-label="Countdown to the first examination day"><div class="timer-unit"><strong id="countDays">—</strong><small>Days</small></div><span class="timer-sep" aria-hidden="true">:</span><div class="timer-unit"><strong id="countHours">—</strong><small>Hours</small></div><span class="timer-sep" aria-hidden="true">:</span><div class="timer-unit"><strong id="countMinutes">—</strong><small>Minutes</small></div></div>
@@ -1198,8 +1211,8 @@ html.lms-brand-glass.student-glass-ui body.dashboard-page #examFocus {
 
             <section class="portal-home-section portal-program-section" id="learningProgram" aria-labelledby="programHeading">
                 <div class="portal-section-heading">
-                    <div><span class="portal-kicker">YOUR STUDY SPACE</span><h2 id="programHeading">Your learning program</h2><p>Pick up where you left off, with resources for your class.</p></div>
-                    <a class="portal-section-link" href="my-program.html">Open My Program <span aria-hidden="true">↗</span></a>
+                    <div><span class="portal-kicker">YOUR STUDY SPACE</span><h2 id="programHeading">Your Study Space</h2><p>Pick up where you left off, with resources for your class.</p></div>
+                    <a class="portal-section-link" href="my-program.html">Open Study <span aria-hidden="true">↗</span></a>
                 </div>
                 <div class="portal-program-grid">
                     <a class="portal-program-card portal-program-primary" id="portalProgramHub" href="my-program.html">
@@ -2326,6 +2339,15 @@ html.lms-brand-glass.student-glass-ui body.dashboard-page .dashboard-announcemen
 }
 </style>
 
+<style id="lmt-cohort-quick-access">
+.lmt-dashboard-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:0 0 22px}
+.lmt-shortcut{min-width:0;display:flex;align-items:center;gap:14px;padding:17px 18px;border:1px solid rgba(148,163,184,.16);border-radius:18px;background:linear-gradient(135deg,#111b31,#0c1426);color:#f5f7ff;text-decoration:none;box-shadow:0 12px 28px rgba(0,0,0,.18);transition:transform .18s ease,border-color .18s ease}
+.lmt-shortcut:hover{transform:translateY(-2px);border-color:rgba(166,255,46,.48)}
+.lmt-shortcut-icon{width:44px;height:44px;flex:0 0 44px;display:grid;place-items:center;border-radius:14px;background:rgba(166,255,46,.12);font-size:20px}
+.lmt-shortcut-results .lmt-shortcut-icon{background:rgba(110,150,255,.14)}
+.lmt-shortcut-copy{display:grid;gap:3px;min-width:0}.lmt-shortcut-copy small{font-size:8px;font-weight:800;letter-spacing:1.1px;color:#a6ff2e}.lmt-shortcut-copy strong{font-size:16px;color:#fff}.lmt-shortcut-copy em{font-size:10px;font-style:normal;color:#98a6bd;line-height:1.4}.lmt-shortcut-arrow{margin-left:auto;color:#a6ff2e;font-size:20px;flex:none}
+@media(max-width:650px){.lmt-dashboard-shortcuts{grid-template-columns:1fr;gap:10px;margin:0 0 17px}.lmt-shortcut{padding:14px;border-radius:15px}.lmt-shortcut-icon{width:40px;height:40px;flex-basis:40px}.lmt-shortcut-copy strong{font-size:14px}.lmt-shortcut-copy em{font-size:9px}}
+</style>
 </body>
 
 </html>
