@@ -119,7 +119,7 @@ if (
 ) {
 
     window.location.replace(
-        "index.html"
+        "../index.html"
     );
 
     throw new Error(
