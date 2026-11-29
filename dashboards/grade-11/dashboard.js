@@ -8,7 +8,7 @@ import {
     getDoc,
     updateDoc,
     onSnapshot
-} from "./firebase.js";
+} from "../../firebase.js";
 
 
 // ==========================
@@ -19,7 +19,7 @@ if (
     sessionStorage.getItem("loggedIn") !== "true"
 ) {
 
-    window.location.replace("index.html");
+    window.location.replace("../../index.html");
 
 }
 
@@ -712,7 +712,7 @@ const idleChecker =
 
 
                 window.location.replace(
-                    "index.html"
+                    "../../index.html"
                 );
 
             }
@@ -835,7 +835,7 @@ if (logoutBtn) {
             // ==========================
 
             window.location.replace(
-                "index.html"
+                "../../index.html"
             );
 
         }

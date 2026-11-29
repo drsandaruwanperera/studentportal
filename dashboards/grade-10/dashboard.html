@@ -217,7 +217,7 @@
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>
             Sign Out
           </button>
-          <a class="hero-link" href="grade10-model-papers.html">Open Model Papers &rarr;</a>
+          <a class="hero-link" href="../../grade10-model-papers.html">Open Model Papers &rarr;</a>
         </div>
       </section>
 
@@ -225,7 +225,7 @@
       <section id="study" aria-label="Study Materials">
         <div class="section-head"><h2>Study Materials</h2><span>YOUR STUDY SPACE</span></div>
         <div class="material-grid">
-          <a class="material-card" href="grade10-model-papers.html">
+          <a class="material-card" href="../../grade10-model-papers.html">
             <span class="material-icon">
               <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </span>
@@ -299,7 +299,7 @@
      file can still be previewed locally from disk. */
   if ((location.protocol === "http:" || location.protocol === "https:") &&
       sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("index.html");
+    window.location.replace("../../index.html");
   }
   /* Greeting + live date */
   var h = new Date().getHours();
@@ -319,7 +319,7 @@
   /* Sign out (same behaviour as the original page) */
   document.getElementById("logoutBtn").addEventListener("click", function(){
     try { sessionStorage.clear(); } catch (e) {}
-    window.location.href = "index.html";
+    window.location.href = "../../index.html";
   });
   /* In-page navigation (sidebar + bottom pill nav) */
   function go(target){

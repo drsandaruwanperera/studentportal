@@ -143,9 +143,9 @@
             // A/L students and any unknown type fall back to the shared one).
             const restoredType = String(sessionStorage.getItem("studentType") || "").trim().toLowerCase();
             if (restoredType === "grade10") {
-              window.location.replace("./dashboard-grade10.html?v=lmt-20261129");
+              window.location.replace("./dashboards/grade-10/dashboard.html?v=lmt-20261129");
             } else if (restoredType === "grade11") {
-              window.location.replace("./dashboard-grade11.html?v=lmt-20261129");
+              window.location.replace("./dashboards/grade-11/dashboard.html?v=lmt-20261129");
             } else {
               window.location.replace("./dashboard.html?lms-ui=20261129-lmt-dashboard");
             }
