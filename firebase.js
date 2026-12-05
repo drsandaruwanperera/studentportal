@@ -4,7 +4,7 @@
 
 import { initializeApp } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-app.js";
 
-import { getAuth, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
+import { getAuth, reauthenticateWithCredential, EmailAuthProvider, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-auth.js";
 
 import {
     getFirestore,
@@ -54,7 +54,9 @@ export {
     runTransaction,
     auth,
     reauthenticateWithCredential,
-    EmailAuthProvider
+    EmailAuthProvider,
+    signInWithEmailAndPassword,
+    signOut
 };
 
 if (
