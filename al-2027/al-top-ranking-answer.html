@@ -238,7 +238,7 @@
       .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
       .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
       a.study-card, a.row { text-decoration: none; color: inherit; }
-      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn { text-decoration: none; }
+      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn, a.back-btn { text-decoration: none; }
       .study-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -662,7 +662,7 @@
     <div class="app">
       <main>
         <section class="view active" aria-label="Top Ranking paper viewer">
-          <div class="page-head"><div class="title" style="display:flex;align-items:center;gap:12px;min-width:0"><div class="icon" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(166,255,46,.14);color:var(--lime);flex:none"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div style="min-width:0"><div class="eyebrow" id="kicker">A/L TOP RANKING</div><h1 id="title">Paper Viewer</h1></div></div><a class="back-btn" id="back" href="dashboard.html">← Back to dashboard</a></div>
+          <div class="page-head"><div class="title" style="display:flex;align-items:center;gap:12px;min-width:0"><div class="icon" style="width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:rgba(166,255,46,.14);color:var(--lime);flex:none"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></div><div style="min-width:0"><div class="eyebrow" id="kicker">A/L TOP RANKING</div><h1 id="title">Paper Viewer</h1></div></div><a class="back-btn" id="back" href="dashboard.html?view=study">← Back to Study</a></div>
           <div class="viewer"><div id="loading" class="loading"><h2>Loading PDF…</h2><p>Please wait while the pages are prepared for online viewing.</p></div><div id="pages" class="pages"></div></div>
           <footer>© 2026 Student Assessment Portal</footer>
         </section>
