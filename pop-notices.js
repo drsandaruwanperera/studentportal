@@ -216,7 +216,7 @@ import {
       startsAt: now - 60000,
       endsAt: Date.parse("2027-01-31T00:00:00+05:30"),
       buttonLabel: "View Answers",
-      buttonUrl: "al-top-ranking-paper.html?paper=01&month=november&year=2026&focus=answers"
+      buttonUrl: "al-2027/al-top-ranking-paper.html?paper=01&month=november&year=2026&focus=answers"
     };
 
     const ref = doc(db, "popNotices", item.id);
