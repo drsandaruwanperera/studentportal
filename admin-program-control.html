@@ -17,21 +17,12 @@
 .realtime-pill{display:inline-flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid rgba(74,222,128,.2);border-radius:999px;background:rgba(74,222,128,.07);color:#86efac;font-size:9px;font-weight:850}.realtime-pill i{width:6px;height:6px;border-radius:50%;background:#4ade80}
 .monthly-paper-form{display:grid;grid-template-columns:1.2fr .7fr .8fr 1.4fr;gap:12px;margin-top:20px}.monthly-paper-form label{display:flex;flex-direction:column;gap:6px;color:#9aa8c0;font-size:10px;font-weight:750}.monthly-paper-form input,.monthly-paper-form select{height:42px;padding:0 11px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#0c1323;color:#f4f7ff;outline:none}.monthly-paper-form input:focus,.monthly-paper-form select:focus{border-color:#5b4bff;box-shadow:0 0 0 3px rgba(91,75,255,.1)}.wide-field{grid-column:span 2}.optional{color:#64748b;font-weight:500}.publish-check{grid-column:span 2;flex-direction:row!important;align-items:center;gap:8px!important}.publish-check input{width:16px;height:16px}.monthly-save-btn{align-self:end;min-height:42px;border:0;border-radius:10px;background:linear-gradient(135deg,#5b4bff,#7c3aed);color:#fff;font-weight:800;font-size:11px;cursor:pointer}.monthly-save-btn:disabled{opacity:.55;cursor:wait}.monthly-paper-list-head{display:flex;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07);color:#f4f7ff;font-size:12px}.monthly-paper-list-head span{margin-left:9px;color:#71809a;font-size:10px}.monthly-paper-list{display:grid;gap:9px;margin-top:12px}.monthly-paper-row{display:grid;grid-template-columns:80px 1fr auto auto;align-items:center;gap:14px;padding:13px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#101a2d}.monthly-paper-month{color:#a6ff2e;font-size:9px;font-weight:850;text-transform:uppercase}.monthly-paper-row strong{display:block;color:#f4f7ff;font-size:12px}.monthly-paper-row small{display:block;margin-top:3px;color:#71809a;font-size:9px}.monthly-paper-status{padding:6px 8px;border-radius:999px;font-size:8px;font-weight:850}.monthly-paper-status.on{color:#4ade80;background:rgba(74,222,128,.08)}.monthly-paper-status.off{color:#ff9aa5;background:rgba(255,107,122,.08)}.monthly-paper-toggle{min-height:33px;padding:0 10px;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.04);color:#cbd5e1;cursor:pointer;font-size:9px;font-weight:750}.monthly-empty{padding:20px;text-align:center;color:#71809a;font-size:11px}
 @media(max-width:850px){.monthly-paper-form{grid-template-columns:1fr 1fr}.wide-field,.publish-check{grid-column:span 2}}@media(max-width:600px){.monthly-paper-admin{padding:17px}.monthly-paper-form{grid-template-columns:1fr}.wide-field,.publish-check{grid-column:span 1}.monthly-paper-hero{flex-direction:column}.monthly-paper-row{grid-template-columns:1fr}.monthly-paper-toggle{width:100%}}
-</style></head>
-<body>
+</style><link rel="stylesheet" href="admin-nav.css?v=1">
+
+</head>
+<body data-admin-section="papers">
 <div class="admin-layout">
-<aside class="sidebar">
-<div class="sidebar-brand"><div class="brand-logo">🎓</div><div><h2>Student</h2><span>Assessment Portal</span></div></div>
-<div class="sidebar-label">ADMINISTRATION</div>
-<nav class="sidebar-nav">
-<a href="admin.html" class="nav-item">🏠 <span>Dashboard</span></a>
-<a href="students.html" class="nav-item">👥 <span>Students</span></a>
-<a href="paper-management.html" class="nav-item">📚 <span>Paper Management</span></a>
-<a href="admin-program-control.html" class="nav-item active">🎛️ <span>Program Publishing</span></a>\n<a href="admin-study-control.html" class="nav-item">🧩 <span>Dashboard Study Control</span></a>
-<a href="admin-results.html" class="nav-item">🏆 <span>Results Management</span></a>
-</nav>
-<div class="sidebar-bottom"><a class="logout-btn" href="admin.html">← Back to Admin</a></div>
-</aside>
+<div id="admin-nav"></div>
 <main class="main-content page-shell">
 <section class="control-hero"><div class="eyebrow">LMS CONTENT CONTROL</div><h1>Program Publishing</h1><p>Publish or unpublish student-facing learning materials without editing the student portal code.</p></section>
 <section class="control-grid" id="controlGrid"></section>
@@ -216,4 +207,7 @@ form.addEventListener("submit",async e=>{
  }catch(error){console.error(error);alert("Could not save monthly paper. Check Firestore permission.");save.disabled=false;save.textContent="Retry";}
 });
 onSnapshot(collection(db,"monthlyTopRankingPapers"),snap=>render(snap.docs.map(d=>({id:d.id,...d.data()}))),error=>{console.error(error);list.innerHTML='<div class="monthly-empty">Could not load monthly papers.</div>';});
-</script></body></html>
+</script><script src="admin-nav.js?v=1"></script>
+
+
+</body></html>

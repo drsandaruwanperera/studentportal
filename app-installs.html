@@ -169,42 +169,12 @@
             .app-install-table-head { align-items: flex-start; flex-direction: column; }
         }
     </style>
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
 </head>
-<body>
+<body data-admin-section="reports">
 <div class="admin-layout">
-    <aside class="sidebar" aria-label="Admin navigation">
-        <div class="sidebar-brand">
-            <div class="brand-logo">🎓</div>
-            <div>
-                <h2>Student</h2>
-                <span>Assessment Portal</span>
-            </div>
-        </div>
-
-        <div class="sidebar-label">ADMINISTRATION</div>
-        <nav class="sidebar-nav">
-            <a href="admin.html" class="nav-item">
-                <span class="nav-icon">🏠</span><span>Dashboard</span>
-            </a>
-            <a href="students.html" class="nav-item">
-                <span class="nav-icon">👥</span><span>Students</span>
-            </a>
-            <a href="app-installs.html" class="nav-item active" aria-current="page">
-                <span class="nav-icon">📲</span><span>App Installs</span>
-            </a>
-        </nav>
-
-        <div class="sidebar-bottom">
-            <div class="admin-user-card">
-                <div class="admin-user-icon">👨‍💼</div>
-                <div class="admin-user-info">
-                    <strong id="adminUsername">Admin</strong>
-                    <span>Super Administrator</span>
-                </div>
-            </div>
-            <a href="admin.html" class="logout-btn">← Back to Dashboard</a>
-        </div>
-    </aside>
+    <div id="admin-nav"></div>
 
     <main class="main-content">
         <header class="page-header">
@@ -326,5 +296,8 @@
 
 <script type="module" src="app-installs.js?v=1"></script>
 <script defer src="./brand-glass-runtime.js?v=6"></script>
+<script src="admin-nav.js?v=1"></script>
+
+
 </body>
 </html>

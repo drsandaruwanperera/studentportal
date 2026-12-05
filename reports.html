@@ -18,95 +18,17 @@
         href="./reports.css?v=20260816"
     >
 
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
 </head>
 
-<body>
+<body data-admin-section="reports">
 
 <div class="app">
 
     <!-- ================= SIDEBAR ================= -->
 
-    <aside class="sidebar">
-
-        <div class="brand">
-
-            <div class="brand-icon">🎓</div>
-
-            <div>
-                <h2>Student</h2>
-                <span>Assessment Portal</span>
-            </div>
-
-        </div>
-
-        <div class="nav-title">
-            ADMINISTRATION
-        </div>
-
-        <nav class="nav">
-
-            <a href="admin.html">
-                🏠
-                <span>Dashboard</span>
-            </a>
-
-            <a href="students.html">
-                👥
-                <span>Students</span>
-            </a>
-
-            <a href="paper-management.html">
-                📚
-                <span>Paper Management</span>
-            </a>
-
-            <a href="import-students.html">
-                📥
-                <span>Import Students</span>
-            </a>
-
-            <a
-                href="reports.html"
-                class="active"
-            >
-                📊
-                <span>Reports</span>
-            </a>
-
-        </nav>
-
-        <div class="sidebar-bottom">
-
-            <div class="admin-user">
-
-                <div class="admin-avatar">
-                    👨‍💼
-                </div>
-
-                <div>
-                    <strong id="adminUsername">
-                        Admin
-                    </strong>
-
-                    <small>
-                        Administrator
-                    </small>
-                </div>
-
-            </div>
-
-            <button
-                id="logoutBtn"
-                class="logout-btn"
-                type="button"
-            >
-                🚪
-                <span>Sign Out</span>
-            </button>
-
-        </div>
-
-    </aside>
+    <div id="admin-nav"></div>
 
 
     <!-- ================= MAIN ================= -->
@@ -672,6 +594,9 @@
     type="module"
     src="./reports.js?v=20260816"
 ></script>
+
+<script src="admin-nav.js?v=1"></script>
+
 
 </body>
 </html>

@@ -1042,10 +1042,27 @@
 
     </style>
 
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
+    <script>
+        // Admin guard (mirrors admin.js): student deletion is super-admin only.
+        (function () {
+            if (sessionStorage.getItem("adminLoggedIn") !== "true") {
+                window.location.replace("admin-login.html");
+                return;
+            }
+            var role = String(sessionStorage.getItem("adminRole") || "limited")
+                .trim().toLowerCase().replace(/[\s_-]+/g, "");
+            if (role !== "superadmin" && role !== "full") {
+                window.location.replace("students.html");
+            }
+        })();
+    </script>
+
 </head>
 
 
-<body>
+<body data-admin-section="students">
 
 
 <div class="admin-layout">
@@ -1055,201 +1072,7 @@
          SIDEBAR
     ====================================================== -->
 
-    <aside
-        class="sidebar"
-        aria-label="Admin navigation"
-    >
-
-
-        <div class="sidebar-brand">
-
-            <div class="brand-logo">
-                🎓
-            </div>
-
-            <div>
-
-                <h2>
-                    Student
-                </h2>
-
-                <span>
-                    Assessment Portal
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <div class="sidebar-label">
-            ADMINISTRATION
-        </div>
-
-
-        <nav class="sidebar-nav">
-
-
-            <a
-                href="admin.html"
-                class="nav-item"
-            >
-
-                <span class="nav-icon">
-                    🏠
-                </span>
-
-                <span>
-                    Dashboard
-                </span>
-
-            </a>
-
-
-            <a
-                href="students.html"
-                class="nav-item"
-            >
-
-                <span class="nav-icon">
-                    👥
-                </span>
-
-                <span>
-                    Students
-                </span>
-
-            </a>
-
-
-            <a
-                href="paper-management.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">
-                    📚
-                </span>
-
-                <span>
-                    Paper Management
-                </span>
-
-            </a>
-
-
-            <a
-                href="import-students.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">
-                    📥
-                </span>
-
-                <span>
-                    Import Students
-                </span>
-
-            </a>
-
-
-            <a
-                href="onboarding-report.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">
-                    📝
-                </span>
-
-                <span>
-                    1st Onboarding Report
-                </span>
-
-            </a>
-
-
-            <a
-                href="student-deletion.html"
-                class="nav-item superadmin-only active"
-            >
-
-                <span class="nav-icon">
-                    🗑️
-                </span>
-
-                <span>
-                    Student Deletion
-                </span>
-
-            </a>
-
-
-            <a
-                href="reports.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">
-                    📈
-                </span>
-
-                <span>
-                    Reports
-                </span>
-
-            </a>
-
-
-        </nav>
-
-
-        <!-- SIDEBAR BOTTOM -->
-
-        <div class="sidebar-bottom">
-
-
-            <div class="admin-user-card">
-
-                <div class="admin-user-icon">
-                    👨‍💼
-                </div>
-
-                <div class="admin-user-info">
-
-                    <strong id="adminUsername">
-                        Admin
-                    </strong>
-
-                    <span id="adminRole">
-                        Administrator
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <button
-                type="button"
-                id="logoutBtn"
-                class="logout-btn"
-            >
-
-                🚪
-
-                <span>
-                    Sign Out
-                </span>
-
-            </button>
-
-
-        </div>
-
-
-    </aside>
+    <div id="admin-nav"></div>
 
 
 
@@ -1734,6 +1557,9 @@
     type="module"
     src="student-deletion.js?v=3"
 ></script>
+
+
+<script src="admin-nav.js?v=1"></script>
 
 
 </body>

@@ -119,21 +119,6 @@
 
 
         /* =====================================================
-           MAIN WEBSITE SIDEBAR
-        ===================================================== */
-
-        .sidebar-section-divider {
-            height: 1px;
-            margin: 14px 8px 12px;
-            background: rgba(255,255,255,0.08);
-        }
-
-        .sidebar-label-main-website {
-            margin-top: 0;
-            color: #8f97b7;
-        }
-
-        /* =====================================================
            MOBILE
         ===================================================== */
 
@@ -149,10 +134,12 @@
 
     </style>
 
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
 </head>
 
 
-<body>
+<body data-admin-section="dashboard">
 
 
 <div class="admin-layout">
@@ -162,431 +149,7 @@
          SIDEBAR
     ====================================================== -->
 
-    <aside
-        class="sidebar"
-        aria-label="Admin navigation"
-    >
-
-
-        <!-- =================================================
-             BRAND
-        ================================================== -->
-
-        <div class="sidebar-brand">
-
-            <div class="brand-logo">
-                🎓
-            </div>
-
-            <div>
-
-                <h2>
-                    Student
-                </h2>
-
-                <span>
-                    Assessment Portal
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <div class="sidebar-label">
-            ADMINISTRATION
-        </div>
-
-
-        <!-- =================================================
-             NAVIGATION
-        ================================================== -->
-
-        <nav class="sidebar-nav">
-
-
-            <!-- =================================================
-                 DASHBOARD
-            ================================================== -->
-
-            <a
-                href="admin.html"
-                class="nav-item active"
-                id="dashboardNav"
-            >
-
-                <span class="nav-icon">
-                    🏠
-                </span>
-
-                <span>
-                    Dashboard
-                </span>
-
-            </a>
-
-
-
-            <!-- =================================================
-                 STUDENTS
-            ================================================== -->
-
-            <a
-                href="students.html"
-                class="nav-item"
-                id="studentsNav"
-            >
-
-                <span class="nav-icon">
-                    👥
-                </span>
-
-                <span>
-                    Students
-                </span>
-
-            </a>
-
-
-
-            <a
-                href="app-installs.html"
-                class="nav-item superadmin-only"
-                id="appInstallsNav"
-            >
-                <span class="nav-icon">📲</span>
-                <span>App Installs</span>
-            </a>
-
-
-            <!-- =================================================
-                 PAPER MANAGEMENT
-            ================================================== -->
-
-            <a
-                href="paper-management.html"
-                class="nav-item superadmin-only"
-                id="paperManagementNav"
-            >
-
-                <span class="nav-icon">
-                    📚
-                </span>
-
-                <span>
-                    Paper Management
-                </span>
-
-            </a>
-
-<a href="admin-program-control.html" class="nav-item superadmin-only" id="programPublishingNav">
-                <span class="nav-icon">🎛️</span>
-                <span>Program Publishing</span>
-            </a>
-            <a href="admin-study-control.html" class="nav-item superadmin-only" id="dashboardStudyControlNav">
-                <span class="nav-icon">🧩</span>
-                <span>Dashboard Study Control</span>
-            </a>
-
-            <a href="monthly-access-admin.html" class="nav-item superadmin-only" id="monthlyPaperAccessNav">
-                <span class="nav-icon">🔐</span>
-                <span>Monthly Paper Access</span>
-            </a>
-
-            <a href="admin-results.html" class="nav-item superadmin-only" id="resultsManagementNav">
-                <span class="nav-icon">🏆</span>
-                <span>Results Management</span>
-            </a>
-
-            <a href="admin-announcements.html" class="nav-item superadmin-only" id="announcementsManagementNav">
-                <span class="nav-icon">📢</span>
-                <span>Announcements</span>
-            </a>
-
-            <a href="pop-notices.html" class="nav-item superadmin-only" id="popNoticesNav">
-                <span class="nav-icon">⏱️</span>
-                <span>Pop Notices</span>
-            </a>
-
-
-
-            <!-- =================================================
-                 IMPORT STUDENTS
-            ================================================== -->
-
-            <a
-                href="import-students.html"
-                class="nav-item superadmin-only"
-                id="importStudentsNav"
-            >
-
-                <span class="nav-icon">
-                    📥
-                </span>
-
-                <span>
-                    Import Students
-                </span>
-
-            </a>
-
-
-
-            <!-- =================================================
-                 1ST ONBOARDING REPORT
-            ================================================== -->
-
-            <a
-                href="onboarding-report.html"
-                class="nav-item superadmin-only"
-                id="onboardingReportNav"
-            >
-
-                <span class="nav-icon onboarding-nav-icon">
-                    📝
-                </span>
-
-                <span>
-                    1st Onboarding Report
-                </span>
-
-            </a>
-
-
-
-            <!-- =================================================
-                 STUDENT DELETION
-                 SUPER ADMINISTRATOR ONLY
-            ================================================== -->
-
-            <a
-                href="student-deletion.html"
-                class="nav-item superadmin-only"
-                id="studentDeletionNav"
-            >
-
-                <span class="nav-icon deletion-nav-icon">
-                    🗑️
-                </span>
-
-                <span>
-                    Student Deletion
-                </span>
-
-            </a>
-
-
-
-            <!-- =================================================
-                 REPORTS
-            ================================================== -->
-
-            <a
-                href="reports.html"
-                class="nav-item superadmin-only"
-                id="reportsNav"
-            >
-
-                <span class="nav-icon">
-                    📈
-                </span>
-
-                <span>
-                    Reports
-                </span>
-
-            </a>
-
-
-            <!-- =================================================
-                 MAIN WEBSITE
-            ================================================== -->
-
-            <div class="sidebar-section-divider"></div>
-
-            <div class="sidebar-label sidebar-label-main-website">
-                MAIN WEBSITE
-            </div>
-
-            <a
-                href="website/website-dashboard.html"
-                class="nav-item superadmin-only"
-                id="websiteDashboardNav"
-            >
-
-                <span class="nav-icon">
-                    🌐
-                </span>
-
-                <span>
-                    Website Dashboard
-                </span>
-
-            </a>
-
-            <a
-                href="website/gallery.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">🖼️</span>
-                <span>Gallery</span>
-
-            </a>
-
-            <a
-                href="website/programs.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">📚</span>
-                <span>Programs</span>
-
-            </a>
-
-            <a
-                href="website/about.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">👨‍🏫</span>
-                <span>About</span>
-
-            </a>
-
-            <a
-                href="website/results.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">🏆</span>
-                <span>Results &amp; Achievements</span>
-
-            </a>
-
-            <a
-                href="website/testimonials.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">💬</span>
-                <span>Student Voices</span>
-
-            </a>
-
-            <a
-                href="website/resources.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">📖</span>
-                <span>Learning Resources</span>
-
-            </a>
-
-            <a
-                href="website/classes.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">📅</span>
-                <span>Upcoming Classes</span>
-
-            </a>
-
-            <a
-                href="website/faq.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">❓</span>
-                <span>FAQ</span>
-
-            </a>
-
-            <a
-                href="website/contact.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">📞</span>
-                <span>Contact &amp; Social</span>
-
-            </a>
-
-            <a
-                href="website/settings.html"
-                class="nav-item superadmin-only"
-            >
-
-                <span class="nav-icon">⚙️</span>
-                <span>Website Settings</span>
-
-            </a>
-
-
-        
-            <div class="sidebar-section-divider"></div>
-            <div class="sidebar-label">SITE EXPERIENCE</div>
-            <a href="theme-scheduler.html" class="nav-item superadmin-only" id="themeSchedulerNav">
-                <span class="nav-icon">🎨</span>
-                <span>Theme &amp; Seasons</span>
-            </a>
-
-</nav>
-
-
-        <!-- =================================================
-             SIDEBAR BOTTOM
-        ================================================== -->
-
-        <div class="sidebar-bottom">
-
-
-            <div class="admin-user-card">
-
-                <div class="admin-user-icon">
-                    👨‍💼
-                </div>
-
-                <div class="admin-user-info">
-
-                    <strong id="adminUsername">
-                        Admin
-                    </strong>
-
-                    <span id="adminRole">
-                        Administrator
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- =================================================
-                 LOGOUT
-            ================================================== -->
-
-            <button
-                type="button"
-                id="logoutBtn"
-                class="logout-btn"
-            >
-
-                🚪
-
-                <span>
-                    Sign Out
-                </span>
-
-            </button>
-
-
-        </div>
-
-
-    </aside>
+    <div id="admin-nav"></div>
 
 
 
@@ -1320,40 +883,6 @@
 
 
 
-            <!-- =================================================
-                 MAIN WEBSITE
-            ================================================== -->
-
-            <article
-                class="management-card superadmin-card"
-            >
-
-                <div class="management-icon purple">
-                    🌐
-                </div>
-
-                <p class="card-label">
-                    MAIN WEBSITE
-                </p>
-
-                <h2>
-                    Website Management
-                </h2>
-
-                <p>
-                    Manage website content, gallery, programs,
-                    achievements, contact details and more.
-                </p>
-
-                <a
-                    href="website/website-dashboard.html"
-                    class="management-link superadmin-link"
-                    id="websiteManagementLink"
-                >
-                    Open Website Management →
-                </a>
-
-            </article>
 
 
             <!-- =================================================
@@ -1382,7 +911,7 @@
                 </p>
 
                 <a
-                    href="statistics.html"
+                    href="reports.html"
                     class="management-link superadmin-link"
                     id="statisticsLink"
                 >
@@ -1444,6 +973,9 @@
     type="module"
     src="admin.js?v=24"
 ></script>
+
+
+<script src="admin-nav.js?v=1"></script>
 
 
 </body>
