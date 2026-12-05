@@ -1,0 +1,817 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#060708">
+  <title>Website Maintenance | Dr. Sandaruwan LMS Admin</title>
+  <link rel="stylesheet" href="admin-nav.css?v=1">
+  <style>
+    /* =====================================================
+       WEBSITE MAINTENANCE — LMT STYLE
+       Deep navy / black / glassmorphism / lime #A6FF2E
+       (page-owned styles; the shared sidebar comes from
+       admin-nav.css / admin-nav.js)
+       ===================================================== */
+    :root {
+      --navy: #060708;
+      --navy-2: #0d214f;
+      --lime: #a6ff2e;
+      --ink: #f4f6ff;
+      --muted: #9aa3b2;
+      --glass: rgba(255, 255, 255, 0.06);
+      --glass-strong: rgba(255, 255, 255, 0.09);
+      --line: rgba(255, 255, 255, 0.12);
+      --danger: #ff6b6b;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      background: var(--navy);
+      color: var(--ink);
+      font-family: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      min-height: 100vh;
+    }
+    .admin-layout {
+      display: flex;
+      min-height: 100vh;
+      background:
+        radial-gradient(900px 500px at 85% -10%, rgba(13, 33, 79, 0.55), transparent 60%),
+        radial-gradient(700px 420px at -10% 110%, rgba(166, 255, 46, 0.06), transparent 60%),
+        var(--navy);
+    }
+    .admin-main {
+      flex: 1;
+      min-width: 0;
+      padding: 34px clamp(18px, 4vw, 48px) 48px;
+      max-width: 980px;
+    }
+    .maint-eyebrow {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 2.5px;
+      text-transform: uppercase;
+      color: var(--lime);
+    }
+    .maint-header h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      line-height: 1.1;
+      margin: 10px 0 8px;
+      letter-spacing: -0.5px;
+    }
+    .maint-header p {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.7;
+      margin: 0 0 26px;
+      max-width: 640px;
+    }
+    .maint-card {
+      background: var(--glass);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+    }
+    .maint-card h2 {
+      font-size: 15px;
+      margin: 0 0 4px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .maint-card h2 svg { flex: none; }
+    .maint-card .maint-hint {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.6;
+      margin: 0 0 16px;
+    }
+    /* ---- live status ---- */
+    .maint-status-row {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .maint-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 1.5px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.04);
+      white-space: nowrap;
+    }
+    .maint-pill .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .maint-pill.on {
+      color: #0b1020;
+      background: var(--lime);
+      border-color: var(--lime);
+    }
+    .maint-pill.on .dot {
+      background: #0b1020;
+      animation: maint-pulse 1.4s ease-in-out infinite;
+    }
+    @keyframes maint-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .maint-status-text {
+      font-size: 14px;
+      color: var(--ink);
+      line-height: 1.5;
+    }
+    .maint-meta {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 12px 0 0;
+      line-height: 1.6;
+    }
+    .maint-countdown {
+      display: flex;
+      gap: 10px;
+      margin-top: 18px;
+      flex-wrap: wrap;
+    }
+    .maint-count-box {
+      min-width: 76px;
+      text-align: center;
+      background: rgba(13, 33, 79, 0.55);
+      border: 1px solid rgba(166, 255, 46, 0.25);
+      border-radius: 14px;
+      padding: 12px 8px 10px;
+    }
+    .maint-count-box b {
+      display: block;
+      font-size: 28px;
+      line-height: 1;
+      font-variant-numeric: tabular-nums;
+      color: var(--lime);
+    }
+    .maint-count-box span {
+      display: block;
+      margin-top: 6px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .maint-count-label {
+      width: 100%;
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+    /* ---- form ---- */
+    .maint-toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 6px 0 18px;
+      border-bottom: 1px solid var(--line);
+      margin-bottom: 18px;
+    }
+    .maint-toggle-copy strong { display: block; font-size: 15px; }
+    .maint-toggle-copy small {
+      display: block;
+      margin-top: 4px;
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.5;
+      max-width: 520px;
+    }
+    .maint-switch { position: relative; display: inline-block; flex: none; }
+    .maint-switch input {
+      position: absolute;
+      opacity: 0;
+      width: 0;
+      height: 0;
+    }
+    .maint-switch .track {
+      display: block;
+      width: 58px;
+      height: 32px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      transition: background 0.2s ease;
+      position: relative;
+    }
+    .maint-switch .track::after {
+      content: "";
+      position: absolute;
+      top: 3px;
+      left: 4px;
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #fff;
+      transition: transform 0.2s ease;
+    }
+    .maint-switch input:checked + .track { background: var(--lime); border-color: var(--lime); }
+    .maint-switch input:checked + .track::after { transform: translateX(26px); background: #0b1020; }
+    .maint-switch input:disabled + .track { opacity: 0.55; cursor: wait; }
+    .maint-switch input:focus-visible + .track { outline: 2px solid var(--lime); outline-offset: 3px; }
+    .maint-field { margin-bottom: 16px; }
+    .maint-field label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 8px;
+    }
+    .maint-field textarea,
+    .maint-field input[type="datetime-local"] {
+      width: 100%;
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      font: inherit;
+      font-size: 14px;
+      padding: 12px 14px;
+      color-scheme: dark;
+    }
+    .maint-field textarea { min-height: 74px; resize: vertical; line-height: 1.6; }
+    .maint-field textarea:focus,
+    .maint-field input[type="datetime-local"]:focus {
+      outline: none;
+      border-color: var(--lime);
+      box-shadow: 0 0 0 3px rgba(166, 255, 46, 0.18);
+    }
+    .maint-field small {
+      display: block;
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+    .maint-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-top: 20px;
+    }
+    .maint-btn {
+      appearance: none;
+      border: none;
+      cursor: pointer;
+      font: inherit;
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      padding: 13px 26px;
+      border-radius: 999px;
+      background: var(--lime);
+      color: #0b1020;
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+    .maint-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 26px rgba(166, 255, 46, 0.28);
+    }
+    .maint-btn:disabled { opacity: 0.6; cursor: wait; }
+    .maint-link {
+      color: var(--lime);
+      font-size: 13.5px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .maint-link:hover { text-decoration: underline; }
+    .maint-form-message { font-size: 13.5px; line-height: 1.6; margin: 14px 0 0; min-height: 20px; }
+    .maint-form-message.error { color: var(--danger); }
+    .maint-form-message.ok { color: var(--lime); }
+    /* ---- info card ---- */
+    .maint-info-list {
+      margin: 0;
+      padding-left: 18px;
+      color: var(--muted);
+      font-size: 13.5px;
+      line-height: 1.8;
+    }
+    .maint-info-list code {
+      color: var(--ink);
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 1px 6px;
+      font-size: 12.5px;
+    }
+    .maint-page-footer {
+      color: var(--muted);
+      font-size: 12px;
+      margin-top: 26px;
+      line-height: 1.6;
+    }
+    @media (max-width: 720px) {
+      .admin-layout { flex-direction: column; }
+      .maint-toggle-row { align-items: flex-start; }
+      .maint-count-box { min-width: 64px; flex: 1; }
+      .maint-count-box b { font-size: 23px; }
+    }
+  </style>
+</head>
+<body data-admin-section="maintenance">
+<div class="admin-layout">
+  <div id="admin-nav"></div>
+  <script src="admin-nav.js?v=1"></script>
+
+  <main class="admin-main">
+    <header class="maint-header">
+      <div class="maint-eyebrow">Main Website</div>
+      <h1>Website Maintenance</h1>
+      <p>Switch the main website (drsandaruwanperera.lk) into maintenance mode. Visitors are sent to a maintenance page with your message and a live countdown until you switch it off.</p>
+    </header>
+
+    <section class="maint-card" aria-label="Live maintenance status">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a6ff2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+        Live Status
+      </h2>
+      <p class="maint-hint">Read live from Firestore. The countdown below ticks every second while maintenance is on.</p>
+      <div class="maint-status-row">
+        <span class="maint-pill" id="statusPill"><span class="dot"></span><span id="statusPillText">LOADING…</span></span>
+        <span class="maint-status-text" id="statusText">Loading live maintenance status…</span>
+      </div>
+      <div class="maint-countdown" id="countdown" hidden>
+        <p class="maint-count-label" id="countdownLabel">Time remaining until the site is back</p>
+        <div class="maint-count-box"><b id="countDays">0</b><span>Days</span></div>
+        <div class="maint-count-box"><b id="countHours">00</b><span>Hours</span></div>
+        <div class="maint-count-box"><b id="countMinutes">00</b><span>Minutes</span></div>
+        <div class="maint-count-box"><b id="countSeconds">00</b><span>Seconds</span></div>
+      </div>
+      <p class="maint-meta" id="statusMeta"></p>
+    </section>
+
+    <section class="maint-card" aria-label="Maintenance controls">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a6ff2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4.5 4.5 0 0 0-6 6L3 18l3 3 5.7-5.7a4.5 4.5 0 0 0 6-6L14 13l-3-3 3.7-3.7z"/></svg>
+        Maintenance Controls
+      </h2>
+      <p class="maint-hint">The toggle saves immediately. The message and return time are saved with the Save button. Everything is stored in Firestore, so the main website picks it up within seconds.</p>
+
+      <form id="maintenanceForm">
+        <div class="maint-toggle-row">
+          <div class="maint-toggle-copy">
+            <strong>Maintenance mode</strong>
+            <small>ON sends every visitor on the main website to the maintenance page. OFF shows the normal website.</small>
+          </div>
+          <label class="maint-switch" title="Toggle maintenance mode">
+            <input type="checkbox" id="maintenanceEnabled" disabled>
+            <span class="track" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="maint-field">
+          <label for="maintenanceMessage">Message shown to visitors</label>
+          <textarea id="maintenanceMessage" maxlength="200">We&#39;re doing maintenance — we&#39;ll be back soon.</textarea>
+          <small>Shown on the maintenance page. Keep it short and friendly.</small>
+        </div>
+
+        <div class="maint-field">
+          <label for="maintenanceReturnAt">Back online (Sri Lanka time)</label>
+          <input type="datetime-local" id="maintenanceReturnAt">
+          <small>The countdown counts down to this date and time. Leave it empty to show the message with no countdown.</small>
+        </div>
+
+        <div class="maint-actions">
+          <button class="maint-btn" id="saveMaintenanceBtn" type="submit">Save Maintenance Settings</button>
+          <a class="maint-link" href="https://drsandaruwanperera.lk/maintenance.html" target="_blank" rel="noopener">View maintenance page ↗</a>
+        </div>
+        <p class="maint-form-message" id="formMessage" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+
+    <section class="maint-card" aria-label="How maintenance mode works">
+      <h2>
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#a6ff2e" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/></svg>
+        How it works
+      </h2>
+      <ul class="maint-info-list">
+        <li>Settings are stored in Firestore at <code>popNotices/__maintenance</code> (fields: <code>enabled</code>, <code>message</code>, <code>returnAt</code>, <code>updatedAt</code>, <code>updatedBy</code>).</li>
+        <li>The main website reads that document from the public Firestore REST endpoint — no login needed. The id starts with <code>__</code> so it stays hidden from the Pop Notices list and from student popups, exactly like the existing <code>__existingExamCountdownsV1</code> marker.</li>
+        <li>Default is OFF. If the document is missing, the check fails, or the check times out, the normal website is shown (fail open).</li>
+        <li>Turning maintenance OFF brings the website back immediately — visitors are no longer redirected.</li>
+      </ul>
+    </section>
+
+    <footer class="maint-page-footer">Dr. Sandaruwan Student Assessment Portal · Website Maintenance · Super Administrator only</footer>
+  </main>
+</div>
+
+<script type="module">
+import { db, doc, setDoc, onSnapshot } from "./firebase.js";
+
+// =====================================================
+// SESSION — SUPERADMIN ONLY (mirrors admin.js)
+// =====================================================
+
+const adminLoggedIn =
+    sessionStorage.getItem("adminLoggedIn") === "true";
+
+const adminUsername =
+    sessionStorage.getItem("adminUsername") || "Admin";
+
+const storedRole =
+    (sessionStorage.getItem("adminRole") || "limited")
+        .trim()
+        .toLowerCase()
+        .replace(/[\s_-]+/g, "");
+
+const isSuperAdmin =
+    storedRole === "superadmin" ||
+    storedRole === "full";
+
+if (!adminLoggedIn) {
+    window.location.replace("admin-login.html");
+}
+
+if (adminLoggedIn && !isSuperAdmin) {
+    window.location.replace("students.html");
+}
+
+// =====================================================
+// FIRESTORE
+// =====================================================
+//
+// Stored in the popNotices collection on purpose:
+// unauthenticated REST reads of siteSettings / appSettings
+// return 403 (PERMISSION_DENIED) in this project, while
+// popNotices reads return 200 — so the main website can
+// only read the maintenance state from popNotices.
+// The "__" id prefix keeps this doc out of the Pop Notices
+// admin list and out of student popups (both filter out
+// ids starting with "__").
+// =====================================================
+
+const MAINTENANCE_DOC_ID = "__maintenance";
+
+const maintenanceRef =
+    doc(db, "popNotices", MAINTENANCE_DOC_ID);
+
+const DEFAULT_MESSAGE =
+    "We're doing maintenance — we'll be back soon.";
+
+// =====================================================
+// ELEMENTS
+// =====================================================
+
+const toggle =
+    document.getElementById("maintenanceEnabled");
+const messageField =
+    document.getElementById("maintenanceMessage");
+const returnAtField =
+    document.getElementById("maintenanceReturnAt");
+const form =
+    document.getElementById("maintenanceForm");
+const saveBtn =
+    document.getElementById("saveMaintenanceBtn");
+const formMessage =
+    document.getElementById("formMessage");
+const statusPill =
+    document.getElementById("statusPill");
+const statusPillText =
+    document.getElementById("statusPillText");
+const statusText =
+    document.getElementById("statusText");
+const statusMeta =
+    document.getElementById("statusMeta");
+const countdown =
+    document.getElementById("countdown");
+const countdownLabel =
+    document.getElementById("countdownLabel");
+const countDays =
+    document.getElementById("countDays");
+const countHours =
+    document.getElementById("countHours");
+const countMinutes =
+    document.getElementById("countMinutes");
+const countSeconds =
+    document.getElementById("countSeconds");
+
+// =====================================================
+// STATE
+// =====================================================
+
+let settingLoaded = false;
+
+let current = {
+    enabled: false,
+    message: DEFAULT_MESSAGE,
+    returnAt: 0,
+    updatedAt: 0,
+    updatedBy: ""
+};
+
+// =====================================================
+// SRI LANKA TIME HELPERS (same as pop-notices.js)
+// =====================================================
+
+function toMillis(value) {
+    if (value && typeof value.toMillis === "function") {
+        return value.toMillis();
+    }
+    if (value instanceof Date) {
+        return value.getTime();
+    }
+    const n = Number(value);
+    return Number.isFinite(n) ? n : 0;
+}
+
+function parseColomboDate(value) {
+    if (!value) return 0;
+    // datetime-local has no timezone. The admin form
+    // explicitly uses Sri Lanka time.
+    const ms = Date.parse(value + ":00+05:30");
+    return Number.isFinite(ms) ? ms : 0;
+}
+
+function toColomboInput(value) {
+    const ms = toMillis(value);
+    if (!ms) return "";
+    const parts = new Intl.DateTimeFormat("en-CA", {
+        timeZone: "Asia/Colombo",
+        year: "numeric", month: "2-digit", day: "2-digit",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).formatToParts(new Date(ms));
+    const values = Object.fromEntries(
+        parts.map(part => [part.type, part.value])
+    );
+    return values.year + "-" + values.month + "-" +
+        values.day + "T" + values.hour + ":" + values.minute;
+}
+
+function formatColombo(value) {
+    const ms = toMillis(value);
+    if (!ms) return "Not set";
+    return new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Colombo", day: "2-digit",
+        month: "short", year: "numeric",
+        hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+    }).format(new Date(ms)) + " SL time";
+}
+
+// =====================================================
+// LIVE STATUS + COUNTDOWN
+// =====================================================
+
+function pad2(n) {
+    return String(n).padStart(2, "0");
+}
+
+function renderStatus() {
+    const enabled = current.enabled === true;
+    const returnAt = toMillis(current.returnAt);
+    const now = Date.now();
+
+    statusPill.classList.toggle("on", enabled);
+    statusPillText.textContent =
+        enabled ? "MAINTENANCE ON" : "MAINTENANCE OFF";
+
+    if (!enabled) {
+        statusText.textContent =
+            "The main website is live. Visitors see the normal site.";
+        countdown.hidden = true;
+    } else if (returnAt && returnAt > now) {
+        statusText.textContent =
+            "The main website is in maintenance mode. Visitors see: “" +
+            (current.message || DEFAULT_MESSAGE) + "”";
+        countdown.hidden = false;
+        countdownLabel.textContent =
+            "Time remaining until the site is back — " +
+            formatColombo(returnAt);
+    } else if (returnAt && returnAt <= now) {
+        statusText.textContent =
+            "The main website is in maintenance mode. The return time (" +
+            formatColombo(returnAt) +
+            ") has passed — the site stays in maintenance until you switch it off.";
+        countdown.hidden = true;
+    } else {
+        statusText.textContent =
+            "The main website is in maintenance mode. Visitors see: “" +
+            (current.message || DEFAULT_MESSAGE) +
+            "” (no return time set).";
+        countdown.hidden = true;
+    }
+
+    if (current.updatedAt) {
+        statusMeta.textContent =
+            "Last updated " + formatColombo(current.updatedAt) +
+            (current.updatedBy ? " by " + current.updatedBy : "") + ".";
+    } else {
+        statusMeta.textContent = "";
+    }
+}
+
+function tickCountdown() {
+    const enabled = current.enabled === true;
+    const returnAt = toMillis(current.returnAt);
+    const now = Date.now();
+
+    if (!enabled || !returnAt || returnAt <= now) {
+        if (enabled && returnAt && returnAt <= now) {
+            renderStatus();
+        }
+        return;
+    }
+
+    let remaining = Math.floor((returnAt - now) / 1000);
+    const days = Math.floor(remaining / 86400);
+    remaining -= days * 86400;
+    const hours = Math.floor(remaining / 3600);
+    remaining -= hours * 3600;
+    const minutes = Math.floor(remaining / 60);
+    const seconds = remaining - minutes * 60;
+
+    countDays.textContent = String(days);
+    countHours.textContent = pad2(hours);
+    countMinutes.textContent = pad2(minutes);
+    countSeconds.textContent = pad2(seconds);
+}
+
+setInterval(tickCountdown, 1000);
+
+// =====================================================
+// MESSAGES
+// =====================================================
+
+function showFormMessage(text, kind) {
+    formMessage.textContent = text || "";
+    formMessage.classList.toggle("error", kind === "error");
+    formMessage.classList.toggle("ok", kind === "ok");
+}
+
+// =====================================================
+// SAVE — MESSAGE + RETURN TIME (+ TOGGLE STATE)
+// =====================================================
+
+async function saveSettings(source) {
+    const enabled = toggle.checked;
+    const message = messageField.value.trim() || DEFAULT_MESSAGE;
+    const returnAt = parseColomboDate(returnAtField.value);
+
+    saveBtn.disabled = true;
+    toggle.disabled = true;
+    showFormMessage("Saving maintenance settings…");
+
+    try {
+        await setDoc(maintenanceRef, {
+            enabled,
+            message,
+            returnAt,
+            updatedAt: Date.now(),
+            updatedBy: adminUsername
+        }, { merge: true });
+
+        showFormMessage(
+            enabled
+                ? "Saved: maintenance mode is ON — the main website now shows the maintenance page."
+                : "Saved: maintenance mode is OFF — the main website is live.",
+            "ok"
+        );
+    } catch (error) {
+        console.error("Could not save maintenance settings:", error);
+        toggle.checked = !enabled;
+        showFormMessage(
+            "Save failed. Check Firestore permissions and try again. (" +
+            (error?.code || error?.message || "unknown error") + ")",
+            "error"
+        );
+    } finally {
+        saveBtn.disabled = false;
+        toggle.disabled = false;
+    }
+}
+
+form.addEventListener("submit", event => {
+    event.preventDefault();
+    saveSettings("form");
+});
+
+// =====================================================
+// TOGGLE — WRITES TO FIRESTORE IMMEDIATELY
+// (same pattern as the app-install-prompt toggle
+// in admin.js initStudentAppInstallPromptControl)
+// =====================================================
+
+toggle.addEventListener("change", async () => {
+    if (!settingLoaded) return;
+
+    const enabled = toggle.checked;
+    toggle.disabled = true;
+    showFormMessage(
+        enabled
+            ? "Switching maintenance mode ON…"
+            : "Switching maintenance mode OFF…"
+    );
+
+    try {
+        await setDoc(maintenanceRef, {
+            enabled,
+            updatedAt: Date.now(),
+            updatedBy: adminUsername
+        }, { merge: true });
+
+        showFormMessage(
+            enabled
+                ? "Maintenance mode is ON — the main website now shows the maintenance page."
+                : "Maintenance mode is OFF — the main website is live.",
+            "ok"
+        );
+    } catch (error) {
+        console.error("Could not save maintenance toggle:", error);
+        toggle.checked = !enabled;
+        showFormMessage(
+            "Could not save. Check Firestore permissions and try again. (" +
+            (error?.code || error?.message || "unknown error") + ")",
+            "error"
+        );
+    } finally {
+        toggle.disabled = false;
+    }
+});
+
+// =====================================================
+// LIVE READ — onSnapshot (same pattern as admin.js)
+// =====================================================
+
+toggle.disabled = true;
+
+onSnapshot(maintenanceRef, snapshot => {
+    const data = snapshot.exists() ? snapshot.data() : {};
+
+    current = {
+        enabled: data.enabled === true,
+        message:
+            typeof data.message === "string" && data.message.trim()
+                ? data.message
+                : DEFAULT_MESSAGE,
+        returnAt: toMillis(data.returnAt),
+        updatedAt: toMillis(data.updatedAt),
+        updatedBy: data.updatedBy || ""
+    };
+
+    // Toggle + status always follow the live document
+    // (echo-safe: a save we just made echoes the same value).
+    toggle.checked = current.enabled;
+    renderStatus();
+    tickCountdown();
+
+    if (!settingLoaded) {
+        // Populate the editable fields only on first load,
+        // so live updates never clobber what the admin
+        // is typing.
+        if (document.activeElement !== messageField) {
+            messageField.value = current.message;
+        }
+        if (document.activeElement !== returnAtField) {
+            returnAtField.value = toColomboInput(current.returnAt);
+        }
+        settingLoaded = true;
+        toggle.disabled = false;
+    } else {
+        // Later updates: refresh fields only when the admin
+        // is not editing them.
+        if (document.activeElement !== messageField) {
+            messageField.value = current.message;
+        }
+        if (document.activeElement !== returnAtField) {
+            returnAtField.value = toColomboInput(current.returnAt);
+        }
+    }
+}, error => {
+    console.error("Could not load maintenance setting:", error);
+    statusPillText.textContent = "LOAD FAILED";
+    statusText.textContent =
+        "Could not load the live maintenance setting. Check Firestore permissions.";
+    toggle.disabled = true;
+    showFormMessage(
+        "Could not load the live setting. Check Firestore permissions.",
+        "error"
+    );
+});
+
+console.log("Website Maintenance page loaded. Admin:", adminUsername);
+</script>
+</body>
+</html>
