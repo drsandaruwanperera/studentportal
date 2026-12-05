@@ -238,7 +238,7 @@
       .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
       .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
       a.study-card, a.row { text-decoration: none; color: inherit; }
-      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn { text-decoration: none; }
+      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn, a.back-btn { text-decoration: none; }
       .study-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -669,7 +669,7 @@
     <div class="app">
       <main>
         <section class="view active" aria-label="Theory paper viewer">
-          <div class="page-head"><div><div class="eyebrow">A/L 2028 • THEORY EXAMINATION</div><h1 id="title">Paper Viewer</h1></div><a class="back-btn" href="../dashboard.html">← Back to dashboard</a></div>
+          <div class="page-head"><div><div class="eyebrow">A/L 2028 • THEORY EXAMINATION</div><h1 id="title">Paper Viewer</h1></div><a class="back-btn" href="../dashboard.html?view=study">← Back to Study</a></div>
           <div class="viewer-wrap" id="viewerWrap">
             <section class="state" id="pendingState"><div class="icon"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6"/><path d="M9 17h6"/></svg></div><h2 id="heading">Loading answer PDF…</h2><p id="message">Please wait while all pages load.</p></section>
             <div id="pdfPages" aria-label="Answer PDF pages"></div>

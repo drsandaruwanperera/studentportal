@@ -227,7 +227,7 @@
       .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
       .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
       a.study-card, a.row { text-decoration: none; color: inherit; }
-      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn { text-decoration: none; }
+      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn, a.back-btn { text-decoration: none; }
       .study-card {
         background: var(--surface);
         border: 1px solid var(--line);
