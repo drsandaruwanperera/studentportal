@@ -222,7 +222,7 @@ function getDashboardData(type) {
         if (alYear === "2028") {
             return {
                 grade: "Advanced Level",
-                model: "al-2028/theory-examination.html",
+                model: "al-2028/Theory Examination/theory-examination.html",
                 past: null,
                 modelTitle: "Theory Examination",
                 modelDescription: "A/L 2028 theory and examination preparation"
@@ -301,7 +301,7 @@ function updateMaterialText(type) {
 
         const modelLink = document.querySelector("#modelPapersCard .material-link");
         if (modelLink) {
-            modelLink.innerHTML = alProgram.model === "al-2028/theory-examination.html"
+            modelLink.innerHTML = alProgram.model === "al-2028/Theory Examination/theory-examination.html"
                 ? `Open Theory Examination <b aria-hidden="true">→</b>`
                 : `Explore Model Papers <b aria-hidden="true">→</b>`;
         }
