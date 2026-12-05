@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎓%3C/text%3E%3C/svg%3E">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>A/L Student Top Ranking Model</title>
+    <link rel="stylesheet" href="model-papers.css">
+<script src="../winter-theme-preload.js?v=1"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="header">
+        <div>
+            <p class="eyebrow">A/L STUDENT PORTAL</p>
+            <h1>🏆 Student Top Ranking Model</h1>
+            <p class="header-subtitle">Monthly model papers and examination practice</p>
+        </div>
+
+        <button type="button" onclick="history.back()">← Back</button>
+    </header>
+
+    <main>
+
+        <section class="month-section">
+            <div class="section-heading">
+                <div>
+                    <span class="section-kicker">MONTHLY COLLECTION</span>
+                    <h2>September 2026</h2>
+                    <p>Top Ranking Model Papers for September</p>
+                </div>
+                <span class="month-badge">SEPTEMBER</span>
+            </div>
+
+            <div class="paper-list">
+                <article class="paper-card" id="paper01Card">
+                    <div class="paper-number">01</div>
+                    <div class="paper-info">
+                        <span class="paper-kicker">TOP RANKING MODEL</span>
+                        <h3>Paper 01</h3>
+                        <p>1st Paper and 2nd Paper PDF resources</p>
+                    </div>
+                    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end">
+                        <button type="button" class="paper-open" id="paper01Open">Open Paper 01 <span>→</span></button>
+                        
+                    </div>
+                </article>
+</div>
+        </section><section class="coming-section">
+            <div class="coming-icon">＋</div>
+            <div>
+                <span class="section-kicker">COMING NEXT</span>
+                <h2>More monthly papers</h2>
+                <p>Additional Top Ranking Model months can be added here as they are released.</p>
+            </div>
+        </section>
+
+    </main>
+
+</div>
+
+
+<script type="module" src="model-papers.js?v=monthly6"></script>
+
+<script id="remove-model-answers-link">
+(() => {
+  const removeAnswersLink = () => {
+    document.querySelectorAll('#modelAnswersLink, a.paper-open[href*="model-paper-answers.html"]').forEach(el => el.remove());
+    document.querySelectorAll('.paper-card a, .paper-card button').forEach(el => {
+      if (/^view answers/i.test((el.textContent || '').trim())) el.remove();
+    });
+  };
+  removeAnswersLink();
+  document.addEventListener('DOMContentLoaded', removeAnswersLink, { once: true });
+})();
+</script>
+</body>
+</html>

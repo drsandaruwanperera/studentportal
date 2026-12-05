@@ -656,7 +656,7 @@ function loadLatestMonthlyPaper(studentData = {}) {
             if (description) description.textContent = `${month} ${latest.year || ""} • Paper ${number}`;
             if (link) {
                 link.innerHTML = "Explore Top Ranking Model <span>→</span>";
-                link.href = "model-papers.html";
+                link.href = "al-2027/model-papers.html";
             }
         }, error => {
             console.info("Monthly paper dashboard listener unavailable.", error);
