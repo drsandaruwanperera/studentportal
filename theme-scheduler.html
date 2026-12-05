@@ -8,46 +8,12 @@
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎓%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="admin.css?v=22">
   <link rel="stylesheet" href="theme-scheduler.css?v=7">
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
 </head>
-<body>
+<body data-admin-section="settings">
 <div class="admin-layout">
-  <aside class="sidebar" aria-label="Admin navigation">
-    <div class="sidebar-brand"><div class="brand-logo">🎓</div><div><h2>Student</h2><span>Assessment Portal</span></div></div>
-    <div class="sidebar-label">ADMINISTRATION</div>
-    <nav class="sidebar-nav">
-      <a href="admin.html" class="nav-item"><span class="nav-icon">🏠</span><span>Dashboard</span></a>
-      <a href="students.html" class="nav-item"><span class="nav-icon">👥</span><span>Students</span></a>
-      <a href="paper-management.html" class="nav-item"><span class="nav-icon">📚</span><span>Paper Management</span></a>
-      <a href="admin-program-control.html" class="nav-item"><span class="nav-icon">🎛️</span><span>Program Publishing</span></a>
-      <a href="monthly-access-admin.html" class="nav-item"><span class="nav-icon">🔐</span><span>Monthly Paper Access</span></a>
-      <a href="admin-results.html" class="nav-item"><span class="nav-icon">🏆</span><span>Results Management</span></a>
-      <a href="admin-announcements.html" class="nav-item"><span class="nav-icon">📢</span><span>Announcements</span></a>
-      <a href="import-students.html" class="nav-item"><span class="nav-icon">📥</span><span>Import Students</span></a>
-      <a href="onboarding-report.html" class="nav-item"><span class="nav-icon">📝</span><span>1st Onboarding Report</span></a>
-      <a href="student-deletion.html" class="nav-item"><span class="nav-icon">🗑️</span><span>Student Deletion</span></a>
-      <a href="reports.html" class="nav-item"><span class="nav-icon">📈</span><span>Reports</span></a>
-      <div class="sidebar-section-divider"></div>
-      <div class="sidebar-label sidebar-label-main-website">MAIN WEBSITE</div>
-      <a href="website/website-dashboard.html" class="nav-item"><span class="nav-icon">🌐</span><span>Website Dashboard</span></a>
-      <a href="website/gallery.html" class="nav-item"><span class="nav-icon">🖼️</span><span>Gallery</span></a>
-      <a href="website/programs.html" class="nav-item"><span class="nav-icon">📚</span><span>Programs</span></a>
-      <a href="website/about.html" class="nav-item"><span class="nav-icon">👨‍🏫</span><span>About</span></a>
-      <a href="website/results.html" class="nav-item"><span class="nav-icon">🏆</span><span>Results &amp; Achievements</span></a>
-      <a href="website/testimonials.html" class="nav-item"><span class="nav-icon">💬</span><span>Student Voices</span></a>
-      <a href="website/resources.html" class="nav-item"><span class="nav-icon">📖</span><span>Learning Resources</span></a>
-      <a href="website/classes.html" class="nav-item"><span class="nav-icon">📅</span><span>Upcoming Classes</span></a>
-      <a href="website/faq.html" class="nav-item"><span class="nav-icon">❓</span><span>FAQ</span></a>
-      <a href="website/contact.html" class="nav-item"><span class="nav-icon">📞</span><span>Contact &amp; Social</span></a>
-      <a href="website/settings.html" class="nav-item"><span class="nav-icon">⚙️</span><span>Website Settings</span></a>
-      <div class="sidebar-section-divider"></div>
-      <div class="sidebar-label">SITE EXPERIENCE</div>
-      <a href="theme-scheduler.html" class="nav-item active" aria-current="page"><span class="nav-icon">🎨</span><span>Theme &amp; Seasons</span></a>
-    </nav>
-    <div class="sidebar-bottom">
-      <div class="admin-user-card"><div class="admin-user-icon">👨‍💼</div><div class="admin-user-info"><strong id="adminName">Super Admin</strong><span>Super Administrator</span></div></div>
-      <a class="logout-btn" href="admin.html">← Back to Admin</a>
-    </div>
-  </aside>
+  <div id="admin-nav"></div>
 
   <main class="main-content scheduler-shell">
     <section class="scheduler-hero">
@@ -159,5 +125,8 @@
   </main>
 </div>
 <script type="module" src="theme-scheduler.js?v=16"></script>
+<script src="admin-nav.js?v=1"></script>
+
+
 </body>
 </html>
