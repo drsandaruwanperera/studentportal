@@ -1,0 +1,164 @@
+/* Grade 10 — Manage Model Paper (admin)
+   LMT style: near-black #060708, deep navy #16336e / #0d214f,
+   lime #A6FF2E, light text #f4f6ff. Drop into grade-10/ next to
+   grade10-paper-manage.html. No HTML change needed. */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #060708;
+    color: #f4f6ff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+}
+
+.header {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 24px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    background: linear-gradient(135deg, #16336e 0%, #0d214f 55%, #081633 100%);
+    border: 1px solid rgba(166, 255, 46, 0.25);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
+}
+
+.header h1 {
+    margin: 0 0 6px;
+    font-size: 26px;
+    line-height: 1.2;
+    color: #f4f6ff;
+}
+
+.header p {
+    margin: 0;
+    color: rgba(244, 246, 255, 0.75);
+}
+
+button {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 11px 20px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: #060708;
+    background: #a6ff2e;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+}
+
+button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(166, 255, 46, 0.35); }
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+button:focus-visible { outline: 2px solid #a6ff2e; outline-offset: 3px; }
+
+.header button {
+    flex-shrink: 0;
+    color: #f4f6ff;
+    background: rgba(244, 246, 255, 0.12);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    box-shadow: none;
+}
+
+.header button:hover { background: rgba(244, 246, 255, 0.2); box-shadow: none; }
+
+.section-card {
+    padding: 22px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    background: rgba(244, 246, 255, 0.04);
+    border: 1px solid rgba(244, 246, 255, 0.12);
+}
+
+.section-card h2 {
+    margin: 0 0 16px;
+    font-size: 20px;
+    color: #f4f6ff;
+}
+
+.section-card h2::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 3px;
+    margin-top: 8px;
+    border-radius: 999px;
+    background: #a6ff2e;
+}
+
+.upload-card {
+    padding: 18px;
+    margin-bottom: 14px;
+    border-radius: 16px;
+    background: rgba(22, 51, 110, 0.28);
+    border: 1px solid rgba(244, 246, 255, 0.1);
+}
+
+.upload-card:last-child { margin-bottom: 0; }
+
+.upload-card h3 {
+    margin: 0 0 4px;
+    font-size: 17px;
+    color: #f4f6ff;
+}
+
+.upload-card p { margin: 0 0 12px; color: rgba(244, 246, 255, 0.7); }
+
+.upload-card input[type="file"] {
+    display: block;
+    width: 100%;
+    margin-bottom: 12px;
+    padding: 12px;
+    border-radius: 12px;
+    color: #f4f6ff;
+    background: rgba(6, 7, 8, 0.55);
+    border: 1px dashed rgba(244, 246, 255, 0.35);
+    font: inherit;
+}
+
+.upload-card input[type="file"]::file-selector-button {
+    border: 0;
+    border-radius: 999px;
+    padding: 8px 14px;
+    margin-right: 12px;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: #060708;
+    background: #ececf1;
+}
+
+.status {
+    margin: 12px 0 0;
+    min-height: 1.5em;
+    font-weight: 600;
+    color: #a6ff2e;
+}
+
+.status:empty { display: none; }
+
+@media (max-width: 600px) {
+    .container { padding: 16px 14px 36px; }
+    .header { flex-direction: column; padding: 20px; }
+    .header h1 { font-size: 22px; }
+    .section-card, .upload-card { padding: 16px; }
+    button { width: 100%; }
+    .header button { width: auto; }
+}
+
+/* ---------- Shared admin sidebar (admin-nav.css/js) ----------
+   The sidebar is fixed; admin-nav.css offsets main.settings-main.
+   This only establishes the flex shell the sidebar mounts into. */
+.settings-layout { display: flex; min-height: 100vh; }
+.settings-main { min-width: 0; }

@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎓%3C/text%3E%3C/svg%3E">
+    <link rel="icon" type="image/svg+xml" href="../icons/dr-sandaruwan-lms-app.svg?v=1">
 
     <meta charset="UTF-8">
 
@@ -15,12 +15,20 @@
 
     <link
         rel="stylesheet"
-        href="grade10-paper-settings.css"
+        href="grade10-paper-settings.css?v=1"
     >
+
+    <link rel="stylesheet" href="../admin-nav.css?v=1">
 
 </head>
 
-<body>
+<body data-admin-section="papers">
+
+<div class="settings-layout">
+
+    <div id="admin-nav"></div>
+
+    <main class="settings-main">
 
 <div class="container">
 
@@ -162,6 +170,44 @@
     </button>
 
 </div>
+
+    </main>
+
+</div>
+
+
+<script src="../admin-nav.js?v=1"></script>
+
+<script>
+    /* Grade-10 subfolder: admin-nav.js builds root-relative links
+       (admin.html, icons/...). Rewrite them to ../ so the shared
+       sidebar works from grade-10/, and re-point Sign Out (its
+       listener is bound inside admin-nav.js to admin-login.html). */
+    (function () {
+        var nav = document.getElementById("admin-nav");
+        if (!nav) { return; }
+        nav.querySelectorAll("a[href]").forEach(function (a) {
+            var h = a.getAttribute("href");
+            if (h && h.indexOf("../") !== 0 && h.indexOf("http") !== 0 && h.charAt(0) !== "#") {
+                a.setAttribute("href", "../" + h);
+            }
+        });
+        var logo = nav.querySelector(".admin-nav-logo img");
+        if (logo) { logo.src = "../icons/dr-sandaruwan-lms-app.svg?v=1"; }
+        var oldBtn = document.getElementById("adminNavLogoutBtn");
+        if (oldBtn) {
+            var btn = oldBtn.cloneNode(true);
+            oldBtn.replaceWith(btn);
+            btn.addEventListener("click", function () {
+                if (!window.confirm("Logout from Admin Panel?")) { return; }
+                sessionStorage.removeItem("adminLoggedIn");
+                sessionStorage.removeItem("adminRole");
+                sessionStorage.removeItem("adminUsername");
+                window.location.replace("../admin-login.html");
+            });
+        }
+    })();
+</script>
 
 
 <script src="../session.js"></script>

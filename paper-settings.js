@@ -46,7 +46,7 @@ const isSuperAdmin =
 if (!isSuperAdmin) {
 
     alert(
-        "🔒 Access denied. Super Administrator only."
+        "Access denied. Super Administrator only."
     );
 
     window.location.replace(
@@ -461,7 +461,7 @@ function createPaperItem(
         <div class="paper-info">
 
             <div class="paper-icon">
-                📘
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
             </div>
 
             <div class="paper-details">
@@ -829,201 +829,18 @@ function renderCategory(
 // =====================================================
 // GRADE 10 DASHBOARD CONTROLS
 // =====================================================
+// The Grade 10 dashboard controls are STATIC HTML now
+// (#grade10DashboardControls inside the Grade 10 card).
+// This only syncs the two toggles with Firestore state
+// and wires their change listeners once — it never
+// rebuilds the block, so re-rendering the paper list
+// (renderCategory clears #grade10PaperList) can no
+// longer wipe the controls, and there are no inline
+// light-theme styles any more (paper-settings.css owns
+// the LMT styling).
+// =====================================================
 
 function createGrade10DashboardControls() {
-
-    const container =
-        document.getElementById(
-            "grade10PaperList"
-        );
-
-
-    if (!container) {
-
-        return;
-
-    }
-
-
-    const existing =
-        document.getElementById(
-            "grade10DashboardControls"
-        );
-
-
-    if (existing) {
-
-        existing.remove();
-
-    }
-
-
-    const controls =
-        document.createElement(
-            "div"
-        );
-
-
-    controls.id =
-        "grade10DashboardControls";
-
-
-    controls.innerHTML = `
-
-        <div
-            style="
-                padding:24px 20px 10px;
-                background:#ffffff;
-                border-top:1px solid #e2e8f0;
-            "
-        >
-
-            <div
-                style="
-                    margin-bottom:18px;
-                "
-            >
-
-                <strong
-                    style="
-                        display:block;
-                        color:#0f172a;
-                        font-size:14px;
-                        font-weight:800;
-                    "
-                >
-                    Grade 10 Dashboard Controls
-                </strong>
-
-                <span
-                    style="
-                        display:block;
-                        margin-top:5px;
-                        color:#64748b;
-                        font-size:11px;
-                    "
-                >
-                    Control which main buttons students see.
-                </span>
-
-            </div>
-
-
-            <div
-                style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:20px;
-                    padding:14px 0;
-                    border-bottom:1px solid #eef2f7;
-                "
-            >
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            color:#0f172a;
-                            font-size:13px;
-                        "
-                    >
-                        Model Papers
-                    </strong>
-
-                    <span
-                        style="
-                            display:block;
-                            margin-top:4px;
-                            color:#64748b;
-                            font-size:10px;
-                        "
-                    >
-                        Show or hide the Model Papers button on the Grade 10 student dashboard.
-                    </span>
-
-                </div>
-
-
-                <label
-                    class="switch"
-                    style="flex-shrink:0;"
-                >
-
-                    <input
-                        type="checkbox"
-                        id="grade10ModelDashboardToggle"
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <div
-                style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:20px;
-                    padding:14px 0;
-                "
-            >
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            color:#0f172a;
-                            font-size:13px;
-                        "
-                    >
-                        Past Papers
-                    </strong>
-
-                    <span
-                        style="
-                            display:block;
-                            margin-top:4px;
-                            color:#64748b;
-                            font-size:10px;
-                        "
-                    >
-                        Show or hide the Past Papers button on the Grade 10 student dashboard.
-                    </span>
-
-                </div>
-
-
-                <label
-                    class="switch"
-                    style="flex-shrink:0;"
-                >
-
-                    <input
-                        type="checkbox"
-                        id="grade10PastDashboardToggle"
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-        </div>
-
-    `;
-
-
-    container.appendChild(
-        controls
-    );
-
 
     const modelToggle =
         document.getElementById(
@@ -1037,395 +854,84 @@ function createGrade10DashboardControls() {
         );
 
 
-    modelToggle.checked =
-        paperSettings.grade10.modelPapersEnabled === true;
+    if (modelToggle) {
+
+        modelToggle.checked =
+            paperSettings.grade10.modelPapersEnabled === true;
 
 
-    pastToggle.checked =
-        paperSettings.grade10.pastPapersEnabled === true;
+        if (!modelToggle.dataset.wired) {
+
+            modelToggle.dataset.wired =
+                "true";
 
 
-    modelToggle.addEventListener(
-        "change",
-        function () {
+            modelToggle.addEventListener(
+                "change",
+                function () {
 
-            paperSettings.grade10.modelPapersEnabled =
-                modelToggle.checked;
+                    paperSettings.grade10.modelPapersEnabled =
+                        modelToggle.checked;
 
-            markChanged();
+                    markChanged();
 
-        }
-    );
-
-
-    pastToggle.addEventListener(
-        "change",
-        function () {
-
-            paperSettings.grade10.pastPapersEnabled =
-                pastToggle.checked;
-
-            markChanged();
+                }
+            );
 
         }
-    );
+
+    }
+
+
+    if (pastToggle) {
+
+        pastToggle.checked =
+            paperSettings.grade10.pastPapersEnabled === true;
+
+
+        if (!pastToggle.dataset.wired) {
+
+            pastToggle.dataset.wired =
+                "true";
+
+
+            pastToggle.addEventListener(
+                "change",
+                function () {
+
+                    paperSettings.grade10.pastPapersEnabled =
+                        pastToggle.checked;
+
+                    markChanged();
+
+                }
+            );
+
+        }
+
+    }
 
 }
 
 
 // =====================================================
-// A/L PAPER MANAGEMENT
+// // A/L PAPER MANAGEMENT
+// =====================================================
+// The A/L controls are STATIC HTML now — one set in the
+// A/L 2027 card and a mirror set in the A/L 2028 card,
+// both wired to the SAME paperSettings.al fields (the
+// Firestore paperSettings/al doc has no 2027/2028
+// split). Nothing is generated here any more: the old
+// version appended a second set of controls with
+// DUPLICATE ids (alModelPaperToggle etc.) inside
+// #alPaperList, so getElementById only ever found the
+// static ones and the generated copies were dead.
+// This is now just a sync call, kept as a function so
+// the existing Enable All / Disable All / load call
+// sites keep working unchanged.
 // =====================================================
 
 function createALManagement() {
-
-    const possibleContainers = [
-
-        document.getElementById(
-            "alPaperList"
-        ),
-
-        document.getElementById(
-            "alManagement"
-        ),
-
-        document.getElementById(
-            "alPaperManagement"
-        ),
-
-        document.querySelector(
-            ".al-paper-management"
-        )
-
-    ];
-
-
-    const container =
-        possibleContainers.find(
-            element => element
-        );
-
-
-    if (!container) {
-
-        console.warn(
-            "A/L paper container not found."
-        );
-
-        return;
-
-    }
-
-
-    // -------------------------------------------------
-    // CLEAR ONLY GENERATED A/L CONTENT
-    // -------------------------------------------------
-
-    let generated =
-        container.querySelector(
-            "#generatedALControls"
-        );
-
-
-    if (generated) {
-
-        generated.remove();
-
-    }
-
-
-    generated =
-        document.createElement(
-            "div"
-        );
-
-
-    generated.id =
-        "generatedALControls";
-
-
-    generated.innerHTML = `
-
-        <div
-            style="
-                padding:24px 20px;
-                background:#ffffff;
-                border-top:1px solid #e2e8f0;
-            "
-        >
-
-            <div
-                style="
-                    margin-bottom:20px;
-                "
-            >
-
-                <span
-                    style="
-                        display:block;
-                        color:#6d35f2;
-                        font-size:10px;
-                        font-weight:850;
-                        letter-spacing:.12em;
-                    "
-                >
-                    A/L DASHBOARD CONTROLS
-                </span>
-
-                <h3
-                    style="
-                        margin:5px 0 0;
-                        color:#0f172a;
-                        font-size:17px;
-                    "
-                >
-                    A/L Paper Controls
-                </h3>
-
-                <p
-                    style="
-                        margin:5px 0 0;
-                        color:#64748b;
-                        font-size:11px;
-                    "
-                >
-                    Control which A/L paper buttons students can see.
-                </p>
-
-            </div>
-
-
-            <!-- MODEL PAPER -->
-
-            <div
-                style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:20px;
-                    padding:16px 0;
-                    border-bottom:1px solid #eef2f7;
-                "
-            >
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            color:#0f172a;
-                            font-size:14px;
-                        "
-                    >
-                        Model Paper
-                    </strong>
-
-                    <span
-                        style="
-                            display:block;
-                            margin-top:5px;
-                            color:#64748b;
-                            font-size:10px;
-                        "
-                    >
-                        Enable or disable A/L Model Papers.
-                    </span>
-
-                </div>
-
-
-                <label
-                    class="switch"
-                    style="flex-shrink:0;"
-                >
-
-                    <input
-                        type="checkbox"
-                        id="alModelPaperToggle"
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <!-- PROVINCE PAPER -->
-
-            <div
-                style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:20px;
-                    padding:16px 0;
-                    border-bottom:1px solid #eef2f7;
-                "
-            >
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            color:#0f172a;
-                            font-size:14px;
-                        "
-                    >
-                        Province Paper
-                    </strong>
-
-                    <span
-                        style="
-                            display:block;
-                            margin-top:5px;
-                            color:#64748b;
-                            font-size:10px;
-                        "
-                    >
-                        Enable or disable A/L Province Papers.
-                    </span>
-
-                </div>
-
-
-                <label
-                    class="switch"
-                    style="flex-shrink:0;"
-                >
-
-                    <input
-                        type="checkbox"
-                        id="alProvincePaperToggle"
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <!-- DASHBOARD MODEL -->
-
-            <div
-                style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:20px;
-                    padding:16px 0;
-                    border-bottom:1px solid #eef2f7;
-                "
-            >
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            color:#0f172a;
-                            font-size:14px;
-                        "
-                    >
-                        Model Paper Button
-                    </strong>
-
-                    <span
-                        style="
-                            display:block;
-                            margin-top:5px;
-                            color:#64748b;
-                            font-size:10px;
-                        "
-                    >
-                        Show or hide Model Paper on the A/L student dashboard.
-                    </span>
-
-                </div>
-
-
-                <label
-                    class="switch"
-                    style="flex-shrink:0;"
-                >
-
-                    <input
-                        type="checkbox"
-                        id="alModelPaperDashboardToggle"
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-
-            <!-- DASHBOARD PROVINCE -->
-
-            <div
-                style="
-                    display:flex;
-                    align-items:center;
-                    justify-content:space-between;
-                    gap:20px;
-                    padding:16px 0;
-                "
-            >
-
-                <div>
-
-                    <strong
-                        style="
-                            display:block;
-                            color:#0f172a;
-                            font-size:14px;
-                        "
-                    >
-                        Province Paper Button
-                    </strong>
-
-                    <span
-                        style="
-                            display:block;
-                            margin-top:5px;
-                            color:#64748b;
-                            font-size:10px;
-                        "
-                    >
-                        Show or hide Province Paper on the A/L student dashboard.
-                    </span>
-
-                </div>
-
-
-                <label
-                    class="switch"
-                    style="flex-shrink:0;"
-                >
-
-                    <input
-                        type="checkbox"
-                        id="alProvincePaperDashboardToggle"
-                    >
-
-                    <span class="slider"></span>
-
-                </label>
-
-            </div>
-
-        </div>
-
-    `;
-
-
-    container.appendChild(
-        generated
-    );
-
 
     setupALControls();
 
@@ -1433,7 +939,15 @@ function createALManagement() {
 
 
 // =====================================================
-// SETUP A/L CONTROLS
+// // SETUP A/L CONTROLS
+// =====================================================
+// Wires every A/L toggle by its data-al-field attribute
+// (field name in the paperSettings/al doc). Both A/L
+// cards carry the same four fields, so flipping a
+// switch in the A/L 2027 card updates the A/L 2028
+// card too, and vice versa. Listeners attach once
+// (dataset.wired guard) because Enable All / Disable
+// All re-run this on every click.
 // =====================================================
 
 function setupALControls() {
@@ -1455,118 +969,228 @@ function setupALControls() {
     }
 
 
-    const modelToggle =
-        document.getElementById(
-            "alModelPaperToggle"
-        );
+    syncALToggleStates();
 
 
-    const provinceToggle =
-        document.getElementById(
-            "alProvincePaperToggle"
-        );
+    document
+        .querySelectorAll(
+            "[data-al-field]"
+        )
+        .forEach(
+            function (toggle) {
+
+                if (toggle.dataset.wired) {
+
+                    return;
+
+                }
 
 
-    const modelDashboardToggle =
-        document.getElementById(
-            "alModelPaperDashboardToggle"
-        );
+                toggle.dataset.wired =
+                    "true";
 
 
-    const provinceDashboardToggle =
-        document.getElementById(
-            "alProvincePaperDashboardToggle"
-        );
+                toggle.addEventListener(
+                    "change",
+                    function () {
+
+                        paperSettings.al[
+                            toggle.dataset.alField
+                        ] = toggle.checked;
 
 
-    if (modelToggle) {
+                        syncALToggleStates();
 
-        modelToggle.checked =
-            paperSettings.al.modelPaperEnabled !== false;
+                        syncALStatus();
 
+                        markChanged();
 
-        modelToggle.addEventListener(
-            "change",
-            function () {
-
-                paperSettings.al.modelPaperEnabled =
-                    modelToggle.checked;
-
-                markChanged();
-
-            }
-        );
-
-    }
-
-
-    if (provinceToggle) {
-
-        provinceToggle.checked =
-            paperSettings.al.provincePaperEnabled !== false;
-
-
-        provinceToggle.addEventListener(
-            "change",
-            function () {
-
-                paperSettings.al.provincePaperEnabled =
-                    provinceToggle.checked;
-
-                markChanged();
+                    }
+                );
 
             }
         );
 
-    }
 
-
-    if (modelDashboardToggle) {
-
-        modelDashboardToggle.checked =
-            paperSettings.al.modelPaperDashboardEnabled !== false;
-
-
-        modelDashboardToggle.addEventListener(
-            "change",
-            function () {
-
-                paperSettings.al.modelPaperDashboardEnabled =
-                    modelDashboardToggle.checked;
-
-                markChanged();
-
-            }
-        );
-
-    }
-
-
-    if (provinceDashboardToggle) {
-
-        provinceDashboardToggle.checked =
-            paperSettings.al.provincePaperDashboardEnabled !== false;
-
-
-        provinceDashboardToggle.addEventListener(
-            "change",
-            function () {
-
-                paperSettings.al.provincePaperDashboardEnabled =
-                    provinceDashboardToggle.checked;
-
-                markChanged();
-
-            }
-        );
-
-    }
+    syncALStatus();
 
 }
 
 
 // =====================================================
-// LOAD FIREBASE SETTINGS
+// SYNC A/L TOGGLE STATES
+// =====================================================
+
+function syncALToggleStates() {
+
+    document
+        .querySelectorAll(
+            "[data-al-field]"
+        )
+        .forEach(
+            function (toggle) {
+
+                toggle.checked =
+                    paperSettings.al[
+                        toggle.dataset.alField
+                    ] !== false;
+
+            }
+        );
+
+}
+
+
+// =====================================================
+// SYNC A/L STATUS LABELS
+// =====================================================
+
+function syncALStatus() {
+
+    const pairs = [
+
+        [
+            "alModelPaperStatus",
+            "modelPaperEnabled"
+        ],
+
+        [
+            "alProvincePaperStatus",
+            "provincePaperEnabled"
+        ],
+
+        [
+            "al2028ModelPaperStatus",
+            "modelPaperEnabled"
+        ],
+
+        [
+            "al2028ProvincePaperStatus",
+            "provincePaperEnabled"
+        ]
+
+    ];
+
+
+    pairs.forEach(
+        function (pair) {
+
+            const status =
+                document.getElementById(
+                    pair[0]
+                );
+
+
+            if (!status) {
+
+                return;
+
+            }
+
+
+            const enabled =
+                paperSettings.al[
+                    pair[1]
+                ] !== false;
+
+
+            status.textContent =
+                enabled
+                    ? "Available to students"
+                    : "Currently disabled";
+
+
+            status.classList.toggle(
+                "active",
+                enabled
+            );
+
+
+            status.classList.toggle(
+                "disabled",
+                !enabled
+            );
+
+        }
+    );
+
+}
+
+
+// =====================================================
+// SECTION EXPAND / COLLAPSE
+// =====================================================
+// The section-toggle buttons in the HTML were never
+// wired up. Collapse/expand just that card's body.
+// =====================================================
+
+function setupSectionToggles() {
+
+    document
+        .querySelectorAll(
+            "[data-section-toggle]"
+        )
+        .forEach(
+            function (btn) {
+
+                if (btn.dataset.wired) {
+
+                    return;
+
+                }
+
+
+                btn.dataset.wired =
+                    "true";
+
+
+                btn.addEventListener(
+                    "click",
+                    function () {
+
+                        const section =
+                            btn.closest(
+                                ".paper-section"
+                            );
+
+
+                        const body =
+                            section
+                                ? section.querySelector(
+                                    ".paper-section-body"
+                                )
+                                : null;
+
+
+                        if (!body) {
+
+                            return;
+
+                        }
+
+
+                        const collapsed =
+                            body.classList.toggle(
+                                "collapsed"
+                            );
+
+
+                        btn.textContent =
+                            collapsed
+                                ? "Expand"
+                                : "Collapse";
+
+                    }
+                );
+
+            }
+        );
+
+}
+
+
+// =====================================================
+// // LOAD FIREBASE SETTINGS
 // =====================================================
 
 async function loadSettings() {
@@ -2026,8 +1650,8 @@ if (saveSettingsBtn) {
                 true;
 
 
-            const originalText =
-                saveSettingsBtn.textContent;
+            const originalHtml =
+                saveSettingsBtn.innerHTML;
 
 
             saveSettingsBtn.textContent =
@@ -2100,7 +1724,7 @@ if (saveSettingsBtn) {
 
 
                 alert(
-                    "✅ Paper settings saved successfully."
+                    "Paper settings saved successfully."
                 );
 
             }
@@ -2124,9 +1748,9 @@ if (saveSettingsBtn) {
                     false;
 
 
-                saveSettingsBtn.textContent =
-                    originalText ||
-                    "💾 Save Changes";
+                saveSettingsBtn.innerHTML =
+                    originalHtml ||
+                    "Save Changes";
 
             }
 
@@ -2172,6 +1796,8 @@ window.addEventListener(
 // =====================================================
 // INITIAL LOAD
 // =====================================================
+
+setupSectionToggles();
 
 loadSettings();
 

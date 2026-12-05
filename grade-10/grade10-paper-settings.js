@@ -142,7 +142,7 @@ async function loadPapers() {
                         class="saveBtn"
                         data-id="${id}"
                     >
-                        💾 Save
+                        Save
                     </button>
 
                     <button
@@ -150,7 +150,7 @@ async function loadPapers() {
                         data-term="${term}"
                         data-paper="${paper}"
                     >
-                        ⚙️ Manage
+                        Manage
                     </button>
 
                 </td>
