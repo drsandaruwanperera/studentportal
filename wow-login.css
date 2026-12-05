@@ -63,7 +63,21 @@ html.lms-brand-glass body .background-shape { display: none !important; }
 }
 
 /* ---------- Motion (entrance, floating cards, shine) ---------- */
-.wow-hero .wow-sinhala { animation: wow-rise .8s cubic-bezier(.2, .7, .2, 1) both; }
+/* ---------- Sinhala caption: staggered rise + soft lime shimmer (.si-caption) ---------- */
+.wow-hero .wow-sinhala.si-caption .si-part { display: inline-block; animation: si-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+.wow-hero .wow-sinhala.si-caption .si-part:nth-child(2) { animation-delay: .18s; }
+@keyframes si-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+@supports ((-webkit-background-clip: text) or (background-clip: text)) {
+  .wow-hero .wow-sinhala.si-caption .si-part {
+    background: linear-gradient(100deg, #a6ff2e 15%, #eaffc4 38%, #ffffff 50%, #eaffc4 62%, #a6ff2e 85%);
+    background-size: 220% 100%;
+    -webkit-background-clip: text; background-clip: text;
+    color: transparent; -webkit-text-fill-color: transparent;
+    animation: si-rise .9s cubic-bezier(.2, .7, .2, 1) both, si-shimmer 7s ease-in-out 1.8s infinite;
+  }
+  .wow-hero .wow-sinhala.si-caption .si-part:nth-child(2) { animation-delay: .18s, 1.98s; }
+}
+@keyframes si-shimmer { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
 .wow-hero h1 { animation: wow-rise .9s .1s cubic-bezier(.2, .7, .2, 1) both; }
 html.lms-brand-glass body .wow-hero h1 .wow-fill { animation: wow-fill-glow 3.4s ease-in-out 1.2s infinite; }
 @keyframes wow-rise { from { opacity: 0; transform: translateY(26px); } to { opacity: 1; transform: none; } }
@@ -239,7 +253,7 @@ html.lms-brand-glass body .wow-track b { color: var(--wow-lime); }
 /* ---------- Reduced motion: all WOW animation off ---------- */
 @media (prefers-reduced-motion: reduce) {
   .wow-stage .wow-orb-b, .wow-stage .wow-orb-c, .wow-float-card,
-  .wow-hero .wow-sinhala, .wow-hero h1, .wow-hero h1 .wow-fill,
+  .wow-hero .wow-sinhala, .wow-hero .wow-sinhala.si-caption .si-part, .wow-hero h1, .wow-hero h1 .wow-fill,
   .wow-split .login-card, .wow-track { animation: none !important; }
   html.lms-brand-glass body .wow-split .login-btn::after { animation: none !important; }
 }

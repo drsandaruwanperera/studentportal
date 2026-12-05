@@ -147,6 +147,21 @@
         font-size: 19px; font-weight: 700; line-height: 1.5;
         color: #ffffff;
       }
+      /* ---------- Sinhala caption: staggered rise + soft shimmer (.si-caption) ---------- */
+      .hero-si.si-caption .si-part { display: inline-block; animation: si-rise .9s cubic-bezier(.2, .7, .2, 1) both; }
+      .hero-si.si-caption .si-part:nth-child(2) { animation-delay: .18s; }
+      @keyframes si-rise { from { opacity: 0; transform: translateY(22px); } to { opacity: 1; transform: none; } }
+      @supports ((-webkit-background-clip: text) or (background-clip: text)) {
+        .hero-si.si-caption .si-part {
+          background: linear-gradient(100deg, #ffffff 15%, #e6ffb8 38%, #a6ff2e 50%, #e6ffb8 62%, #ffffff 85%);
+          background-size: 220% 100%;
+          -webkit-background-clip: text; background-clip: text;
+          color: transparent; -webkit-text-fill-color: transparent;
+          animation: si-rise .9s cubic-bezier(.2, .7, .2, 1) both, si-shimmer 7s ease-in-out 1.8s infinite;
+        }
+        .hero-si.si-caption .si-part:nth-child(2) { animation-delay: .18s, 1.98s; }
+      }
+      @keyframes si-shimmer { 0%, 100% { background-position: 0% 0; } 50% { background-position: 100% 0; } }
       .hero-title {
         margin-top: 8px;
         font-size: 32px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.14;
@@ -162,6 +177,7 @@
         margin-top: 16px;
         font-size: 12px; font-weight: 800; letter-spacing: 0.3em;
         color: var(--lime);
+        animation: si-rise .9s .35s cubic-bezier(.2, .7, .2, 1) both;
       }
       .hero-actions {
         display: flex; align-items: center; justify-content: space-between;
@@ -590,6 +606,7 @@
       @media (prefers-reduced-motion: reduce) {
         .mile-kicker .pulse { animation: none; }
         .view.active { animation: none; }
+        .hero-si.si-caption .si-part, .hero-motto { animation: none; }
         .tab, .chip, .prompt-chip { transition: none; }
       }
       @media (max-width: 480px) {
@@ -718,7 +735,7 @@
             <span class="hero-badge"><span class="bdot" aria-hidden="true"></span><span id="heroBadge">A/L 2027 PATHWAY</span></span>
             <p class="hero-eyebrow" id="heroEyebrow">YOUR LEARNING JOURNEY</p>
           </div>
-          <p class="hero-si">ඔබගේ ඉගෙනුම් ගමන, එකම තැනකින්</p>
+          <p class="hero-si si-caption"><span class="si-part">ඔබගේ ඉගෙනුම් ගමන,</span> <span class="si-part">එකම තැනකින්</span></p>
           <h2 class="hero-title" id="heroTitle">One paper at a time. Move closer to your goal.</h2>
           <p class="hero-desc" id="heroDesc">Prepare for your exams with structured Advanced Level practice and resources for your year.</p>
           <p class="hero-idline">Student ID: <b><span class="student-id-text"></span></b></p>
