@@ -1561,10 +1561,12 @@
         .release-lock-btn:hover{background:#dcfce7!important}
 </style>
 
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
 </head>
 
 
-<body>
+<body data-admin-section="students">
 
 
 <div class="app">
@@ -1574,144 +1576,7 @@
          SIDEBAR
          ===================================================== -->
 
-    <aside class="sidebar">
-
-        <div class="brand">
-
-            <div class="brand-logo">
-                🎓
-            </div>
-
-            <div class="brand-text">
-
-                <strong>
-                    Student
-                </strong>
-
-                <span>
-                    Assessment Portal
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <div class="nav-title">
-            ADMINISTRATION
-        </div>
-
-
-        <nav class="nav">
-
-            <a href="admin.html" class="superadmin-only">
-
-                <span class="nav-icon">
-                    🏠
-                </span>
-
-                <span>
-                    Dashboard
-                </span>
-
-            </a>
-
-
-            <a
-                href="students.html"
-                class="active"
-            >
-
-                <span class="nav-icon">
-                    👥
-                </span>
-
-                <span>
-                    Students
-                </span>
-
-            </a>
-
-
-            <a href="paper-management.html" class="superadmin-only">
-
-                <span class="nav-icon">
-                    📚
-                </span>
-
-                <span>
-                    Paper Management
-                </span>
-
-            </a>
-
-
-           <a href="import-students.html" class="superadmin-only">
-
-    <span class="nav-icon">
-        📥
-    </span>
-
-    <span>
-        Import Students
-    </span>
-
-</a>
-
-
-<a
-    href="onboarding-report.html"
-    id="onboardingReportLink" class="superadmin-only"
->
-
-    <span class="nav-icon">
-        📝
-    </span>
-
-    <span>
-        1st Onboarding Report
-    </span>
-
-</a>
-
-
-<a href="reports.html" class="superadmin-only">
-
-    <span class="nav-icon">
-        📊
-    </span>
-
-    <span>
-        Reports
-    </span>
-
-</a>
-
-        </nav>
-
-
-        <div class="admin-box">
-
-            <strong id="sidebarAdminName">
-                superadmin
-            </strong>
-
-            <span>
-                System Administrator
-            </span>
-
-
-            <button
-                type="button"
-                id="logoutBtn"
-                class="logout-btn"
-            >
-                Sign Out
-            </button>
-
-        </div>
-
-    </aside>
+    <div id="admin-nav"></div>
 
 
     <!-- =====================================================
@@ -1747,6 +1612,7 @@
                   id="addStudentBtn"
                   class="add-student-btn"
               >＋ Add Student</button>
+              <a href="student-deletion.html" class="add-student-btn superadmin-only full-admin-only" style="background:#3f0d0d;border:1px solid #7f1d1d;color:#fecaca;text-decoration:none;display:inline-flex;align-items:center;justify-content:center">Delete Students</a>
             </div>
 
         </section>
@@ -2641,6 +2507,9 @@
     type="module"
     src="students.js?v=account-lock-1"
 ></script>
+
+
+<script src="admin-nav.js?v=1"></script>
 
 
 </body>

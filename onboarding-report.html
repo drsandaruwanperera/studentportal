@@ -1234,10 +1234,12 @@
 
     </style>
 
+<link rel="stylesheet" href="admin-nav.css?v=1">
+
 </head>
 
 
-<body>
+<body data-admin-section="reports">
 
 
 <div class="app">
@@ -1247,146 +1249,7 @@
          SIDEBAR
     ====================================================== -->
 
-    <aside class="sidebar">
-
-
-        <div class="brand">
-
-            <div class="brand-logo">
-                🎓
-            </div>
-
-
-            <div class="brand-text">
-
-                <strong>
-                    Student
-                </strong>
-
-                <span>
-                    Assessment Portal
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <div class="nav-title">
-            ADMINISTRATION
-        </div>
-
-
-        <nav class="nav">
-
-
-            <a href="admin.html">
-
-                <span class="nav-icon">
-                    🏠
-                </span>
-
-                <span>
-                    Dashboard
-                </span>
-
-            </a>
-
-
-            <a href="students.html">
-
-                <span class="nav-icon">
-                    👥
-                </span>
-
-                <span>
-                    Students
-                </span>
-
-            </a>
-
-
-            <a href="paper-management.html">
-
-                <span class="nav-icon">
-                    📚
-                </span>
-
-                <span>
-                    Paper Management
-                </span>
-
-            </a>
-
-
-            <a href="import-students.html">
-
-                <span class="nav-icon">
-                    📥
-                </span>
-
-                <span>
-                    Import Students
-                </span>
-
-            </a>
-
-
-            <a
-                href="onboarding-report.html"
-                class="active"
-            >
-
-                <span class="nav-icon">
-                    📝
-                </span>
-
-                <span>
-                    1st Onboarding Report
-                </span>
-
-            </a>
-
-
-            <a href="reports.html">
-
-                <span class="nav-icon">
-                    📊
-                </span>
-
-                <span>
-                    Reports
-                </span>
-
-            </a>
-
-
-        </nav>
-
-
-        <div class="admin-box">
-
-            <strong id="sidebarAdminName">
-                Super Admin
-            </strong>
-
-            <span>
-                System Administrator
-            </span>
-
-
-            <button
-                type="button"
-                id="logoutBtn"
-                class="logout-btn"
-            >
-                Sign Out
-            </button>
-
-        </div>
-
-
-    </aside>
+    <div id="admin-nav"></div>
 
 
 
@@ -1729,6 +1592,9 @@
     type="module"
     src="onboarding-report.js?v=mandatory-onboarding-1"
 ></script>
+
+
+<script src="admin-nav.js?v=1"></script>
 
 
 </body>

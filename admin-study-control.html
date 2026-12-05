@@ -6,10 +6,10 @@
 <style>
 .page-shell{padding:28px 34px 60px}.hero{padding:26px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(130deg,#27205f,#4037c9 58%,#6d28d9);margin-bottom:20px}.hero small{color:#a6ff2e;font-weight:850;letter-spacing:1.2px}.hero h1{color:white;margin:8px 0;font-size:28px}.hero p{color:#ffffffbd;font-size:12px;line-height:1.6}.panel{padding:22px;border:1px solid #ffffff18;border-radius:18px;background:#11182bf2;margin-bottom:18px}.panel h2{color:#f4f7ff;font-size:17px;margin:0 0 5px}.muted{color:#94a3b8;font-size:11px;line-height:1.6}.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:16px 0}.toolbar select,.add-grid input,.add-grid select{height:42px;padding:0 12px;border:1px solid #ffffff20;border-radius:10px;background:#0b1324;color:#f4f7ff;min-width:180px}.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}.item{display:flex;align-items:center;gap:12px;padding:14px;border:1px solid #ffffff12;border-radius:13px;background:#0e192c}.item-copy{flex:1;min-width:0}.item strong{display:block;color:#f4f7ff;font-size:12px}.item small{display:block;color:#8492aa;font-size:10px;margin-top:4px}.item em{font-style:normal;font-size:9px;font-weight:850;color:#86efac}.switch{min-width:78px;height:34px;border:0;border-radius:9px;background:#176c4d;color:#fff;font-size:10px;font-weight:800;cursor:pointer}.switch.off{background:#7f2939}.delete{height:34px;padding:0 10px;border:1px solid #ff6b7a55;border-radius:9px;background:#ff6b7a12;color:#ff9aa5;font-size:10px;font-weight:800;cursor:pointer}.add-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:15px}.add-grid label{display:flex;flex-direction:column;gap:6px;color:#9aa8c0;font-size:10px;font-weight:750}.add-grid input,.add-grid select{width:100%;box-sizing:border-box}.add-grid .wide{grid-column:1/-1}.primary{height:43px;padding:0 18px;border:0;border-radius:10px;background:linear-gradient(135deg,#5b4bff,#7c3aed);color:#fff;font-size:11px;font-weight:850;cursor:pointer}.hint{padding:12px;border-radius:10px;background:#ffffff08;color:#9aa8c0;font-size:10px;line-height:1.6;margin-top:14px}
 @media(max-width:900px){.cards{grid-template-columns:1fr}}@media(max-width:650px){.page-shell{padding:15px}.panel{padding:16px}.hero h1{font-size:23px}.add-grid{grid-template-columns:1fr}.add-grid .wide{grid-column:auto}}
-</style></head><body><div class="admin-layout">
-<aside class="sidebar"><div class="sidebar-brand"><div class="brand-logo">🎓</div><div><h2>Student</h2><span>Assessment Portal</span></div></div><div class="sidebar-label">ADMINISTRATION</div><nav class="sidebar-nav">
-<a href="admin.html" class="nav-item">🏠 <span>Dashboard</span></a><a href="students.html" class="nav-item">👥 <span>Students</span></a><a href="paper-management.html" class="nav-item">📚 <span>Paper Management</span></a><a href="admin-program-control.html" class="nav-item">🎛️ <span>Program Publishing</span></a><a href="admin-study-control.html" class="nav-item active">🧩 <span>Dashboard Study Control</span></a><a href="admin-results.html" class="nav-item">🏆 <span>Results Management</span></a>
-</nav><div class="sidebar-bottom"><a class="logout-btn" href="admin.html">← Back to Admin</a></div></aside>
+</style><link rel="stylesheet" href="admin-nav.css?v=1">
+
+</head><body data-admin-section="papers"><div class="admin-layout">
+<div id="admin-nav"></div>
 <main class="main-content page-shell">
 <section class="hero"><small>LIVE STUDENT DASHBOARD CONTROL</small><h1>Study Materials Manager</h1><p>Control every existing study resource shown in the student Dashboard and My Program. Switch resources on or off by cohort, add new resources, or remove custom resources. Changes sync to both student pages in realtime.</p></section>
 <section class="panel"><h2>Manage Web App study resources</h2><p class="muted">These are the existing Web App resources. Select a cohort to control visibility in both Dashboard and My Program. Programme eligibility rules remain enforced.</p>
@@ -118,4 +118,7 @@ document.getElementById("addForm").addEventListener("submit",async e=>{
  }catch(error){alert(errorMessage(error));status.textContent="Add failed";}
  finally{writeBusy=false;btn.disabled=false;btn.textContent="＋ Add study card";}
 });
-</script></body></html>
+</script><script src="admin-nav.js?v=1"></script>
+
+
+</body></html>

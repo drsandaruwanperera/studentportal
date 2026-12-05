@@ -1,0 +1,366 @@
+/* =====================================================
+   SHARED ADMIN NAVIGATION  (admin-nav.css?v=1)
+   LMT admin sidebar — deep navy / black glass,
+   lime #A6FF2E active pill, SVG icons, no emoji.
+   Rendered by admin-nav.js into <div id="admin-nav">.
+   Loaded on every admin page AFTER the page's own CSS,
+   so these rules win where they overlap.
+===================================================== */
+
+#admin-nav,
+#admin-nav * {
+    box-sizing: border-box;
+}
+
+#admin-nav {
+    flex: 0 0 auto;
+}
+
+/* ---------- Sidebar shell ---------- */
+
+.admin-nav-sidebar {
+    position: fixed;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: 280px;
+    height: 100vh;
+    z-index: 1000;
+    display: flex;
+    flex-direction: column;
+    padding: 22px 16px 18px;
+    overflow-y: auto;
+    overflow-x: hidden;
+    background: linear-gradient(180deg, #0b1020 0%, #060708 100%);
+    border-right: 1px solid rgba(255, 255, 255, .07);
+    box-shadow: 18px 0 45px rgba(0, 0, 0, .25);
+    color: #c5cee0;
+    font-family: Inter, "Segoe UI", Arial, sans-serif;
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+}
+
+.admin-nav-sidebar::-webkit-scrollbar { width: 5px; }
+.admin-nav-sidebar::-webkit-scrollbar-track { background: transparent; }
+.admin-nav-sidebar::-webkit-scrollbar-thumb { background: #28334d; border-radius: 999px; }
+
+/* ---------- Brand ---------- */
+
+.admin-nav-brand {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 2px 8px 20px;
+    border-bottom: 1px solid rgba(255, 255, 255, .08);
+}
+
+.admin-nav-logo {
+    width: 46px;
+    height: 46px;
+    flex: 0 0 46px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 13px;
+    background: rgba(166, 255, 46, .12);
+    border: 1px solid rgba(166, 255, 46, .28);
+    box-shadow: 0 10px 24px rgba(166, 255, 46, .10);
+}
+
+.admin-nav-logo img {
+    width: 34px;
+    height: 34px;
+    display: block;
+}
+
+.admin-nav-brand-text { min-width: 0; }
+
+.admin-nav-brand-name {
+    display: block;
+    color: #ffffff;
+    font-size: 15.5px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -.2px;
+    white-space: nowrap;
+}
+
+.admin-nav-brand-sub {
+    display: block;
+    margin-top: 4px;
+    color: #77839c;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.6px;
+}
+
+/* ---------- Nav ---------- */
+
+.admin-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    margin-top: 20px;
+}
+
+.admin-nav-item {
+    display: flex;
+    align-items: center;
+    gap: 11px;
+    min-height: 45px;
+    padding: 10px 12px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    color: #c5cee0;
+    background: transparent;
+    text-decoration: none;
+    font-size: 13px;
+    font-weight: 650;
+    line-height: 1.25;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .2s ease;
+}
+
+.admin-nav-item:hover {
+    background: rgba(255, 255, 255, .055);
+    color: #ffffff;
+    transform: translateX(2px);
+}
+
+.admin-nav-item .admin-nav-icon {
+    width: 21px;
+    height: 21px;
+    flex: 0 0 21px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.admin-nav-item .admin-nav-icon svg {
+    width: 20px;
+    height: 20px;
+}
+
+.admin-nav-label {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Lime active pill (LMT highlight) */
+
+.admin-nav-item.active {
+    background: #a6ff2e;
+    border-color: rgba(255, 255, 255, .25);
+    color: #131a05;
+    box-shadow: 0 10px 26px rgba(166, 255, 46, .28);
+}
+
+.admin-nav-item.active:hover {
+    background: #b4ff4d;
+    color: #131a05;
+}
+
+/* ---------- Groups ---------- */
+
+.admin-nav-group { display: flex; flex-direction: column; }
+
+.admin-nav-row {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+}
+
+.admin-nav-row .admin-nav-item { flex: 1 1 auto; min-width: 0; }
+
+.admin-nav-chevron {
+    flex: 0 0 30px;
+    width: 30px;
+    height: 30px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: #8f9bb2;
+    cursor: pointer;
+    transition: background .2s ease, color .2s ease, transform .25s ease;
+}
+
+.admin-nav-chevron:hover { background: rgba(255, 255, 255, .08); color: #ffffff; }
+
+.admin-nav-chevron svg {
+    width: 16px;
+    height: 16px;
+    transition: transform .25s ease;
+}
+
+.admin-nav-group.collapsed .admin-nav-chevron svg { transform: rotate(-90deg); }
+
+.admin-nav-children {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    margin: 3px 0 5px 21px;
+    padding-left: 12px;
+    border-left: 1px solid rgba(255, 255, 255, .09);
+}
+
+.admin-nav-group.collapsed .admin-nav-children { display: none; }
+
+.admin-nav-child {
+    min-height: 40px;
+    padding: 8px 12px;
+    font-size: 12.5px;
+}
+
+.admin-nav-child .admin-nav-icon { width: 19px; height: 19px; flex-basis: 19px; }
+.admin-nav-child .admin-nav-icon svg { width: 18px; height: 18px; }
+
+/* ---------- Bottom / admin block ---------- */
+
+.admin-nav-bottom {
+    margin-top: auto;
+    padding-top: 18px;
+}
+
+.admin-nav-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px;
+    margin-bottom: 9px;
+    background: rgba(255, 255, 255, .045);
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 13px;
+}
+
+.admin-nav-avatar {
+    width: 39px;
+    height: 39px;
+    flex: 0 0 39px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 11px;
+    background: #a6ff2e;
+    color: #131a05;
+    font-size: 16px;
+    font-weight: 800;
+}
+
+.admin-nav-user-info { min-width: 0; }
+
+.admin-nav-user-info strong {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #ffffff;
+    font-size: 12.5px;
+    font-weight: 700;
+}
+
+.admin-nav-user-info span {
+    display: block;
+    margin-top: 3px;
+    color: #8f9bb2;
+    font-size: 10.5px;
+}
+
+.admin-nav-logout {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: 41px;
+    padding: 10px 13px;
+    border: 1px solid rgba(255, 255, 255, .08);
+    border-radius: 11px;
+    background: rgba(255, 255, 255, .035);
+    color: #c5cee0;
+    font-family: inherit;
+    font-size: 12.5px;
+    font-weight: 650;
+    cursor: pointer;
+    transition: background .2s ease, border-color .2s ease, color .2s ease;
+}
+
+.admin-nav-logout:hover {
+    background: rgba(255, 107, 122, .13);
+    border-color: rgba(255, 107, 122, .35);
+    color: #ffd9dd;
+}
+
+.admin-nav-logout svg { width: 17px; height: 17px; }
+
+/* ---------- Page content offset for the fixed sidebar ---------- */
+
+main.main-content,
+main.main,
+main.settings-main {
+    margin-left: 280px;
+    width: calc(100% - 280px);
+    min-height: 100vh;
+}
+
+/* ---------- Narrow desktop ---------- */
+
+@media (max-width: 1200px) {
+    .admin-nav-sidebar { width: 240px; }
+
+    main.main-content,
+    main.main,
+    main.settings-main {
+        margin-left: 240px;
+        width: calc(100% - 240px);
+    }
+}
+
+/* ---------- Icon rail (matches the old students/onboarding collapse) ---------- */
+
+@media (max-width: 800px) {
+    .admin-nav-sidebar {
+        width: 72px;
+        padding: 15px 10px;
+    }
+
+    .admin-nav-brand { justify-content: center; padding: 0 0 15px; }
+    .admin-nav-brand-text,
+    .admin-nav-label,
+    .admin-nav-chevron,
+    .admin-nav-children,
+    .admin-nav-user-info,
+    .admin-nav-logout .admin-nav-label { display: none; }
+
+    .admin-nav-item { justify-content: center; padding: 10px 5px; }
+    .admin-nav-item:hover { transform: none; }
+
+    .admin-nav-user { justify-content: center; padding: 8px; }
+    .admin-nav-logout { padding: 10px 5px; }
+
+    main.main-content,
+    main.main,
+    main.settings-main {
+        margin-left: 72px;
+        width: calc(100% - 72px);
+    }
+}
+
+/* ---------- Print ---------- */
+
+@media print {
+    #admin-nav { display: none !important; }
+
+    main.main-content,
+    main.main,
+    main.settings-main {
+        margin-left: 0 !important;
+        width: 100% !important;
+    }
+}
