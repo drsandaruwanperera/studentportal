@@ -171,7 +171,7 @@ function updateMonthlyLockButtons() {
         if (!item.button) return;
         const open = monthIsOpenForUI(2026, 'september');
         item.button.disabled = !open;
-        item.button.innerHTML = open ? 'Open Paper ' + item.number + ' →' : '🔒 Locked';
+        item.button.innerHTML = open ? 'Open Paper ' + item.number + ' →' : 'Locked';
         item.button.setAttribute('aria-label', open ? 'Open September 2026 Paper ' + item.number : 'September 2026 paper locked');
         item.card?.classList.toggle('locked', !open);
     });
@@ -180,7 +180,7 @@ function updateMonthlyLockButtons() {
         const year = sectionKey.split('-')[0];
         const open = monthIsOpenForUI(year, btn.dataset.month);
         btn.disabled = !open;
-        btn.innerHTML = open ? 'Open Paper ' + btn.dataset.paper + ' →' : '🔒 Locked';
+        btn.innerHTML = open ? 'Open Paper ' + btn.dataset.paper + ' →' : 'Locked';
         btn.setAttribute('aria-label', open ? 'Open ' + btn.dataset.month + ' ' + year + ' Paper ' + btn.dataset.paper : btn.dataset.month + ' ' + year + ' paper locked');
     });
 }
@@ -272,13 +272,13 @@ document.addEventListener(
 
                 if (!hasPaperAccess(studentData)) {
                     item.card?.classList.add("locked");
-                    item.button.textContent = "🔒 Locked";
+                    item.button.textContent = "Locked";
                     return;
                 }
 
                 if (hasViewedPaper(studentData, item.number)) {
                     item.card?.classList.add("viewed");
-                    item.button.textContent = "🔵 Already Viewed";
+                    item.button.textContent = "Already Viewed";
                 }
             }
         );
@@ -294,7 +294,7 @@ const monthNames = {
 
 function renderMonthlyPaperSections(items) {
     if (!isAssignedAl2027) return;
-    const main = document.querySelector("main");
+    const main = document.getElementById("paperSections");
     const coming = document.querySelector(".coming-section");
     if (!main) return;
 
