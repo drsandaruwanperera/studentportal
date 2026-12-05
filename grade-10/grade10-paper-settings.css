@@ -1,0 +1,160 @@
+/* Grade 10 — Model Paper Settings (admin)
+   LMT style: near-black #060708, deep navy #16336e / #0d214f,
+   lime #A6FF2E, light text #f4f6ff. Drop into grade-10/ next to
+   grade10-paper-settings.html. No HTML change needed. */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    min-height: 100vh;
+    background: #060708;
+    color: #f4f6ff;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 28px 20px 48px;
+}
+
+.container > h2 {
+    margin: 0 0 4px;
+    font-size: 26px;
+    line-height: 1.2;
+    color: #f4f6ff;
+}
+
+.container > h2::after {
+    content: "";
+    display: block;
+    width: 44px;
+    height: 3px;
+    margin-top: 10px;
+    border-radius: 999px;
+    background: #a6ff2e;
+}
+
+.subtitle {
+    margin: 0 0 20px;
+    color: rgba(244, 246, 255, 0.7);
+}
+
+.term-section {
+    padding: 20px;
+    margin-bottom: 20px;
+    border-radius: 20px;
+    background: rgba(244, 246, 255, 0.04);
+    border: 1px solid rgba(244, 246, 255, 0.12);
+    overflow-x: auto;
+}
+
+.term-section h3 {
+    margin: 0 0 14px;
+    font-size: 19px;
+    color: #f4f6ff;
+}
+
+table {
+    width: 100%;
+    min-width: 560px;
+    border-collapse: collapse;
+    font-size: 15px;
+}
+
+th, td {
+    padding: 10px 12px;
+    text-align: left;
+    border-bottom: 1px solid rgba(244, 246, 255, 0.1);
+    vertical-align: middle;
+}
+
+thead th {
+    color: rgba(244, 246, 255, 0.65);
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+}
+
+tbody tr:last-child th,
+tbody tr:last-child td { border-bottom: 0; }
+
+tbody tr:hover { background: rgba(22, 51, 110, 0.25); }
+
+input[type="text"] {
+    width: 100%;
+    min-width: 180px;
+    padding: 9px 12px;
+    border-radius: 10px;
+    color: #f4f6ff;
+    background: rgba(6, 7, 8, 0.55);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    font: inherit;
+}
+
+input[type="text"]:focus {
+    outline: 2px solid #a6ff2e;
+    outline-offset: 1px;
+    border-color: #a6ff2e;
+}
+
+input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    accent-color: #a6ff2e;
+    cursor: pointer;
+}
+
+button {
+    appearance: none;
+    border: 0;
+    border-radius: 999px;
+    padding: 10px 18px;
+    margin: 2px 4px 2px 0;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    color: #060708;
+    background: #a6ff2e;
+    transition: transform 0.15s ease, box-shadow 0.15s ease, opacity 0.15s ease;
+    white-space: nowrap;
+}
+
+button:hover { transform: translateY(-1px); box-shadow: 0 6px 18px rgba(166, 255, 46, 0.35); }
+button:active { transform: translateY(0); }
+button:disabled { opacity: 0.55; cursor: not-allowed; transform: none; box-shadow: none; }
+button:focus-visible { outline: 2px solid #a6ff2e; outline-offset: 3px; }
+
+.manageBtn {
+    color: #f4f6ff;
+    background: rgba(244, 246, 255, 0.12);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    box-shadow: none;
+}
+
+.manageBtn:hover { background: rgba(244, 246, 255, 0.2); box-shadow: none; }
+
+.container > button {
+    margin-top: 4px;
+    color: #f4f6ff;
+    background: rgba(244, 246, 255, 0.12);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    box-shadow: none;
+}
+
+.container > button:hover { background: rgba(244, 246, 255, 0.2); box-shadow: none; }
+
+@media (max-width: 600px) {
+    .container { padding: 16px 14px 36px; }
+    .container > h2 { font-size: 22px; }
+    .term-section { padding: 14px; }
+    .container > button { width: 100%; }
+}
+
+/* ---------- Shared admin sidebar (admin-nav.css/js) ----------
+   The sidebar is fixed; admin-nav.css offsets main.settings-main.
+   This only establishes the flex shell the sidebar mounts into. */
+.settings-layout { display: flex; min-height: 100vh; }
+.settings-main { min-width: 0; }
