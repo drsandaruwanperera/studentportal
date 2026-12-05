@@ -43,7 +43,7 @@ body {
         rgba(0, 0, 0, 0.08);
 }
 
-.top-bar button {
+.top-bar button, .top-bar a.back-btn {
     border: none;
 
     background: #7c3aed;
@@ -61,7 +61,7 @@ body {
     cursor: pointer;
 }
 
-.top-bar button:hover {
+.top-bar button:hover, .top-bar a.back-btn:hover {
     background: #6d28d9;
 }
 
@@ -183,7 +183,7 @@ body {
         font-size: 17px;
     }
 
-    .top-bar button {
+    .top-bar button, .top-bar a.back-btn {
         padding: 9px 13px;
     }
 
@@ -204,3 +204,5 @@ body {
     }
 
 }
+
+a.back-btn { text-decoration: none; }

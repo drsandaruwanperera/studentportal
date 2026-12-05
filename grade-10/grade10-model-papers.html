@@ -238,7 +238,7 @@
       .section-head .sh-sub { font-size: 13px; font-weight: 700; color: var(--lime); }
       .study-grid { display: grid; grid-template-columns: 1fr; gap: 12px; padding: 0 20px; }
       a.study-card, a.row { text-decoration: none; color: inherit; }
-      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn { text-decoration: none; }
+      a.side-btn, a.tab, a.side-ai, a.prompt-chip, a.icon-btn, a.back-btn { text-decoration: none; }
       .study-card {
         background: var(--surface);
         border: 1px solid var(--line);
@@ -665,8 +665,8 @@
             <p class="hero-desc">Your Grade 10 term test papers for practice — pick a term to open its papers.</p>
             <p class="hero-motto">LEARN. RANK. RISE.</p>
             <div class="hero-actions">
-              <button type="button" class="back-btn" onclick="history.back()">← Back</button>
-              <a class="hero-link" href="dashboard.html">Back to dashboard <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="back-btn" href="dashboard.html?view=study">← Back to Study</a>
+              <a class="hero-link" href="dashboard.html?view=study">Back to Study <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
             </div>
           </div>
           <div class="section-head"><h2>Choose a term</h2><span class="sh-sub">3 terms</span></div>

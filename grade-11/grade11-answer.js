@@ -73,12 +73,6 @@ const answerTitle =
     );
 
 
-const backButton =
-    document.getElementById(
-        "backButton"
-    );
-
-
 // =====================================================
 // SET TITLE
 // =====================================================
@@ -94,19 +88,8 @@ if (answerTitle) {
 // =====================================================
 // BACK BUTTON
 // =====================================================
-
-if (backButton) {
-
-    backButton.addEventListener(
-        "click",
-        function () {
-
-            window.history.back();
-
-        }
-    );
-
-}
+// The back control is an anchor to dashboard.html?view=study
+// (no click handler needed).
 
 
 // =====================================================
