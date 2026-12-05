@@ -27,6 +27,7 @@ import {
   const cancelButton = $("cancelEditBtn");
   const noticesRef = collection(db, "popNotices");
   const seedRef = doc(db, "popNotices", "__existingExamCountdownsV1");
+  const topRankingSeedRef = doc(db, "popNotices", "__topRankingAnswersNoticeV1");
   const notices = new Map();
   let editingId = null;
   let activeFilter = "active";
@@ -37,14 +38,42 @@ import {
     title: $("noticeTitle"),
     subtitle: $("noticeSubtitle"),
     message: $("noticeMessage"),
+    grade10: $("audienceGrade10"),
     grade11: $("audienceGrade11"),
     al2027: $("audienceAL2027"),
+    al2028: $("audienceAL2028"),
     targetAt: $("countdownTargetAt"),
     startsAt: $("noticeStartsAt"),
     endsAt: $("noticeEndsAt"),
     buttonLabel: $("buttonLabel"),
     buttonUrl: $("buttonUrl"),
     enabled: $("noticeEnabled")
+  };
+  const typeInputs = Array.from(document.querySelectorAll('input[name="noticeType"]'));
+
+  // Notice types: "countdown" (exam countdown, the original type) and
+  // "results" (results / answers announcement, with an optional countdown).
+  // Docs written before the results type existed have no `type` field and
+  // are treated as exam countdowns.
+  const NOTICE_TYPES = {
+    countdown: "Exam countdown",
+    results: "Results"
+  };
+  const AUDIENCE_LABELS = {
+    grade10: "Grade 10",
+    grade11: "Grade 11",
+    al2027: "A/L 2027",
+    al2028: "A/L 2028"
+  };
+  const typeOf = item => item.type === "results" ? "results" : "countdown";
+  const getSelectedType = () => {
+    const checked = typeInputs.find(input => input.checked);
+    return checked ? checked.value : "countdown";
+  };
+  const setSelectedType = type => {
+    typeInputs.forEach(input => {
+      input.checked = input.value === type;
+    });
   };
 
   const escapeHTML = value => String(value ?? "").replace(/[&<>"']/g, char => ({
@@ -142,7 +171,10 @@ import {
       if (!existing.exists()) {
         await setDoc(ref, {
           ...item,
+          type: "countdown",
           enabled: true,
+          active: true,
+          expiresAt: item.endsAt,
           createdAt: now,
           updatedAt: now,
           createdBy: sessionStorage.getItem("adminUsername") || "Super Admin",
@@ -159,17 +191,71 @@ import {
     });
   }
 
+  // TOP Ranking paper answers notice (A/L 2027). This replaces the old
+  // hardcoded al-2027/al2027-answer-release-popup.js, which was never loaded
+  // by any page (orphaned). The answers are live as PDFs and the destination
+  // below is the page that popup pointed at. Seeded ACTIVE so A/L 2027
+  // students are told the November Paper 01 answers are available; the admin
+  // can edit the dates, pause or delete it from this editor. The window ends
+  // 31 Jan 2027 — extend it in the editor if the answers should stay
+  // announced longer. No countdown: this is an announcement, not an exam.
+  async function seedTopRankingAnswersNotice() {
+    const marker = await getDoc(topRankingSeedRef);
+    if (marker.exists()) return;
+
+    const now = Date.now();
+    const item = {
+      id: "al2027-top-ranking-answers-2026",
+      type: "results",
+      title: "A/L 2027",
+      subtitle: "TOP Ranking Paper Answers Are Out",
+      message: "November TOP Ranking Paper 01 answers are now available — 1st Paper and 2nd Paper answer sheets inside your student portal.",
+      audiences: ["al2027"],
+      countdownLabel: "Results",
+      targetAt: 0,
+      startsAt: now - 60000,
+      endsAt: Date.parse("2027-01-31T00:00:00+05:30"),
+      buttonLabel: "View Answers",
+      buttonUrl: "al-top-ranking-paper.html?paper=01&month=november&year=2026&focus=answers"
+    };
+
+    const ref = doc(db, "popNotices", item.id);
+    const existing = await getDoc(ref);
+    if (!existing.exists()) {
+      await setDoc(ref, {
+        ...item,
+        enabled: true,
+        active: true,
+        expiresAt: item.endsAt,
+        createdAt: now,
+        updatedAt: now,
+        createdBy: sessionStorage.getItem("adminUsername") || "Super Admin",
+        updatedBy: sessionStorage.getItem("adminUsername") || "Super Admin",
+        seededFromAnswerReleasePopup: "al2027-november-top-ranking-paper-answer-v1"
+      });
+    }
+
+    await setDoc(topRankingSeedRef, {
+      seedVersion: 1,
+      seededAt: Date.now(),
+      source: "al-2027/al2027-answer-release-popup.js (removed — replaced by this editor-managed notice)"
+    });
+  }
+
   function resetForm() {
     editingId = null;
     form.reset();
+    setSelectedType("countdown");
     fields.enabled.checked = true;
     fields.buttonLabel.value = "View Exam Details";
     fields.buttonUrl.value = "my-program.html";
     $("formTitle").textContent = "Create New Notice";
     saveButton.textContent = "Save Notice";
     cancelButton.hidden = true;
+    fields.grade10.checked = false;
     fields.grade11.checked = false;
     fields.al2027.checked = false;
+    fields.al2028.checked = false;
     const now = Date.now();
     fields.startsAt.value = toColomboInput(now - 60000);
     fields.endsAt.value = toColomboInput(now + 7 * 24 * 60 * 60 * 1000);
@@ -179,15 +265,19 @@ import {
 
   function editNotice(item) {
     editingId = item.id;
+    const type = typeOf(item);
+    setSelectedType(type);
     fields.title.value = item.title || "";
     fields.subtitle.value = item.subtitle || "";
     fields.message.value = item.message || "";
+    fields.grade10.checked = (item.audiences || []).includes("grade10");
     fields.grade11.checked = (item.audiences || []).includes("grade11");
     fields.al2027.checked = (item.audiences || []).includes("al2027");
+    fields.al2028.checked = (item.audiences || []).includes("al2028");
     fields.targetAt.value = toColomboInput(item.targetAt);
     fields.startsAt.value = toColomboInput(item.startsAt);
     fields.endsAt.value = toColomboInput(item.endsAt);
-    fields.buttonLabel.value = item.buttonLabel || "View Exam Details";
+    fields.buttonLabel.value = item.buttonLabel || (type === "results" ? "View Results" : "View Exam Details");
     fields.buttonUrl.value = item.buttonUrl || "my-program.html";
     fields.enabled.checked = item.enabled !== false;
     $("formTitle").textContent = "Edit Pop Notice";
@@ -199,9 +289,12 @@ import {
 
   form.addEventListener("submit", async event => {
     event.preventDefault();
+    const type = getSelectedType();
     const audiences = [];
+    if (fields.grade10.checked) audiences.push("grade10");
     if (fields.grade11.checked) audiences.push("grade11");
     if (fields.al2027.checked) audiences.push("al2027");
+    if (fields.al2028.checked) audiences.push("al2028");
 
     const targetAt = parseColomboDate(fields.targetAt.value);
     const startsAt = parseColomboDate(fields.startsAt.value);
@@ -211,16 +304,21 @@ import {
       showMessage("Select at least one student batch.", true);
       return;
     }
-    if (![targetAt, startsAt, endsAt].every(Number.isFinite)) {
-      showMessage("Enter the countdown target and notice schedule dates.", true);
+    if (![startsAt, endsAt].every(Number.isFinite)) {
+      showMessage("Enter the notice schedule dates (Show from / Hide after).", true);
       return;
     }
     if (endsAt <= startsAt) {
       showMessage("The Hide after date must be later than the Show from date.", true);
       return;
     }
-    if (targetAt <= 0) {
-      showMessage("Choose a valid exam countdown date.", true);
+    if (type === "countdown") {
+      if (!Number.isFinite(targetAt) || targetAt <= 0) {
+        showMessage("Choose a valid exam countdown date.", true);
+        return;
+      }
+    } else if (fields.targetAt.value && !Number.isFinite(targetAt)) {
+      showMessage("The countdown date is not valid — fix it or leave it blank for an announcement with no countdown.", true);
       return;
     }
 
@@ -233,15 +331,24 @@ import {
       const old = editingId ? notices.get(editingId) : null;
       const now = Date.now();
       const data = {
+        type,
         title: fields.title.value.trim(),
         subtitle: fields.subtitle.value.trim(),
         message: fields.message.value.trim(),
         audiences,
-        targetAt,
+        // Results notices may have no countdown (targetAt 0 = announcement
+        // only). Countdown notices always carry a target.
+        targetAt: Number.isFinite(targetAt) && targetAt > 0 ? targetAt : 0,
         startsAt,
         endsAt,
-        countdownLabel: old?.countdownLabel || "Exam day",
-        buttonLabel: fields.buttonLabel.value.trim() || "View Exam Details",
+        // Mirrors for the student-side filters: the dashboard Alerts filter
+        // honours `expiresAt` / `active`, while student-pop-notices.js uses
+        // `endsAt` / `enabled`. Keeping both in sync means a scheduled notice
+        // never shows early and an expired one disappears everywhere.
+        expiresAt: endsAt,
+        active: fields.enabled.checked,
+        countdownLabel: old?.countdownLabel || (type === "results" ? "Results" : "Exam day"),
+        buttonLabel: fields.buttonLabel.value.trim() || (type === "results" ? "View Results" : "View Exam Details"),
         buttonUrl: fields.buttonUrl.value.trim() || "my-program.html",
         enabled: fields.enabled.checked,
         updatedAt: now,
@@ -294,11 +401,18 @@ import {
     list.innerHTML = filtered.map(item => {
       const status = getStatus(item);
       const statusLabel = status === "active" ? "ACTIVE" : status === "scheduled" ? "SCHEDULED" : status === "expired" ? "EXPIRED" : "DISABLED";
-      const audiences = (item.audiences || []).map(x => x === "grade11" ? "Grade 11" : x === "al2027" ? "A/L 2027" : x).join(" · ");
+      const type = typeOf(item);
+      const audiences = (item.audiences || []).map(x => AUDIENCE_LABELS[x] || x).join(" · ");
+      const targetMs = toMillis(item.targetAt);
+      const dateChip = type === "countdown"
+        ? "Exam: " + escapeHTML(formatDate(item.targetAt))
+        : targetMs
+          ? "Results: " + escapeHTML(formatDate(item.targetAt))
+          : "Results: announcement (no countdown)";
       return '<article class="pop-notice-item">' +
-        '<div class="pop-notice-item-top"><div class="pop-notice-title"><span class="pop-notice-icon">▦</span><div><h3>' + escapeHTML(item.title || "Untitled notice") + '</h3><p>' + escapeHTML(item.subtitle || "Exam countdown") + '</p></div></div>' +
+        '<div class="pop-notice-item-top"><div class="pop-notice-title"><span class="pop-notice-icon">▦</span><div><h3>' + escapeHTML(item.title || "Untitled notice") + '</h3><p>' + escapeHTML(item.subtitle || (type === "results" ? "Results announcement" : "Exam countdown")) + '</p></div></div>' +
         '<span class="pop-status ' + status + '">' + statusLabel + '</span></div>' +
-        '<div class="pop-notice-meta"><span class="pop-meta-chip">' + escapeHTML(audiences || "No audience") + '</span><span class="pop-meta-chip">Exam: ' + escapeHTML(formatDate(item.targetAt)) + '</span></div>' +
+        '<div class="pop-notice-meta"><span class="pop-meta-chip">' + escapeHTML(NOTICE_TYPES[type]) + '</span><span class="pop-meta-chip">' + escapeHTML(audiences || "No audience") + '</span><span class="pop-meta-chip">' + dateChip + '</span></div>' +
         '<p class="pop-notice-message">' + escapeHTML(item.message || "") + '</p>' +
         '<div class="pop-notice-actions"><button type="button" data-edit="' + escapeHTML(item.id) + '">Edit</button><button type="button" data-toggle="' + escapeHTML(item.id) + '">' + (item.enabled === false ? "Enable" : "Pause") + '</button><button type="button" class="delete" data-delete="' + escapeHTML(item.id) + '">Delete</button></div>' +
         '</article>';
@@ -319,6 +433,7 @@ import {
         try {
           await setDoc(doc(db, "popNotices", item.id), {
             enabled: item.enabled === false,
+            active: item.enabled === false,
             updatedAt: Date.now(),
             updatedBy: sessionStorage.getItem("adminUsername") || "Super Admin"
           }, { merge: true });
@@ -358,12 +473,67 @@ import {
     });
   });
 
+  // App Install Popup control — same pattern as admin.js
+  // initStudentAppInstallPromptControl: reads/writes Firestore doc
+  // appSettings/studentAppInstallPrompt, field `enabled` (default true when
+  // the doc does not exist). Superadmin-only: this page already redirects
+  // non-superadmins away at the top of this file.
+  function initAppInstallPromptControl() {
+    const toggle = $("studentAppInstallPromptEnabled");
+    const status = $("studentAppInstallPromptStatus");
+    if (!toggle || !status) return;
+
+    const settingRef = doc(db, "appSettings", "studentAppInstallPrompt");
+    let settingLoaded = false;
+
+    onSnapshot(settingRef, snapshot => {
+      const enabled = snapshot.exists() ? snapshot.data().enabled !== false : true;
+      toggle.checked = enabled;
+      toggle.disabled = false;
+      status.textContent = enabled
+        ? "LIVE: Popup is enabled for students who have not installed the app."
+        : "LIVE: Popup is disabled for all students.";
+      settingLoaded = true;
+    }, error => {
+      console.error("Could not load app install prompt setting:", error);
+      status.textContent = "Could not load live setting. Check Firestore permissions.";
+      toggle.disabled = true;
+    });
+
+    toggle.disabled = true;
+    toggle.addEventListener("change", async () => {
+      if (!settingLoaded) return;
+      const enabled = toggle.checked;
+      toggle.disabled = true;
+      status.textContent = "Saving live setting…";
+      try {
+        await setDoc(settingRef, {
+          enabled,
+          updatedAt: Date.now(),
+          updatedBy: sessionStorage.getItem("adminUsername") || "Super Admin"
+        }, { merge: true });
+        status.textContent = enabled
+          ? "Saved: popup is now enabled for students."
+          : "Saved: popup is now disabled for students.";
+      } catch (error) {
+        console.error("Could not save app install prompt setting:", error);
+        toggle.checked = !enabled;
+        status.textContent = "Save failed. Check Firestore permissions and try again.";
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+  }
+
   async function start() {
-    $("adminName").textContent = sessionStorage.getItem("adminUsername") || "Super Admin";
+    const adminNameEl = $("adminName");
+    if (adminNameEl) adminNameEl.textContent = sessionStorage.getItem("adminUsername") || "Super Admin";
     resetForm();
+    initAppInstallPromptControl();
 
     try {
       await seedExistingCountdowns();
+      await seedTopRankingAnswersNotice();
       unsubscribe = onSnapshot(noticesRef, snapshot => {
         notices.clear();
         latestItems = snapshot.docs
