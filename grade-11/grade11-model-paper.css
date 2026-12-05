@@ -96,7 +96,7 @@ body {
    Back Button
 ========================== */
 
-.header button {
+.header button, .header a.back-btn {
     border: none;
 
     background: #7c3aed;
@@ -118,7 +118,7 @@ body {
         transform 0.2s ease;
 }
 
-.header button:hover {
+.header button:hover, .header a.back-btn:hover {
     background: #6d28d9;
 
     transform: translateY(-2px);
@@ -376,7 +376,7 @@ body {
     }
 
 
-    .header button {
+    .header button, .header a.back-btn {
         width: 100%;
     }
 
@@ -393,3 +393,5 @@ body {
     }
 
 }
+
+a.back-btn { text-decoration: none; }

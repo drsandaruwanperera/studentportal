@@ -61,7 +61,7 @@ body {
     font-size: 15px;
 }
 
-.header button {
+.header button, .header a.back-btn {
     border: 1px solid rgba(255, 255, 255, 0.14);
     background: rgba(11, 16, 32, 0.34);
     color: #ffffff;
@@ -74,7 +74,7 @@ body {
     box-shadow: 0 10px 24px rgba(0, 0, 0, 0.18);
 }
 
-.header button:hover {
+.header button:hover, .header a.back-btn:hover {
     background: rgba(166, 255, 46, 0.14);
     color: var(--portal-lime);
     transform: translateY(-2px);
@@ -238,7 +238,7 @@ body {
         font-size: 23px;
     }
 
-    .header button {
+    .header button, .header a.back-btn {
         width: 100%;
     }
 
@@ -261,3 +261,5 @@ body {
         max-width: 280px;
     }
 }
+
+a.back-btn { text-decoration: none; }
