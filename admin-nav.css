@@ -299,11 +299,22 @@
 
 .admin-nav-logout svg { width: 17px; height: 17px; }
 
-/* ---------- Page content offset for the fixed sidebar ---------- */
+/* ---------- Page content offset for the fixed sidebar ----------
+   The sidebar is position:fixed, so the page content MUST be
+   offset by the sidebar width or it slides underneath it.
+   (This was the bug on admin-maintenance.html and
+   pop-notices.html, whose <main> classes were not listed here.)
+   #admin-nav ~ main covers EVERY admin page's <main> — the mount
+   div always sits directly before <main> — and its ID specificity
+   beats any page-owned margin rule (e.g. students.html's 264px).
+   The explicit classes are kept as a belt-and-braces fallback. */
 
+#admin-nav ~ main,
 main.main-content,
 main.main,
-main.settings-main {
+main.settings-main,
+main.admin-main,
+main.pop-admin-main {
     margin-left: 280px;
     width: calc(100% - 280px);
     min-height: 100vh;
@@ -314,9 +325,12 @@ main.settings-main {
 @media (max-width: 1200px) {
     .admin-nav-sidebar { width: 240px; }
 
+    #admin-nav ~ main,
     main.main-content,
     main.main,
-    main.settings-main {
+    main.settings-main,
+    main.admin-main,
+    main.pop-admin-main {
         margin-left: 240px;
         width: calc(100% - 240px);
     }
@@ -344,9 +358,12 @@ main.settings-main {
     .admin-nav-user { justify-content: center; padding: 8px; }
     .admin-nav-logout { padding: 10px 5px; }
 
+    #admin-nav ~ main,
     main.main-content,
     main.main,
-    main.settings-main {
+    main.settings-main,
+    main.admin-main,
+    main.pop-admin-main {
         margin-left: 72px;
         width: calc(100% - 72px);
     }
@@ -357,9 +374,12 @@ main.settings-main {
 @media print {
     #admin-nav { display: none !important; }
 
+    #admin-nav ~ main,
     main.main-content,
     main.main,
-    main.settings-main {
+    main.settings-main,
+    main.admin-main,
+    main.pop-admin-main {
         margin-left: 0 !important;
         width: 100% !important;
     }
