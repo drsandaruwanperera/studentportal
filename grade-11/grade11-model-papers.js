@@ -142,80 +142,37 @@ function createTermCard(
 
     const card =
         document.createElement(
-            "div"
+            "a"
         );
 
 
     card.className =
-        "term-card";
+        "study-card term-card";
 
 
-    card.setAttribute(
-        "role",
-        "button"
-    );
-
-
-    card.setAttribute(
-        "tabindex",
-        "0"
-    );
+    card.href =
+        term.url;
 
 
     card.innerHTML = `
 
-        <div class="term-icon">
-            🏆
-        </div>
+        <span class="ic">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+        </span>
 
-        <h2>
+        <h3>
             ${term.title}
-        </h2>
+        </h3>
 
         <p>
             ${term.subtitle}
         </p>
 
+        <span class="go">
+            Open papers →
+        </span>
+
     `;
-
-
-    // -------------------------------------------------
-    // CLICK
-    // -------------------------------------------------
-
-    card.addEventListener(
-        "click",
-        function() {
-
-            window.location.href =
-                term.url;
-
-        }
-    );
-
-
-    // -------------------------------------------------
-    // KEYBOARD
-    // -------------------------------------------------
-
-    card.addEventListener(
-        "keydown",
-        function(event) {
-
-            if (
-                event.key === "Enter" ||
-                event.key === " "
-            ) {
-
-                event.preventDefault();
-
-                window.location.href =
-                    term.url;
-
-            }
-
-        }
-    );
 
 
     return card;
@@ -234,7 +191,7 @@ async function loadTermVisibility() {
     ) {
 
         console.error(
-            "❌ termGrid not found."
+            "termGrid not found."
         );
 
         return;
@@ -248,14 +205,7 @@ async function loadTermVisibility() {
 
     termGrid.innerHTML = `
 
-        <div
-            style="
-                grid-column: 1 / -1;
-                text-align: center;
-                padding: 40px;
-                color: #64748b;
-            "
-        >
+        <div class="term-loading">
             Loading TOP Ranking Papers...
         </div>
 
@@ -291,21 +241,16 @@ async function loadTermVisibility() {
         ) {
 
             console.warn(
-                "⚠️ Grade 11 paper settings not found."
+                "Grade 11 paper settings not found."
             );
 
 
             termGrid.innerHTML = `
 
-                <div
-                    style="
-                        grid-column: 1 / -1;
-                        text-align: center;
-                        padding: 40px;
-                        color: #64748b;
-                    "
-                >
-                    No TOP Ranking papers are currently available.
+                <div class="empty-card">
+                    <span class="e-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                    <h3>No TOP Ranking Papers Available</h3>
+                    <p>Please check again later.</p>
                 </div>
 
             `;
@@ -321,7 +266,7 @@ async function loadTermVisibility() {
 
 
         console.log(
-            "📚 Grade 11 Settings:",
+            "Grade 11 Settings:",
             settings
         );
 
@@ -396,39 +341,10 @@ async function loadTermVisibility() {
 
             termGrid.innerHTML = `
 
-                <div
-                    style="
-                        grid-column: 1 / -1;
-                        text-align: center;
-                        padding: 50px 20px;
-                        color: #64748b;
-                    "
-                >
-
-                    <div
-                        style="
-                            font-size: 42px;
-                            margin-bottom: 12px;
-                        "
-                    >
-                        🔒
-                    </div>
-
-                    <strong
-                        style="
-                            display: block;
-                            color: #0f172a;
-                            font-size: 16px;
-                            margin-bottom: 6px;
-                        "
-                    >
-                        No TOP Ranking Papers Available
-                    </strong>
-
-                    <span>
-                        Please check again later.
-                    </span>
-
+                <div class="empty-card">
+                    <span class="e-ic"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span>
+                    <h3>No TOP Ranking Papers Available</h3>
+                    <p>Please check again later.</p>
                 </div>
 
             `;
@@ -440,24 +356,15 @@ async function loadTermVisibility() {
     catch (error) {
 
         console.error(
-            "❌ Failed to load Grade 11 paper settings:",
+            "Failed to load Grade 11 paper settings:",
             error
         );
 
 
         termGrid.innerHTML = `
 
-            <div
-                style="
-                    grid-column: 1 / -1;
-                    text-align: center;
-                    padding: 40px;
-                    color: #dc2626;
-                "
-            >
-
+            <div class="term-loading" style="color: #f87171;">
                 Failed to load paper availability.
-
             </div>
 
         `;
@@ -483,7 +390,7 @@ console.log(
 );
 
 console.log(
-    "🏆 GRADE 11 TOP RANKING"
+    "GRADE 11 TOP RANKING"
 );
 
 console.log(
