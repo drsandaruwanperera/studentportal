@@ -1,7 +1,7 @@
-import { db, doc, getDoc } from "./firebase.js";
+import { db, doc, getDoc } from "../firebase.js";
 
 if (sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("index.html");
+    window.location.replace("../index.html");
 }
 
 const params = new URLSearchParams(window.location.search);
@@ -108,7 +108,7 @@ async function initializeViewer() {
     }
 
     const folderType = paperType === "2nd" ? "2nd-paper" : "1st-paper";
-    const basePath = `papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderType}`;
+    const basePath = `../papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderType}`;
 
     let pageNumber = 1;
     let loaded = 0;

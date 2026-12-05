@@ -226,7 +226,7 @@ function getDashboardData(
                 "Advanced Level",
 
             model:
-                "al-model-papers.html",
+                "../al-2027/model-papers.html",
 
             past:
                 "al-past-papers.html"

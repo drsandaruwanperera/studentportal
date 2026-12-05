@@ -1,7 +1,7 @@
-import * as pdfjsLib from "./pdfjs/build/pdf.mjs";
+import * as pdfjsLib from "../pdfjs/build/pdf.mjs";
 
 if (sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("index.html");
+    window.location.replace("../index.html");
 }
 
 const studentId = sessionStorage.getItem("studentId");
@@ -22,10 +22,10 @@ const pdfName = resourceKind === "paper"
     ? `paper-${paper}-${partLabel}-paper.pdf`
     : `paper-${paper}-${partLabel}-answer.pdf`;
 const pdfUrl = resourceKind === "paper"
-    ? `papers/al-top-ranking/${monthName}/${pdfName}`
-    : `answers/al-top-ranking/${monthName}/${pdfName}`;
+    ? `../papers/al-top-ranking/${monthName}/${pdfName}`
+    : `../answers/al-top-ranking/${monthName}/${pdfName}`;
 
-pdfjsLib.GlobalWorkerOptions.workerSrc = "./pdfjs/build/pdf.worker.mjs";
+pdfjsLib.GlobalWorkerOptions.workerSrc = "../pdfjs/build/pdf.worker.mjs";
 
 const title = document.getElementById("title");
 const kicker = document.getElementById("kicker");
@@ -68,7 +68,7 @@ function isALStudent(data) {
 async function verifyALAccess() {
     if (!studentId) return false;
     try {
-        const { db, doc, getDoc } = await import("./firebase.js");
+        const { db, doc, getDoc } = await import("../firebase.js");
         const snap = await getDoc(doc(db, "students", studentId));
         if (!snap.exists()) return false;
         const profile = snap.data() || {};

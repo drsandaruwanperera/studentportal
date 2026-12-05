@@ -31,7 +31,7 @@
       label: "A/L 2027", eyebrow: "YOUR LEARNING JOURNEY",
       title: "One paper at a time.<br><b>Move closer to your goal.</b>",
       description: "Prepare for your exams with structured Advanced Level practice and resources for your year.",
-      badge: "A/L 2027 PATHWAY", model: "model-papers.html", modelTitle: "Monthly TOP Ranking Papers",
+      badge: "A/L 2027 PATHWAY", model: "al-2027/model-papers.html", modelTitle: "Monthly TOP Ranking Papers",
       modelDescription: "Month-wise TOP Ranking papers with their matching answers.", past: null, hub: false, progress: false,
       smartBook: false, schoolPapers: false,
       exam: { kicker: "YOUR NEXT BIG MILESTONE", title: "A/L 2027 is on the horizon.",

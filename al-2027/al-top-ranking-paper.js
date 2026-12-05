@@ -1,7 +1,7 @@
-import { db, doc, getDoc } from "./firebase.js";
+import { db, doc, getDoc } from "../firebase.js";
 
 if (sessionStorage.getItem("loggedIn") !== "true") {
-    window.location.replace("index.html");
+    window.location.replace("../index.html");
 }
 
 const studentId = sessionStorage.getItem("studentId");
@@ -63,8 +63,8 @@ async function checkPaperResource(linkId, statusId, type) {
     const folderName = type === "second" ? "2nd-paper" : "1st-paper";
     const isNovemberPdf = monthName === "november" && yearLabel === "2026";
     const resourcePath = isNovemberPdf
-        ? `papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderName}.pdf`
-        : `papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderName}/page-01.jpg`;
+        ? `../papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderName}.pdf`
+        : `../papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderName}/page-01.jpg`;
 
     try {
         const response = await fetch(resourcePath, { method: "HEAD", cache: "no-store" });
@@ -148,7 +148,7 @@ async function checkAnswerResource(linkId, statusId, type) {
     if (!link || !status) return;
 
     const part = type === "second" ? "2nd" : "1st";
-    const pdfPath = `answers/al-top-ranking/${monthName}/paper-${paperNumber}-${part}-answer.pdf`;
+    const pdfPath = `../answers/al-top-ranking/${monthName}/paper-${paperNumber}-${part}-answer.pdf`;
     try {
         const response = await fetch(pdfPath, { method: "HEAD", cache: "no-store" });
         if (!response.ok) {

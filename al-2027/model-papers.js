@@ -8,13 +8,13 @@ import {
     getDoc,
     collection,
     onSnapshot
-} from "./firebase.js";
+} from "../firebase.js";
 
 
 if (
     sessionStorage.getItem("loggedIn") !== "true"
 ) {
-    window.location.replace("index.html");
+    window.location.replace("../index.html");
 }
 
 
