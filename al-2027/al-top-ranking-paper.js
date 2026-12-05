@@ -55,6 +55,9 @@ function setLinkUnavailable(link, status, message) {
     status.textContent = message;
 }
 
+const ICON_BOOK_SVG = "<svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M4 19.5A2.5 2.5 0 0 1 6.5 17H20\"/><path d=\"M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z\"/></svg>";
+const ICON_DOC_SVG = "<svg width=\"23\" height=\"23\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z\"/><path d=\"M14 2v6h6\"/><path d=\"M9 13h6\"/><path d=\"M9 17h6\"/></svg>";
+
 async function checkPaperResource(linkId, statusId, type) {
     const link = document.getElementById(linkId);
     const status = document.getElementById(statusId);
@@ -107,14 +110,14 @@ function addAnswerSection() {
         </div>
         <div class="papers answer-papers">
             <article class="pdf-card answer-card">
-                <div class="pdf-icon">📘</div>
+                <div class="pdf-icon">${ICON_BOOK_SVG}</div>
                 <h3>1st Paper Answer</h3>
                 <p>${monthLabel} ${yearLabel} · First answer sheet</p>
                 <a class="pdf-link pending" id="firstAnswerLink" aria-disabled="true">Checking answer PDF…</a>
                 <div class="status" id="firstAnswerStatus">Checking uploaded answer sheet…</div>
             </article>
             <article class="pdf-card answer-card">
-                <div class="pdf-icon">📗</div>
+                <div class="pdf-icon">${ICON_DOC_SVG}</div>
                 <h3>2nd Paper Answer</h3>
                 <p>${monthLabel} ${yearLabel} · Second answer sheet</p>
                 <a class="pdf-link pending" id="secondAnswerLink" aria-disabled="true">Checking answer PDF…</a>

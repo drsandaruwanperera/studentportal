@@ -36,7 +36,7 @@ const resourceLabel = resourceKind === "paper" ? "Paper" : "Answer";
 
 if (title) title.textContent = `Paper ${paper} • ${partLabel} ${resourceLabel}`;
 if (kicker) kicker.textContent = `${monthLabel.toUpperCase()} ${yearLabel} • A/L TOP RANKING • ${partLabel.toUpperCase()} ${resourceLabel.toUpperCase()}`;
-if (back) back.addEventListener("click", () => history.back());
+// Back goes to the A/L 2027 dashboard (the header link already points there).
 
 function blockAccess(event) {
     event.preventDefault();
