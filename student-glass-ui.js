@@ -37,7 +37,7 @@
   ).trim() || "Student";
 
   const studentInitial = Array.from(studentName)[0]?.toUpperCase() || "S";
-  const appIcon = "./icons/dr-sandaruwan-lms-192.png?v=approved-2026-11-21";
+  const appIcon = "./icons/dr-sandaruwan-lms-app.svg?v=1";
   const teacherPhoto = "https://raw.githubusercontent.com/drsandaruwanperera/drsandaruwanperera.github.io/main/assets/sir-photo.png?v=20261122-portrait-fit";
 
   const icons = {

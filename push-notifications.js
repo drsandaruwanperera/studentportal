@@ -227,8 +227,8 @@ import { getMessaging, getToken, onMessage } from "https://www.gstatic.com/fireb
         });
         await registration.showNotification(title, {
           body,
-          icon: "./icons/dr-sandaruwan-lms-192.png",
-          badge: "./icons/dr-sandaruwan-lms-192.png",
+          icon: "./icons/dr-sandaruwan-lms-app.svg",
+          badge: "./icons/dr-sandaruwan-lms-app.svg",
           tag: "dr-sandaruwan-lms-" + String(payload?.data?.announcementId || Date.now()),
           renotify: false,
           data: { url: payload?.data?.url || "./announcements.html" }

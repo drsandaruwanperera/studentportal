@@ -93,8 +93,8 @@ messaging.onBackgroundMessage((payload) => {
     changeLmsAppBadge("add", announcementId),
     self.registration.showNotification(title, {
       body,
-      icon: "./icons/dr-sandaruwan-lms-192.png",
-      badge: "./icons/dr-sandaruwan-lms-192.png",
+      icon: "./icons/dr-sandaruwan-lms-app.svg",
+      badge: "./icons/dr-sandaruwan-lms-app.svg",
       tag: "dr-sandaruwan-lms-" + String(announcementId),
       renotify: false,
       data: { url: target }
