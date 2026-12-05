@@ -98,14 +98,17 @@ function showLoginSuccessAndRedirect(
     statusMessage = "Welcome back! Redirecting to your dashboard..."
 ) {
     const nextPage = String(destination || "").split(/[?#]/)[0].replace(/^\.\//, "");
-    // One dashboard per cohort: the shared dashboard for A/L students, and the
-    // separate Grade 10 / Grade 11 dashboards (in grade-10/ and grade-11/)
-    // for those cohorts. Each target carries its own cache-busting query so
-    // browsers fetch the current file.
+    // One dashboard per cohort: separate A/L 2027 / A/L 2028 dashboards
+    // (in al-2027/ and al-2028/), separate Grade 10 / Grade 11 dashboards
+    // (in grade-10/ and grade-11/), and the shared root dashboard.html kept
+    // as the fallback for unknown A/L years. Each target carries its own
+    // cache-busting query so browsers fetch the current file.
     const dashboardTargets = {
         "dashboard.html": "./dashboard.html?lms-ui=20261129-lmt-dashboard",
         "dashboard-grade10.html": "./grade-10/dashboard.html?v=lmt-20261129",
-        "dashboard-grade11.html": "./grade-11/dashboard.html?v=lmt-20261129"
+        "dashboard-grade11.html": "./grade-11/dashboard.html?v=lmt-20261129",
+        "dashboard-al2027.html": "./al-2027/dashboard.html?v=lmt-20261129",
+        "dashboard-al2028.html": "./al-2028/dashboard.html?v=lmt-20261129"
     };
     const isDashboardPage = Object.prototype.hasOwnProperty.call(dashboardTargets, nextPage);
     if (isDashboardPage) persistInstalledLmsStudentSession();
@@ -1138,12 +1141,18 @@ async function loginStudent() {
 
             // =========================================
             // A/L COMPLETED
+            // Route each A/L student to their own year dashboard
+            // (alYear was saved into the session by saveStudentSession).
+            // Unknown years fall back to the shared root dashboard.
             // =========================================
 
             clearPasswordChangeSession();
 
+            const completedAlYear = String(sessionStorage.getItem("alYear") || "");
             showLoginSuccessAndRedirect(
-                "dashboard.html",
+                completedAlYear === "2027" ? "dashboard-al2027.html"
+                    : completedAlYear === "2028" ? "dashboard-al2028.html"
+                    : "dashboard.html",
                 "Success!",
                 "Welcome back! Redirecting to your dashboard..."
             );
