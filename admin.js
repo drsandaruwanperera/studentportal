@@ -2391,7 +2391,9 @@ function protectCurrentPage() {
         "contact.html",
         "settings.html",
         "theme-scheduler.html",
-        "pop-notices.html"
+        "pop-notices.html",
+
+        "student-deletion.html"
 
     ];
 

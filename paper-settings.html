@@ -19,10 +19,12 @@
         href="paper-settings.css?v=22"
     >
 
-    </head>
+    <link rel="stylesheet" href="admin-nav.css?v=1">
+
+</head>
 
 
-<body>
+<body data-admin-section="papers">
 
 
 <div class="settings-layout">
@@ -32,103 +34,7 @@
          SIDEBAR
     ====================================================== -->
 
-    <aside class="settings-sidebar">
-
-
-        <div class="settings-brand">
-
-            <div class="brand-logo">
-                🎓
-            </div>
-
-            <div>
-
-                <h2>
-                    Student
-                </h2>
-
-                <span>
-                    Assessment Portal
-                </span>
-
-            </div>
-
-        </div>
-
-
-        <div class="sidebar-label">
-            PAPER MANAGEMENT
-        </div>
-
-
-        <nav class="settings-nav">
-
-
-            <a
-                href="admin.html"
-                class="nav-item"
-            >
-
-                <span class="nav-icon">
-                    🏠
-                </span>
-
-                <span>
-                    Dashboard
-                </span>
-
-            </a>
-
-
-            <a
-                href="students.html"
-                class="nav-item"
-            >
-
-                <span class="nav-icon">
-                    👥
-                </span>
-
-                <span>
-                    Students
-                </span>
-
-            </a>
-
-
-            <a
-                href="paper-management.html"
-                class="nav-item active"
-            >
-
-                <span class="nav-icon">
-                    📚
-                </span>
-
-                <span>
-                    Paper Management
-                </span>
-
-            </a>
-
-
-        </nav>
-
-
-        <div class="sidebar-bottom">
-
-            <button
-                type="button"
-                id="backToAdmin"
-                class="back-btn"
-            >
-                ← Back to Admin
-            </button>
-
-        </div>
-
-
-    </aside>
+    <div id="admin-nav"></div>
 
 
 
@@ -690,6 +596,9 @@
     type="module"
     src="paper-settings.js?v=22"
 ></script>
+
+
+<script src="admin-nav.js?v=1"></script>
 
 
 </body>
