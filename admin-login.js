@@ -6,7 +6,10 @@ import {
     getDocs,
     query,
     where,
-    limit
+    limit,
+    auth,
+    signInWithEmailAndPassword,
+    signOut
 } from "./firebase.js";
 
 
@@ -356,6 +359,156 @@ async function login() {
             "Normalized role:",
             normalizedRole
         );
+
+
+        // -------------------------------------------------
+        // FIREBASE AUTH SIGN-IN
+        // -------------------------------------------------
+        // The Firestore password check above only proves the
+        // password. The live Firestore rules only allow admin
+        // writes (Maintenance, Announcements, Pop Notices,
+        // Paper Settings, Results) when the request is
+        // authenticated with a Firebase Auth user whose
+        // custom claim `admin` is true. Without this sign-in
+        // every admin write fails with permission-denied.
+
+        const authEmail =
+            String(
+                data.authEmail ||
+                ""
+            )
+            .trim() ||
+            username.toLowerCase() +
+            "@drsandaruwanperera.lk";
+
+
+        let authUser;
+
+        try {
+
+            const credential =
+                await signInWithEmailAndPassword(
+                    auth,
+                    authEmail,
+                    password
+                );
+
+            authUser =
+                credential.user;
+
+        }
+        catch (authError) {
+
+            console.error(
+                "Firebase Auth sign-in failed:",
+                authError
+            );
+
+            if (
+                authError &&
+                (
+                    authError.code ===
+                    "auth/user-not-found" ||
+                    authError.code ===
+                    "auth/invalid-credential" ||
+                    authError.code ===
+                    "auth/wrong-password"
+                )
+            ) {
+
+                showMessage(
+                    "Firebase Authentication account not found, or its password does not match. Create the Auth user with this email and the SAME password as the admin login, and set the admin claim."
+                );
+            }
+            else if (
+                authError &&
+                authError.code ===
+                "auth/too-many-requests"
+            ) {
+
+                showMessage(
+                    "Too many sign-in attempts. Wait a few minutes and try again."
+                );
+            }
+            else if (
+                authError &&
+                authError.code ===
+                "auth/network-request-failed"
+            ) {
+
+                showMessage(
+                    "Network error while signing in to Firebase. Check your connection and try again."
+                );
+            }
+            else {
+
+                showMessage(
+                    "Firebase Authentication sign-in failed (" +
+                    (
+                        authError.code ||
+                        authError.message ||
+                        "unknown error"
+                    ) +
+                    "). The admin Auth account / admin claim may not be set up yet."
+                );
+            }
+
+            return;
+        }
+
+
+        // -------------------------------------------------
+        // VERIFY THE ADMIN CLAIM
+        // -------------------------------------------------
+        // The claim is read from the fresh ID token, so it is
+        // set at sign-in time. If it is missing, sign straight
+        // back out: letting the session continue would only
+        // fail later on every save with permission-denied.
+
+        let tokenResult;
+
+        try {
+
+            tokenResult =
+                await authUser.getIdTokenResult();
+        }
+        catch (tokenError) {
+
+            console.error(
+                "Could not verify admin claim:",
+                tokenError
+            );
+
+            await signOut(auth).catch(
+                () => { }
+            );
+
+            showMessage(
+                "Could not verify the admin claim on the Firebase account. Check your connection and try again."
+            );
+
+            return;
+        }
+
+        if (
+            !tokenResult ||
+            tokenResult.claims.admin !== true
+        ) {
+
+            console.error(
+                "Firebase Auth user has no admin claim."
+            );
+
+            await signOut(auth).catch(
+                () => { }
+            );
+
+            showMessage(
+                "Signed in to Firebase Authentication, but the admin claim is not set on this account. Set the custom claim { admin: true } on this Auth user and try again."
+            );
+
+            return;
+        }
 
 
         // -------------------------------------------------
