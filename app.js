@@ -172,8 +172,10 @@ const LMS_INSTALL_MODAL_CSS = `/* LMS install modal — new login design languag
 .lms-im-close,.lms-install-close{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.06);color:#d8d8d8;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:border-color .25s,color .25s}
 .lms-im-close:hover,.lms-install-close:hover{border-color:#a0ff1a;color:#a0ff1a}
 .lms-im-art,.lms-install-art{position:relative;height:132px;display:grid;place-items:center;margin:2px 0 14px}
-.lms-im-art::before,.lms-install-art::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(160,255,26,.20),transparent 65%);filter:blur(8px)}
-.lms-im-phone,.lms-install-phone{position:relative;width:82px;height:124px;padding:12px 8px;border:2px solid rgba(160,255,26,.35);border-radius:18px;background:linear-gradient(145deg,#101a32,#050505);transform:rotate(-6deg);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 40px rgba(160,255,26,.12);animation:lmsImFloat 6s ease-in-out infinite}
+.lms-im-art::before,.lms-install-art::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(160,255,26,.20),transparent 65%);filter:blur(8px);animation:lmsImHalo 2.4s ease-in-out infinite}
+@keyframes lmsImHalo{0%,100%{opacity:.55;transform:scale(.92)}50%{opacity:1;transform:scale(1.08)}}
+.lms-im-phone,.lms-install-phone{position:relative;width:82px;height:124px;padding:12px 8px;border:2px solid rgba(160,255,26,.35);border-radius:18px;background:linear-gradient(145deg,#101a32,#050505);transform:rotate(-6deg);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 32px rgba(160,255,26,.22),0 0 70px rgba(160,255,26,.12);animation:lmsImFloat 6s ease-in-out infinite,lmsImGlow 2.4s ease-in-out infinite}
+@keyframes lmsImGlow{0%,100%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 32px rgba(160,255,26,.22),0 0 70px rgba(160,255,26,.12)}50%{box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 54px rgba(160,255,26,.5),0 0 120px rgba(160,255,26,.3)}}
 @keyframes lmsImFloat{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-6deg) translateY(-7px)}}
 .lms-im-logo,.lms-install-appicon{width:52px;height:52px;margin:2px auto 10px;display:block;border-radius:13px;box-shadow:0 0 24px rgba(160,255,26,.35)}
 .lms-im-phone i,.lms-install-phone i{display:block;height:4px;margin:7px 3px;border-radius:5px;background:rgba(160,255,26,.28)}
@@ -196,7 +198,7 @@ const LMS_INSTALL_MODAL_CSS = `/* LMS install modal — new login design languag
 .lms-im-later:hover,.lms-install-later:hover{border-color:#a0ff1a;color:#a0ff1a}
 .lms-im-footnote,.lms-install-footnote{margin-top:16px;color:#7a7a7a;font:500 10px "JetBrains Mono",monospace;letter-spacing:.08em}
 @media(max-width:420px){.lms-im-card,.lms-install-modal{padding:26px 20px 20px}.lms-im-title,.lms-install-modal h2{font-size:22px}}
-@media(prefers-reduced-motion:reduce){.lms-im-card,.lms-install-modal,.lms-im-phone,.lms-install-phone,.lms-im-primary::after,.lms-install-primary::after,.lms-im-card::before,.lms-install-modal::before{animation:none!important}.lms-im-card,.lms-install-modal{opacity:1!important;transform:none!important}}`;
+@media(prefers-reduced-motion:reduce){.lms-im-card,.lms-install-modal,.lms-im-phone,.lms-install-phone,.lms-im-art::before,.lms-install-art::before,.lms-im-primary::after,.lms-install-primary::after,.lms-im-card::before,.lms-install-modal::before{animation:none!important}.lms-im-card,.lms-install-modal{opacity:1!important;transform:none!important}}`;
 
 function ensureLmsInstallModalStyles() {
     if (document.getElementById("lmsInstallModalStyles")) return;
