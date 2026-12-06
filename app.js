@@ -158,24 +158,75 @@ function showLoginSuccessAndRedirect(
     }, 700);
 }
 
+// Install modal styles — new login design language (black / lime #a0ff1a).
+// Injected once; the modal markup below uses these classes.
+const LMS_INSTALL_MODAL_CSS = `/* LMS install modal — new login design language (black / lime #a0ff1a). */
+#lmsPostLoginInstallPrompt,.lms-install-modal-backdrop{position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:20px;background:radial-gradient(640px 420px at 50% 28%,rgba(160,255,26,.10),transparent 70%),rgba(0,0,0,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);font-family:"Archivo",Arial,sans-serif}
+.lms-install-modal-backdrop{z-index:10000}
+.lms-im-card,.lms-install-modal{position:relative;width:min(440px,100%);max-height:94svh;overflow:auto;padding:30px 28px 24px;border:0;border-radius:28px;background:linear-gradient(160deg,rgba(18,18,18,.94),rgba(3,3,3,.96));color:#f2f7ec;text-align:center;box-shadow:0 50px 110px rgba(0,0,0,.7),0 0 120px rgba(160,255,26,.12);will-change:transform;animation:lmsImPin .8s cubic-bezier(.2,.8,.2,1) both}
+@property --lmsImA{syntax:"<angle>";initial-value:0deg;inherits:false}
+.lms-im-card::before,.lms-install-modal::before{content:"";position:absolute;inset:0;border-radius:28px;padding:1.5px;z-index:-1;background:conic-gradient(from var(--lmsImA),transparent 0 55%,#a0ff1a 75%,#eaffb8 82%,#a0ff1a 88%,transparent 100%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:lmsImAng 5s linear infinite}
+.lms-im-card::after,.lms-install-modal::after{content:"";position:absolute;inset:0;border-radius:28px;z-index:-1;box-shadow:inset 0 0 0 1px rgba(160,255,26,.18)}
+@keyframes lmsImAng{to{--lmsImA:360deg}}
+@keyframes lmsImPin{from{opacity:0;transform:translateY(40px) scale(.97)}to{opacity:1;transform:none}}
+.lms-im-close,.lms-install-close{position:absolute;top:14px;right:14px;z-index:2;width:36px;height:36px;border:1px solid rgba(255,255,255,.12);border-radius:50%;background:rgba(255,255,255,.06);color:#d8d8d8;font-size:22px;line-height:1;cursor:pointer;display:grid;place-items:center;transition:border-color .25s,color .25s}
+.lms-im-close:hover,.lms-install-close:hover{border-color:#a0ff1a;color:#a0ff1a}
+.lms-im-art,.lms-install-art{position:relative;height:132px;display:grid;place-items:center;margin:2px 0 14px}
+.lms-im-art::before,.lms-install-art::before{content:"";position:absolute;width:230px;height:230px;border-radius:50%;background:radial-gradient(circle,rgba(160,255,26,.20),transparent 65%);filter:blur(8px)}
+.lms-im-phone,.lms-install-phone{position:relative;width:82px;height:124px;padding:12px 8px;border:2px solid rgba(160,255,26,.35);border-radius:18px;background:linear-gradient(145deg,#101a32,#050505);transform:rotate(-6deg);box-shadow:0 16px 40px rgba(0,0,0,.5),0 0 40px rgba(160,255,26,.12);animation:lmsImFloat 6s ease-in-out infinite}
+@keyframes lmsImFloat{0%,100%{transform:rotate(-6deg) translateY(0)}50%{transform:rotate(-6deg) translateY(-7px)}}
+.lms-im-logo,.lms-install-appicon{width:52px;height:52px;margin:2px auto 10px;display:block;border-radius:13px;box-shadow:0 0 24px rgba(160,255,26,.35)}
+.lms-im-phone i,.lms-install-phone i{display:block;height:4px;margin:7px 3px;border-radius:5px;background:rgba(160,255,26,.28)}
+.lms-im-eyebrow,.lms-install-eyebrow{font:700 10px "JetBrains Mono",monospace;letter-spacing:.22em;text-transform:uppercase;color:#a0ff1a}
+.lms-im-title,.lms-install-modal h2{margin:12px 0 10px;font:800 26px/1.2 "Archivo",Arial,sans-serif;letter-spacing:-.5px;color:#f2f7ec}
+.lms-im-title span,.lms-install-modal h2 span{color:#a0ff1a}
+.lms-im-desc,.lms-install-description{max-width:330px;margin:0 auto;color:#b0b0b0;font-size:13px;line-height:1.6}
+.lms-im-benefits,.lms-install-benefits{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:18px 0;color:#f2f7ec;font-size:11px;font-weight:700}
+.lms-im-benefits span,.lms-install-benefits span{padding:8px 12px;border:1px solid rgba(160,255,26,.24);border-radius:30px;background:rgba(160,255,26,.05)}
+.lms-im-benefits span b,.lms-install-benefits span b{color:#a0ff1a;font-weight:800}
+.lms-im-help,.lms-install-help{margin:10px 0 0;color:#d9e7ef;font-size:12px;line-height:1.5}
+.lms-im-help:empty,.lms-install-help:empty{display:none}
+.lms-im-primary,.lms-install-primary{position:relative;overflow:hidden;width:100%;min-height:54px;margin-top:10px;border:0;border-radius:15px;background:#a0ff1a;color:#071000;font-size:15px;font-weight:800;cursor:pointer;display:flex;align-items:center;justify-content:center;box-shadow:0 14px 34px rgba(160,255,26,.22);transition:transform .25s,box-shadow .25s}
+.lms-im-primary:hover,.lms-install-primary:hover{transform:translateY(-2px);box-shadow:0 18px 44px rgba(160,255,26,.4)}
+.lms-im-primary::after,.lms-install-primary::after{content:"";position:absolute;top:0;left:-60%;width:40%;height:100%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.7),transparent);transform:skewX(-20deg);animation:lmsImShine 3.2s ease-in-out 2s infinite}
+@keyframes lmsImShine{0%{left:-60%}35%,100%{left:140%}}
+.lms-im-primary:disabled,.lms-install-primary:disabled{opacity:.65;cursor:wait}
+.lms-im-primary:focus-visible,.lms-install-primary:focus-visible,.lms-im-later:focus-visible,.lms-install-later:focus-visible,.lms-im-close:focus-visible,.lms-install-close:focus-visible{outline:3px solid #a0ff1a;outline-offset:3px}
+.lms-im-later,.lms-install-later{width:100%;min-height:52px;margin-top:10px;border:1px solid rgba(255,255,255,.14);border-radius:15px;background:rgba(255,255,255,.03);color:#f2f7ec;font-size:14px;font-weight:800;cursor:pointer;transition:border-color .25s,color .25s}
+.lms-im-later:hover,.lms-install-later:hover{border-color:#a0ff1a;color:#a0ff1a}
+.lms-im-footnote,.lms-install-footnote{margin-top:16px;color:#7a7a7a;font:500 10px "JetBrains Mono",monospace;letter-spacing:.08em}
+@media(max-width:420px){.lms-im-card,.lms-install-modal{padding:26px 20px 20px}.lms-im-title,.lms-install-modal h2{font-size:22px}}
+@media(prefers-reduced-motion:reduce){.lms-im-card,.lms-install-modal,.lms-im-phone,.lms-install-phone,.lms-im-primary::after,.lms-install-primary::after,.lms-im-card::before,.lms-install-modal::before{animation:none!important}.lms-im-card,.lms-install-modal{opacity:1!important;transform:none!important}}`;
+
+function ensureLmsInstallModalStyles() {
+    if (document.getElementById("lmsInstallModalStyles")) return;
+    const style = document.createElement("style");
+    style.id = "lmsInstallModalStyles";
+    style.textContent = LMS_INSTALL_MODAL_CSS;
+    document.head.appendChild(style);
+}
+
 function showMandatoryOptionalInstallChoice(onContinue) {
     if (isInstalledLmsApp()) { onContinue(); return; }
 
+    ensureLmsInstallModalStyles();
+
     const backdrop = document.createElement("div");
     backdrop.id = "lmsPostLoginInstallPrompt";
-    backdrop.style.cssText = "position:fixed;inset:0;z-index:999999;display:grid;place-items:center;padding:18px;background:rgba(3,10,24,.78);backdrop-filter:blur(12px);font-family:Inter,'Segoe UI',Arial,sans-serif;";
+    backdrop.className = "lms-im-backdrop";
     backdrop.innerHTML = `
-      <section role="dialog" aria-modal="true" aria-labelledby="lmsPostInstallTitle" style="position:relative;width:min(430px,100%);max-height:94svh;overflow:auto;padding:25px 24px 21px;border:1px solid rgba(148,190,220,.25);border-radius:24px;background:radial-gradient(circle at 50% 0,rgba(36,91,119,.45),transparent 43%),linear-gradient(155deg,#10263c,#071525 78%);color:#f6f9fc;text-align:center;box-shadow:0 28px 90px rgba(0,0,0,.48)">
-        <button id="lmsPostInstallClose" type="button" aria-label="Close" style="position:absolute;top:12px;right:14px;width:34px;height:34px;border:0;border-radius:50%;background:rgba(255,255,255,.08);color:#dce8f2;font-size:23px;cursor:pointer">×</button>
-        <div style="height:112px;display:grid;place-items:center;margin:0 0 12px"><div style="width:74px;height:108px;padding:12px 8px;border:3px solid #a8c2d1;border-radius:17px;background:linear-gradient(145deg,#173c56,#081a2d);transform:rotate(-6deg);box-shadow:0 12px 35px rgba(0,0,0,.35)"><div style="height:48px;width:48px;margin:2px auto 8px;display:grid;place-content:center;border-radius:13px;background:linear-gradient(145deg,#c7f36b,#72b83f);color:#102a36;font-weight:900;font-size:16px">DS<small style="font-size:8px;letter-spacing:1px">LMS</small></div><i style="display:block;height:4px;margin:6px 2px;border-radius:5px;background:rgba(199,231,242,.42)"></i><i style="display:block;height:4px;margin:6px 2px;border-radius:5px;background:rgba(199,231,242,.42)"></i></div></div>
-        <div style="color:#b8e96b;font-size:10px;font-weight:850;letter-spacing:2px">YOUR LEARNING SPACE</div>
-        <h2 id="lmsPostInstallTitle" style="margin:10px 0 9px;font-size:25px;line-height:1.17;font-weight:850;letter-spacing:-.7px">Install the Dr. Sandaruwan LMS App?</h2>
-        <p style="max-width:330px;margin:0 auto;color:#b8c7d4;font-size:13px;line-height:1.55">Get faster access to your learning dashboard with an app-like experience.</p>
-        <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:7px;margin:17px 0;color:#dce8ee;font-size:10px;font-weight:700"><span style="padding:7px 9px;border:1px solid rgba(179,216,231,.13);border-radius:20px;background:rgba(255,255,255,.045)">✓ Faster access</span><span style="padding:7px 9px;border:1px solid rgba(179,216,231,.13);border-radius:20px;background:rgba(255,255,255,.045)">✓ Learning updates</span><span style="padding:7px 9px;border:1px solid rgba(179,216,231,.13);border-radius:20px;background:rgba(255,255,255,.045)">✓ Study materials</span></div>
-        <p id="lmsPostInstallHelp" role="status" aria-live="polite" style="margin:8px 0;color:#d9e7ef;font-size:12px;line-height:1.5"></p>
-        <button id="lmsPostInstallNow" type="button" style="width:100%;min-height:48px;margin-top:8px;border:0;border-radius:13px;background:linear-gradient(100deg,#d2f879,#9edc52);color:#142b24;font-weight:850;cursor:pointer">Install App</button>
-        <button id="lmsPostInstallLater" type="button" style="width:100%;min-height:48px;margin-top:9px;border:1px solid rgba(220,236,245,.24);border-radius:13px;background:rgba(255,255,255,.055);color:#e5edf4;font-weight:850;cursor:pointer">Maybe Later</button>
-        <div style="margin-top:14px;color:#91a4b5;font-size:10px">You can continue using the website anytime.</div>
+      <section class="lms-im-card" role="dialog" aria-modal="true" aria-labelledby="lmsPostInstallTitle">
+        <button id="lmsPostInstallClose" class="lms-im-close" type="button" aria-label="Close">×</button>
+        <div class="lms-im-art"><div class="lms-im-phone"><img class="lms-im-logo" src="./icons/dr-sandaruwan-lms-app.svg?v=1" alt="Dr. Sandaruwan LMS"><i></i><i></i></div></div>
+        <div class="lms-im-eyebrow">YOUR LEARNING SPACE</div>
+        <h2 id="lmsPostInstallTitle" class="lms-im-title">Install the Dr. Sandaruwan <span>LMS App?</span></h2>
+        <p class="lms-im-desc">Get faster access to your learning dashboard with an app-like experience.</p>
+        <div class="lms-im-benefits"><span><b>✓</b> Faster access</span><span><b>✓</b> Learning updates</span><span><b>✓</b> Study materials</span></div>
+        <p id="lmsPostInstallHelp" class="lms-im-help" role="status" aria-live="polite"></p>
+        <button id="lmsPostInstallNow" class="lms-im-primary" type="button">Install App</button>
+        <button id="lmsPostInstallLater" class="lms-im-later" type="button">Maybe Later</button>
+        <div class="lms-im-footnote">You can continue using the website anytime.</div>
+      </section>
       </section>`;
     const finish = () => { backdrop.remove(); onContinue(); };
     backdrop.querySelector("#lmsPostInstallLater").addEventListener("click", finish);
