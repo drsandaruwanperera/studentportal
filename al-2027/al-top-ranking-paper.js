@@ -64,19 +64,20 @@ async function checkPaperResource(linkId, statusId, type) {
     if (!link || !status) return;
 
     const folderName = type === "second" ? "2nd-paper" : "1st-paper";
-    const isNovemberPdf = monthName === "november" && yearLabel === "2026";
-    const resourcePath = isNovemberPdf
+    // November and December 2026 papers are single PDFs; other months use page images.
+    const isSinglePdf = (monthName === "november" || monthName === "december") && yearLabel === "2026";
+    const resourcePath = isSinglePdf
         ? `../papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderName}.pdf`
         : `../papers/al-top-ranking/${monthName}/paper-${paperNumber}-${folderName}/page-01.jpg`;
 
     try {
         const response = await fetch(resourcePath, { method: "HEAD", cache: "no-store" });
         if (!response.ok) {
-            setLinkUnavailable(link, status, isNovemberPdf ? "Paper PDF has not been uploaded." : "Paper pages have not been uploaded.");
+            setLinkUnavailable(link, status, isSinglePdf ? "Paper PDF has not been uploaded." : "Paper pages have not been uploaded.");
             return;
         }
 
-        if (isNovemberPdf) {
+        if (isSinglePdf) {
             const viewerUrl = `al-top-ranking-answer.html?resource=paper&paper=${paperNumber}&type=${type}&month=${monthName}&year=${yearLabel}`;
             link.href = viewerUrl;
             link.target = "_self";
