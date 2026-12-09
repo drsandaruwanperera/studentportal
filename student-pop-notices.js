@@ -112,7 +112,7 @@ import { db, collection, doc, getDoc, getDocs } from "./firebase.js";
     const link = document.createElement("link");
     link.id = STYLE_ID;
     link.rel = "stylesheet";
-    link.href = new URL("./student-pop-notices.css?v=2", import.meta.url).href;
+    link.href = new URL("./student-pop-notices.css?v=3", import.meta.url).href;
     document.head.appendChild(link);
   }
 
@@ -195,8 +195,6 @@ import { db, collection, doc, getDoc, getDocs } from "./firebase.js";
     overlay.innerHTML = `
       <section class="spn-card" role="dialog" aria-modal="true" aria-labelledby="spn-title" aria-describedby="spn-message">
         <button class="spn-close" type="button" aria-label="Close notice">&times;</button>
-        <div class="spn-snow spn-snow-one" aria-hidden="true">❄</div>
-        <div class="spn-snow spn-snow-two" aria-hidden="true">❄</div>
         <div class="spn-calendar-art" aria-hidden="true">
           <div class="spn-calendar-rings"><i></i><i></i></div>
           <div class="spn-calendar-head"></div>
