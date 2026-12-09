@@ -525,11 +525,66 @@ import {
     });
   }
 
+  // Grade 11 login hold — same pattern as the App Install Popup control
+  // above: reads/writes Firestore doc appSettings/grade11LoginDisabled,
+  // field `grade11LoginDisabled` (default false when the doc does not
+  // exist, so Grade 11 login stays allowed until the Super Admin switches
+  // the hold on). Blocking sign-in never changes or deletes any Grade 11
+  // student record. Superadmin-only: this page already redirects
+  // non-superadmins away at the top of this file.
+  function initGrade11LoginControl() {
+    const toggle = $("grade11LoginDisabled");
+    const status = $("grade11LoginStatus");
+    if (!toggle || !status) return;
+
+    const settingRef = doc(db, "appSettings", "grade11LoginDisabled");
+    let settingLoaded = false;
+
+    onSnapshot(settingRef, snapshot => {
+      const disabled = snapshot.exists() ? snapshot.data().grade11LoginDisabled === true : false;
+      toggle.checked = disabled;
+      toggle.disabled = false;
+      status.textContent = disabled
+        ? "LIVE: Grade 11 student login is blocked. Grade 11 students cannot sign in."
+        : "LIVE: Grade 11 student login is allowed.";
+      settingLoaded = true;
+    }, error => {
+      console.error("Could not load Grade 11 login hold setting:", error);
+      status.textContent = "Could not load live setting. Check Firestore permissions.";
+      toggle.disabled = true;
+    });
+
+    toggle.disabled = true;
+    toggle.addEventListener("change", async () => {
+      if (!settingLoaded) return;
+      const disabled = toggle.checked;
+      toggle.disabled = true;
+      status.textContent = "Saving live setting…";
+      try {
+        await setDoc(settingRef, {
+          grade11LoginDisabled: disabled,
+          updatedAt: Date.now(),
+          updatedBy: sessionStorage.getItem("adminUsername") || "Super Admin"
+        }, { merge: true });
+        status.textContent = disabled
+          ? "Saved: Grade 11 student login is now blocked."
+          : "Saved: Grade 11 student login is now allowed.";
+      } catch (error) {
+        console.error("Could not save Grade 11 login hold setting:", error);
+        toggle.checked = !disabled;
+        status.textContent = "Save failed. Check Firestore permissions and try again.";
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+  }
+
   async function start() {
     const adminNameEl = $("adminName");
     if (adminNameEl) adminNameEl.textContent = sessionStorage.getItem("adminUsername") || "Super Admin";
     resetForm();
     initAppInstallPromptControl();
+    initGrade11LoginControl();
 
     try {
       await seedExistingCountdowns();

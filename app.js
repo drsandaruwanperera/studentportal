@@ -1075,6 +1075,46 @@ async function loginStudent() {
 
 
         // =============================================
+        // GRADE 11 LOGIN HOLD
+        // Grade 11 students (26000 series) have finished
+        // the O/L course. When the Super Admin switches
+        // the hold on (Firestore doc appSettings/
+        // grade11LoginDisabled, field grade11LoginDisabled
+        // = true), they can no longer sign in. Their
+        // Firestore student records are NOT changed and
+        // the hold can be switched off again at any time.
+        // Absent doc / false / unreadable = login allowed
+        // (safe default: merging this code alone changes
+        // nothing). This runs only after the password is
+        // verified and the cohort resolved to grade11,
+        // and before any session is created.
+        // =============================================
+
+        if (
+            studentType === "grade11"
+        ) {
+
+            let grade11LoginDisabled = false;
+
+            try {
+                const grade11LoginSetting = await getDoc(doc(db, "appSettings", "grade11LoginDisabled"));
+                if (grade11LoginSetting.exists()) {
+                    grade11LoginDisabled = grade11LoginSetting.data()?.grade11LoginDisabled === true;
+                }
+            } catch (error) {
+                console.warn("Could not read the Grade 11 login hold setting; allowing login.", error);
+            }
+
+            if (grade11LoginDisabled) {
+                msg?.classList.remove("is-login-processing-message", "is-login-transition-message");
+                showMessage("Grade 11 LMS access has ended. Thank you!");
+                return;
+            }
+
+        }
+
+
+        // =============================================
         // SAVE SESSION
         // =============================================
 
