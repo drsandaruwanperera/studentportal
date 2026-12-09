@@ -325,6 +325,24 @@ function renderMonthlyPaperSections(items) {
         });
     }
 
+    // December 2026 Paper 01 belongs to the A27000 / A/L 2027 batch.
+    // The repository stores the 1st- and 2nd-paper PDFs and matching answers.
+    const hasDecemberPaper01 = visibleItems.some(x =>
+        Number(x.year) === 2026 &&
+        String(x.month).toLowerCase() === "december" &&
+        Number(x.paperNumber) === 1
+    );
+    if (isA27000Batch && !hasDecemberPaper01) {
+        visibleItems.push({
+            year: 2026,
+            month: "december",
+            paperNumber: "01",
+            title: "Paper 01",
+            published: true,
+            source: "repository"
+        });
+    }
+
     visibleItems.forEach(x => {
         const key = `${x.year}-${String(x.month).toLowerCase()}`;
         (groups[key] ||= []).push(x);
