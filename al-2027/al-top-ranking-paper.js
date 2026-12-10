@@ -15,6 +15,13 @@ const monthNames = {
 };
 const monthLabel = monthNames[monthName] || "September";
 const yearLabel = String(Number(params.get("year") || 2026));
+
+// Admin-uploaded files for this month (Firestore
+// monthlyTopRankingPapers/{year}-{month}-paper-{NN}):
+// firstPdfUrl / secondPdfUrl / firstAnswerPdfUrl /
+// secondAnswerPdfUrl, plus per-file View / Download toggles.
+// Null when the month was never saved through the admin panel.
+let monthlyDoc = null;
 document.title = `${monthLabel} ${yearLabel} • Top Ranking Paper`;
 
 async function getStudentData() {
@@ -64,6 +71,49 @@ async function checkPaperResource(linkId, statusId, type) {
     if (!link || !status) return;
 
     const folderName = type === "second" ? "2nd-paper" : "1st-paper";
+
+    // -------------------------------------------------
+    // ADMIN-UPLOADED PDF (Firebase Storage)
+    // -------------------------------------------------
+    const storageKey = type === "second" ? "secondPdfUrl" : "firstPdfUrl";
+    const storageUrl = monthlyDoc ? monthlyDoc[storageKey] : null;
+
+    if (storageUrl) {
+
+        const viewKey = type === "second" ? "secondViewAllowed" : "firstViewAllowed";
+
+        if (monthlyDoc[viewKey] === false) {
+            setLinkUnavailable(link, status, "This paper is hidden by the administrator.");
+            return;
+        }
+
+        const viewerUrl = `al-top-ranking-answer.html?resource=paper&paper=${paperNumber}&type=${type}&month=${monthName}&year=${yearLabel}&url=${encodeURIComponent(storageUrl)}`;
+        link.href = viewerUrl;
+        link.target = "_self";
+        link.textContent = "View Paper →";
+        status.textContent = "Protected online viewer · PDF available";
+
+        const downloadKey = type === "second" ? "secondDownloadAllowed" : "firstDownloadAllowed";
+        const downloadLink = document.getElementById(type === "second" ? "secondDownload" : "firstDownload");
+
+        if (downloadLink) {
+
+            if (monthlyDoc[downloadKey] !== false) {
+                downloadLink.href = storageUrl;
+                downloadLink.setAttribute("download", `${monthLabel}-${yearLabel}-Top-Ranking-Paper-${paperNumber}-${folderName}.pdf`);
+                downloadLink.hidden = false;
+            } else {
+                downloadLink.hidden = true;
+            }
+
+        }
+
+        link.rel = "";
+        link.classList.remove("pending");
+        link.removeAttribute("aria-disabled");
+        return;
+
+    }
     // November and December 2026 papers are single PDFs; other months use page images.
     const isSinglePdf = (monthName === "november" || monthName === "december") && yearLabel === "2026";
     const resourcePath = isSinglePdf
@@ -123,6 +173,7 @@ function addAnswerSection() {
                 <h3>1st Paper Answer</h3>
                 <p>${monthLabel} ${yearLabel} · First answer sheet</p>
                 <a class="pdf-link pending" id="firstAnswerLink" aria-disabled="true">Checking answer PDF…</a>
+                <a class="pdf-download" id="firstAnswerDownload" hidden>↓ Download Answer</a>
                 <div class="status" id="firstAnswerStatus">Checking uploaded answer sheet…</div>
             </article>
             <article class="pdf-card answer-card">
@@ -130,6 +181,7 @@ function addAnswerSection() {
                 <h3>2nd Paper Answer</h3>
                 <p>${monthLabel} ${yearLabel} · Second answer sheet</p>
                 <a class="pdf-link pending" id="secondAnswerLink" aria-disabled="true">Checking answer PDF…</a>
+                <a class="pdf-download" id="secondAnswerDownload" hidden>↓ Download Answer</a>
                 <div class="status" id="secondAnswerStatus">Checking uploaded answer sheet…</div>
             </article>
         </div>
@@ -160,6 +212,50 @@ async function checkAnswerResource(linkId, statusId, type) {
     if (!link || !status) return;
 
     const part = type === "second" ? "2nd" : "1st";
+
+    // -------------------------------------------------
+    // ADMIN-UPLOADED ANSWER (Firebase Storage)
+    // -------------------------------------------------
+    const storageKey = type === "second" ? "secondAnswerPdfUrl" : "firstAnswerPdfUrl";
+    const storageUrl = monthlyDoc ? monthlyDoc[storageKey] : null;
+
+    if (storageUrl) {
+
+        const viewKey = type === "second" ? "secondAnswerViewAllowed" : "firstAnswerViewAllowed";
+
+        if (monthlyDoc[viewKey] === false) {
+            setLinkUnavailable(link, status, "This answer sheet is hidden by the administrator.");
+            return;
+        }
+
+        link.href = `al-top-ranking-answer.html?resource=answer&paper=${paperNumber}&type=${type}&month=${monthName}&year=${yearLabel}&url=${encodeURIComponent(storageUrl)}`;
+        link.target = "_self";
+        link.textContent = "View Answer →";
+        link.classList.remove("pending");
+        link.removeAttribute("aria-disabled");
+        status.textContent = "Protected in-system PDF viewer · Available";
+
+        // Answers are download-blocked by default; the admin can
+        // allow it per answer from the monthly Options panel.
+        const downloadKey = type === "second" ? "secondAnswerDownloadAllowed" : "firstAnswerDownloadAllowed";
+        const downloadLink = document.getElementById(type === "second" ? "secondAnswerDownload" : "firstAnswerDownload");
+
+        if (downloadLink) {
+
+            if (monthlyDoc[downloadKey] === true) {
+                downloadLink.href = storageUrl;
+                downloadLink.setAttribute("download", `${monthLabel}-${yearLabel}-Top-Ranking-Paper-${paperNumber}-${part}-answer.pdf`);
+                downloadLink.hidden = false;
+            } else {
+                downloadLink.hidden = true;
+            }
+
+        }
+
+        return;
+
+    }
+
     const pdfPath = `../answers/al-top-ranking/${monthName}/paper-${paperNumber}-${part}-answer.pdf`;
     try {
         const response = await fetch(pdfPath, { method: "HEAD", cache: "no-store" });
@@ -211,6 +307,17 @@ async function initialize() {
         if (paperHeaderTitle) paperHeaderTitle.textContent = `${monthLabel} Model Paper`;
         if (firstDescription) firstDescription.textContent = `Open the ${monthLabel} ${yearLabel} Top Ranking Model — Paper ${paperNumber} 1st Paper.`;
         if (secondDescription) secondDescription.textContent = `Open the ${monthLabel} ${yearLabel} Top Ranking Model — Paper ${paperNumber} 2nd Paper.`;
+
+        // Load the admin-saved record for this month (Storage URLs
+        // + View/Download toggles). Missing doc = repository files.
+        try {
+            const monthlySnap = await getDoc(doc(db, "monthlyTopRankingPapers", `${yearLabel}-${monthName}-paper-${paperNumber}`));
+            if (monthlySnap.exists()) {
+                monthlyDoc = monthlySnap.data() || null;
+            }
+        } catch (error) {
+            console.error("Monthly paper record could not be loaded:", error);
+        }
 
         addAnswerSection();
         await Promise.all([

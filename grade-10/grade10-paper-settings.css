@@ -158,3 +158,211 @@ button:focus-visible { outline: 2px solid #a6ff2e; outline-offset: 3px; }
    This only establishes the flex shell the sidebar mounts into. */
 .settings-layout { display: flex; min-height: 100vh; }
 .settings-main { min-width: 0; }
+
+
+/* ---------- Paper Categories manager ---------- */
+
+.term-pills {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin: 0 0 16px;
+}
+
+.term-pill {
+    color: #f4f6ff;
+    background: rgba(244, 246, 255, 0.12);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    box-shadow: none;
+}
+
+.term-pill:hover {
+    background: rgba(244, 246, 255, 0.2);
+    box-shadow: none;
+}
+
+.term-pill.on {
+    color: #060708;
+    background: #a6ff2e;
+    border-color: #a6ff2e;
+}
+
+.cat-form {
+    padding: 16px;
+    margin: 14px 0 18px;
+    border-radius: 14px;
+    background: rgba(6, 7, 8, 0.55);
+    border: 1px solid rgba(166, 255, 46, 0.35);
+}
+
+.cat-form label,
+.cat-paper-form label {
+    display: block;
+    margin-bottom: 10px;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(244, 246, 255, 0.85);
+}
+
+.cat-form label input[type="text"],
+.cat-paper-form label input[type="text"] {
+    margin-top: 6px;
+}
+
+.naming-rule {
+    margin: 8px 0;
+    font-size: 13px;
+    line-height: 1.6;
+    color: rgba(244, 246, 255, 0.7);
+}
+
+.naming-rule code {
+    padding: 2px 7px;
+    border-radius: 6px;
+    background: rgba(166, 255, 46, 0.12);
+    border: 1px solid rgba(166, 255, 46, 0.25);
+    color: #a6ff2e;
+    font-size: 12px;
+    word-break: break-all;
+}
+
+.form-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 12px;
+}
+
+.ghost-btn {
+    color: #f4f6ff;
+    background: rgba(244, 246, 255, 0.12);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    box-shadow: none;
+}
+
+.ghost-btn:hover {
+    background: rgba(244, 246, 255, 0.2);
+    box-shadow: none;
+}
+
+.form-status {
+    margin: 10px 0 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: #a6ff2e;
+}
+
+.cat-card {
+    padding: 16px;
+    margin-bottom: 14px;
+    border-radius: 14px;
+    background: rgba(244, 246, 255, 0.04);
+    border: 1px solid rgba(244, 246, 255, 0.12);
+}
+
+.cat-card-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.cat-card-label {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.08em;
+    color: #a6ff2e;
+    text-transform: uppercase;
+}
+
+.cat-card h4 {
+    margin: 4px 0 2px;
+    font-size: 18px;
+    color: #f4f6ff;
+}
+
+.add-paper-btn {
+    flex-shrink: 0;
+}
+
+.cat-paper-form {
+    padding: 14px;
+    margin-top: 14px;
+    border-radius: 12px;
+    background: rgba(6, 7, 8, 0.55);
+    border: 1px solid rgba(244, 246, 255, 0.15);
+}
+
+.cat-paper-form input[type="file"] {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    padding: 9px 10px;
+    border-radius: 10px;
+    color: #f4f6ff;
+    background: rgba(6, 7, 8, 0.55);
+    border: 1px solid rgba(244, 246, 255, 0.25);
+    font: inherit;
+    font-size: 13px;
+}
+
+.optional {
+    color: rgba(244, 246, 255, 0.55);
+    font-weight: 500;
+}
+
+.cat-paper-list {
+    margin-top: 12px;
+}
+
+.cat-paper-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    flex-wrap: wrap;
+    padding: 12px 0;
+    border-top: 1px solid rgba(244, 246, 255, 0.1);
+}
+
+.cat-paper-info {
+    min-width: 220px;
+}
+
+.cat-paper-info strong {
+    display: block;
+    font-size: 15px;
+    color: #f4f6ff;
+}
+
+.cat-paper-meta {
+    display: block;
+    margin-top: 2px;
+    font-size: 13px;
+    color: rgba(244, 246, 255, 0.65);
+}
+
+.toggle-row {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: center;
+}
+
+.toggle-row label {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    font-weight: 700;
+    color: rgba(244, 246, 255, 0.85);
+    cursor: pointer;
+}
+
+.toggle-row input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    margin: 0;
+}

@@ -1263,3 +1263,15 @@ body {
     }
 
 }
+
+
+/* Link out to the detailed paper managers. */
+.manage-link {
+    color: #a6ff2e;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+.manage-link:hover {
+    text-decoration: underline;
+}
