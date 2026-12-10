@@ -370,6 +370,41 @@
       .empty-card h3 { font-size: 16.5px; font-weight: 800; margin-top: 14px; }
       .empty-card p { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.55; margin-top: 6px; }
 
+      /* ---------- Results: published results (in-dashboard) ---------- */
+      #view-results [hidden] { display: none !important; }
+      #view-results .dash-results { margin: 16px 20px 0; }
+      #view-results .dash-results-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 14px; flex-wrap: wrap; }
+      #view-results .dash-results-count { font-size: 11px; font-weight: 800; letter-spacing: 0.08em; color: var(--lime); background: rgba(166, 255, 46, 0.12); border: 1px solid rgba(166, 255, 46, 0.35); border-radius: 8px; padding: 5px 8px; white-space: nowrap; }
+      #view-results .dash-results-avg { font-size: 13.5px; font-weight: 700; color: var(--muted); }
+      #view-results .dash-results-avg b { color: var(--text); font-weight: 800; }
+      #view-results .dash-score-bars { display: grid; gap: 13px; margin-bottom: 18px; }
+      #view-results .bar-item { display: grid; gap: 6px; }
+      #view-results .bar-label { display: flex; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 600; color: var(--muted); }
+      #view-results .bar-label span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #view-results .bar-label b { color: var(--text); font-weight: 800; }
+      #view-results .bar-track { height: 8px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }
+      #view-results .bar-track i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--lime), #65e6a7); box-shadow: 0 0 14px rgba(166, 255, 46, 0.25); }
+      #view-results .result-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+      #view-results .result { display: flex; gap: 12px; align-items: center; padding: 15px; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--radius-sm); }
+      #view-results .result-icon { width: 40px; height: 40px; display: grid; place-items: center; background: var(--surface-3); border-radius: 12px; flex: none; font-size: 17px; }
+      #view-results .result-body { min-width: 0; flex: 1; }
+      #view-results .result-top { display: flex; justify-content: space-between; gap: 10px; align-items: center; }
+      #view-results .result-top span { font-size: 14px; font-weight: 800; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+      #view-results .result-top em { font-style: normal; font-size: 10px; font-weight: 800; color: #5ce0b5; background: #123e35; padding: 4px 6px; border-radius: 7px; white-space: nowrap; }
+      #view-results .result-main { display: flex; justify-content: space-between; align-items: end; gap: 10px; margin: 7px 0; }
+      #view-results .result-main strong { display: block; color: var(--muted); font-size: 13px; font-weight: 700; }
+      #view-results .result-main small { display: block; color: var(--muted-2); font-size: 12px; font-weight: 600; margin-top: 3px; }
+      #view-results .score { margin: 0; font-size: 21px; font-weight: 800; color: var(--lime); text-align: right; }
+      #view-results .score small { display: inline; font-size: 12px; font-weight: 700; color: var(--muted); margin: 0; }
+      #view-results .score b { display: block; color: var(--text); font-size: 12px; font-weight: 800; margin-top: 2px; }
+      #view-results .result-progress { height: 5px; background: var(--surface-3); border-radius: 99px; overflow: hidden; }
+      #view-results .result-progress i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--lime), #65e6a7); }
+      #view-results .dash-more { margin-top: 18px; text-align: center; }
+      #view-results .dash-more .empty-link { margin-top: 0; }
+      @media (min-width: 800px) {
+        #view-results .result-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      }
+
       /* ---------- Profile ---------- */
       .profile-hero {
         background: linear-gradient(150deg, var(--navy-1) 0%, var(--navy-2) 55%, var(--navy-3) 100%);
@@ -549,6 +584,7 @@
         .row { padding: 18px 22px; }
         .search-bar { margin: 20px 0 0; width: 100%; }
         .empty-card { margin: 20px 0 0; padding: 34px 24px; }
+        #view-results .dash-results { margin: 20px 0 0; }
 
         .profile-hero { border-radius: 32px; margin-top: 28px; padding: 34px 38px 32px; }
         .profile-hero h2 { font-size: 32px; }
@@ -813,13 +849,22 @@
       <section class="view" id="view-results" aria-label="Results">
         <h2 class="view-title">Results</h2>
         <p class="view-sub" id="resultsSub"></p>
-        <div class="empty-card">
+        <div class="empty-card" id="dashResultsEmpty">
           <span class="e-ic">
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 20V10"/><path d="M10 20V4"/><path d="M16 20v-8"/><path d="M22 20H2" stroke-linejoin="round"/></svg>
           </span>
           <h3>No results here yet</h3>
           <p>When your paper results are published, your marks and rankings will appear on this page.</p>
           <a class="empty-link" href="../progress.html">View progress &rarr;</a>
+        </div>
+        <div class="dash-results" id="dashResults" hidden>
+          <div class="dash-results-head" id="dashResultsHead">
+            <span class="dash-results-count" id="dashResultsCount">0 Results</span>
+            <span class="dash-results-avg">Average <b id="dashResultsAvg">—</b></span>
+          </div>
+          <div class="dash-score-bars" id="scoreBars"></div>
+          <div class="result-grid" id="resultGrid"></div>
+          <p class="dash-more"><a class="empty-link" href="../progress.html">View full progress &rarr;</a></p>
         </div>
       </section>
 
@@ -1097,6 +1142,117 @@ var COHORTS = {
           profile: document.getElementById("view-profile")
         };
 
+        /* ---------- Results: published results in the Results view ----------
+           Same data source as progress.html: Firestore collection
+           "studentResults", rows for this student with published !== false.
+           Results render inside this dashboard's Results view; when the
+           student has none, the "No results here yet" empty state stays. */
+        var dashResultsLoaded = false;
+        var dashResultsLoading = false;
+        function dashEsc(v) {
+          return String(v == null ? "" : v).replace(/[&<>"']/g, function (m) {
+            return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[m];
+          });
+        }
+        function dashRenderRows(rows, olStats) {
+          var wrap = document.getElementById("dashResults");
+          var empty = document.getElementById("dashResultsEmpty");
+          var head = document.getElementById("dashResultsHead");
+          var grid = document.getElementById("resultGrid");
+          var bars = document.getElementById("scoreBars");
+          var hasRows = rows.length > 0;
+          var hasCollection = !!(olStats && olStats.inList);
+          if (!hasRows && !hasCollection) {
+            if (wrap) wrap.hidden = true;
+            if (empty) empty.hidden = false;
+            return;
+          }
+          var countEl = document.getElementById("dashResultsCount");
+          var avgEl = document.getElementById("dashResultsAvg");
+          var totalCount = rows.length + (olStats ? olStats.published : 0);
+          var avg = null;
+          if (olStats) {
+            var allScores = olStats.scores.concat(rows.map(function (r) { return (r.score === null || r.score === undefined || r.score === "") ? null : Number(r.score); }).filter(function (s) { return s !== null && Number.isFinite(s); }));
+            avg = allScores.length ? Math.round(allScores.reduce(function (a, b) { return a + b; }, 0) / allScores.length) : null;
+          } else if (hasRows) {
+            avg = Math.round(rows.reduce(function (s, r) { return s + (Number(r.score) || 0) / Math.max(1, Number(r.maxScore) || 100) * 100; }, 0) / rows.length);
+          }
+          if (countEl) countEl.textContent = totalCount + " Result" + (totalCount === 1 ? "" : "s");
+          if (avgEl) avgEl.textContent = avg === null ? "—" : avg + "%";
+          /* The Grade 11 O/L collection card carries its own stats; hide the
+             rows summary when it is the only content. */
+          if (head) head.hidden = (!hasRows && hasCollection);
+          if (bars) {
+            if (!hasRows) { bars.innerHTML = ""; } else {
+              var recent = rows.slice(-6);
+              bars.innerHTML = recent.map(function (r) {
+                var pct = Math.round((Number(r.score) || 0) / Math.max(1, Number(r.maxScore) || 100) * 100);
+                return '<div class="bar-item"><div class="bar-label"><span>' + dashEsc(r.exam || "Paper") + '</span><b>' + pct + '%</b></div><div class="bar-track"><i style="width:' + Math.min(100, pct) + '%"></i></div></div>';
+              }).join("");
+            }
+          }
+          if (grid) {
+            grid.innerHTML = rows.map(function (r) {
+              var max = Number(r.maxScore) || 100, score = Number(r.score) || 0, pct = Math.round(score / max * 100);
+              return '<article class="result"><div class="result-icon">📄</div><div class="result-body"><div class="result-top"><span>' + dashEsc(r.exam || "Examination Paper") + '</span><em>Published</em></div><div class="result-main"><div><strong>' + dashEsc(r.studentName || "Student") + '</strong><small>' + dashEsc(r.grade || "Student") + '</small></div><div class="score">' + score + '<small>/' + max + '</small><b>' + pct + '%</b></div></div><div class="result-progress"><i style="width:' + Math.min(100, pct) + '%"></i></div></div></article>';
+            }).join("");
+          }
+          if (empty) empty.hidden = true;
+          if (wrap) wrap.hidden = false;
+        }
+        async function loadDashboardResults() {
+          if (dashResultsLoaded || dashResultsLoading) return;
+          dashResultsLoading = true;
+          try {
+            var sid = String(sessionId || "").trim().toUpperCase();
+            var rows = [];
+            var olStats = null;
+            if (sid) {
+              try {
+                var fb = await import("../firebase.js");
+                var snap = await fb.getDocs(fb.query(fb.collection(fb.db, "studentResults"), fb.where("studentId", "==", sid)));
+                snap.forEach(function (d) { var r = d.data(); if (r.published !== false) rows.push(r); });
+              } catch (e) { console.error("Dashboard results load failed", e); }
+              try {
+                /* Grade 11 static fallback, exactly as progress.html: only
+                   when Firestore returned no rows, and only for Grade 11. */
+                if (!rows.length) {
+                  var g11 = await import("./grade11-results-data.js");
+                  var ex02 = await import("./grade11-results-exam02.js");
+                  var stype = String(sessionStorage.getItem("studentGrade") || sessionStorage.getItem("studentType") || "").trim().toLowerCase();
+                  var all = Object.assign({}, g11.GRADE11_RESULTS, { "Top Ranking Exam 02": ex02.TOP_RANKING_EXAM_02 });
+                  Object.keys(all).forEach(function (exam) {
+                    var list = all[exam];
+                    var match = Array.isArray(list) ? list.find(function (x) { return String(x.id).toUpperCase() === sid; }) : null;
+                    if (match) rows.push({ exam: exam, studentName: match.name, grade: "Grade 11", score: match.score, maxScore: 100 });
+                  });
+                  if (rows.length && stype.indexOf("11") === -1) rows = [];
+                }
+                /* O/L collection stats, same maths as the Grade 11 results
+                   integration: a student in the supplied O/L result list gets
+                   the collection card on progress.html, so the dashboard head
+                   counts those marks too. */
+                var ol = await import("./grade11-top-ranking-2026-ol-data.js");
+                var olStudent = Array.isArray(ol.TOP_RANKING_2026_OL_RESULTS) ? ol.TOP_RANKING_2026_OL_RESULTS.find(function (x) { return String(x.id).trim().toUpperCase() === sid; }) : null;
+                if (olStudent) {
+                  /* Null/blank marks are pending, not zero: check for null
+                     first (Number(null) is 0), same as the integration. */
+                  var olMarks = (Array.isArray(olStudent.marks) ? olStudent.marks.slice(0, 6) : []).map(function (s) { return (s === null || s === undefined || s === "") ? null : Number(s); }).filter(function (n) { return n !== null && Number.isFinite(n); });
+                  olStats = { inList: true, published: olMarks.length, scores: olMarks };
+                }
+              } catch (e) { console.error("Dashboard Grade 11 results fallback failed", e); }
+
+            }
+            dashResultsLoaded = true;
+            dashRenderRows(rows, olStats);
+          } catch (err) {
+            console.error("Dashboard results failed", err);
+          } finally {
+            dashResultsLoading = false;
+          }
+        }
+
+
         function show(name) {
           if (!views[name]) return;
           Object.keys(views).forEach(function (k) {
@@ -1113,6 +1269,7 @@ var COHORTS = {
             if (on) { b.setAttribute("aria-current", "page"); } else { b.removeAttribute("aria-current"); }
           });
           window.scrollTo({ top: 0, behavior: "auto" });
+          if (name === "results") loadDashboardResults();
         }
 
         tabs.forEach(function (t) {
@@ -1583,6 +1740,7 @@ var COHORTS = {
         });
       })();
     </script>
+    <script type="module" src="grade11-progress-results-integration.js?v=1"></script>
 
   </body>
 </html>
