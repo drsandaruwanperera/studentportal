@@ -747,5 +747,113 @@
 })();
 
 </script>
+
+<script type="module">
+// A/L 2028 Model Paper Answers — admin-uploaded answer papers.
+// The classic script above renders an empty state for al2028; this
+// module replaces it with the uploaded papers (realtime) when any
+// exist. View opens the uploaded PDF; Download appears only when
+// the admin allowed it for that paper.
+import { db, collection, onSnapshot, query, where } from "./firebase.js";
+
+(function () {
+
+    const studentId = String(sessionStorage.getItem("studentId") || "").trim().toUpperCase();
+    const alYear = String(sessionStorage.getItem("alYear") || "").trim();
+    const isAl2028 = alYear === "2028" || /^A28\d{3}$/.test(studentId) || /^28[CN]/.test(studentId);
+
+    if (!isAl2028) {
+        return;
+    }
+
+    const list = document.getElementById("answersList");
+    const countEl = document.getElementById("answersCount");
+
+    if (!list) {
+        return;
+    }
+
+    function escapeHTML(value) {
+        return String(value ?? "")
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;")
+            .replace(/'/g, "&#039;");
+    }
+
+    const DOC_ICON = '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>';
+
+    onSnapshot(
+        query(collection(db, "al2028Papers"), where("section", "==", "model-answers")),
+        function (snapshot) {
+
+            const items = snapshot.docs
+                .map(function (d) { return { id: d.id, ...d.data() }; })
+                .filter(function (x) {
+                    return x.viewAllowed !== false && x.published !== false && x.pdfUrl;
+                })
+                .sort(function (a, b) {
+                    return Number(a.paperNo || 0) - Number(b.paperNo || 0);
+                });
+
+            // No uploaded answers yet — keep the empty state above.
+            if (!items.length) {
+                return;
+            }
+
+            list.innerHTML = "";
+
+            const heading = document.createElement("div");
+            heading.className = "answers-group-title";
+            heading.innerHTML = "<h2>Uploaded Model Paper Answers</h2><span>Paper " +
+                escapeHTML(String(items[0].paperNo || "").padStart(2, "0")) + "–" +
+                escapeHTML(String(items[items.length - 1].paperNo || "").padStart(2, "0")) + "</span>";
+            list.appendChild(heading);
+
+            items.forEach(function (item) {
+
+                const article = document.createElement("article");
+                article.className = "answer-row";
+
+                const no = String(item.paperNo || "").padStart(2, "0");
+                const title = item.title || ("Paper No. " + no);
+                const fileName = String(title)
+                    .replace(/[^a-zA-Z0-9]+/g, "-")
+                    .replace(/^-+|-+$/g, "") || "paper";
+
+                article.innerHTML = `
+                    <span class="answer-icon">${DOC_ICON}</span>
+                    <span class="answer-copy">
+                        <strong>${escapeHTML(title)}</strong>
+                        <small>A/L 2028 • Model Paper Answers</small>
+                    </span>
+                    <span class="answer-links">
+                        <a class="answer-link primary" href="${escapeHTML(item.pdfUrl)}" target="_blank" rel="noopener noreferrer">View Answers</a>
+                        ${item.downloadAllowed === true
+                            ? `<a class="answer-link" href="${escapeHTML(item.pdfUrl)}" download="${escapeHTML(fileName)}.pdf">↓ Download</a>`
+                            : ""}
+                    </span>
+                `;
+
+                list.appendChild(article);
+
+            });
+
+            if (countEl) {
+                countEl.textContent = "Paper " +
+                    String(items[0].paperNo || "").padStart(2, "0") + "–" +
+                    String(items[items.length - 1].paperNo || "").padStart(2, "0");
+            }
+
+        },
+        function (error) {
+            console.error("A/L 2028 model answers listener failed:", error);
+        }
+    );
+
+})();
+</script>
+
   </body>
 </html>

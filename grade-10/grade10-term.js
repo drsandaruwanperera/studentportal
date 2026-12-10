@@ -127,6 +127,10 @@ const PAPERS = [
 let db;
 let doc;
 let getDoc;
+let collection;
+let onSnapshot;
+let query;
+let where;
 
 
 // =====================================================
@@ -155,10 +159,30 @@ async function loadFirebase() {
             firebase.getDoc;
 
 
+        collection =
+            firebase.collection;
+
+
+        onSnapshot =
+            firebase.onSnapshot;
+
+
+        query =
+            firebase.query;
+
+
+        where =
+            firebase.where;
+
+
         if (
             !db ||
             !doc ||
-            !getDoc
+            !getDoc ||
+            !collection ||
+            !onSnapshot ||
+            !query ||
+            !where
         ) {
 
             throw new Error(
@@ -752,6 +776,13 @@ async function renderPapers() {
         }
 
 
+        // -------------------------------------------------
+        // ADMIN-ADDED CATEGORY PAPERS (REALTIME)
+        // -------------------------------------------------
+
+        startCategoryPapersListener(visibleCount);
+
+
         console.log(
             "================================"
         );
@@ -781,6 +812,246 @@ async function renderPapers() {
 
 }
 
+
+
+
+// =====================================================
+// ADMIN-ADDED CATEGORY PAPERS (REALTIME)
+// =====================================================
+// Papers the admin adds under a term category
+// (grade10PaperCategories / grade10CategoryPapers) are
+// rendered here under their category heading, in
+// addition to the 5 static model papers above. A paper
+// is hidden when available === false or
+// viewAllowed === false. View opens the uploaded PDF;
+// Download appears only when downloadAllowed !== false.
+// =====================================================
+
+let categoryPapersWrap = null;
+let categoryListenerStarted = false;
+let staticPaperCount = 0;
+
+
+function injectCategoryPaperStyles() {
+
+    if (document.getElementById("catPaperStyles")) {
+        return;
+    }
+
+    const style = document.createElement("style");
+
+    style.id = "catPaperStyles";
+
+    style.textContent = `
+        #categoryPapersWrap { grid-column: 1 / -1; display: contents; }
+        .cat-group-title { grid-column: 1 / -1; margin: 26px 0 4px; font-size: 19px; font-weight: 800; color: #f4f6ff; }
+        .cat-group-title span { display: block; margin-bottom: 4px; font-size: 12px; font-weight: 800; letter-spacing: .08em; color: #a6ff2e; text-transform: uppercase; }
+        .cat-paper-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+        .cat-paper-actions .mini-btn { border: 0; border-radius: 999px; padding: 9px 16px; font: inherit; font-size: 13px; font-weight: 800; cursor: pointer; color: #060708; background: #a6ff2e; }
+        .cat-paper-actions .mini-btn.ghost { color: #f4f6ff; background: rgba(244, 246, 255, 0.12); border: 1px solid rgba(244, 246, 255, 0.25); }
+        .cat-paper-actions .mini-dl { display: inline-flex; align-items: center; border-radius: 999px; padding: 9px 16px; font-size: 13px; font-weight: 800; text-decoration: none; color: #a6ff2e; background: transparent; border: 1px solid rgba(166, 255, 46, 0.55); }
+    `;
+
+    document.head.appendChild(style);
+
+}
+
+
+function createCategoryPaperCard(paper) {
+
+    const card = document.createElement("div");
+    card.className = "paper-card";
+
+    const title =
+        paper.title || ("Paper " + (paper.paperNo || ""));
+
+    const safeTitle = escapeHTML(title);
+
+    const fileName = String(title)
+        .replace(/[^a-zA-Z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 60) || "paper";
+
+    card.innerHTML = `
+
+        <div class="paper-icon">
+            📘
+        </div>
+
+        <h2>
+            ${safeTitle}
+        </h2>
+
+        <p>
+            ${escapeHTML(paper.categoryTitle || "Paper category")} • Question paper
+        </p>
+
+        <div class="cat-paper-actions">
+            <button type="button" class="mini-btn view-q">View Paper →</button>
+            ${paper.answerPdfUrl
+                ? `<button type="button" class="mini-btn ghost view-a">View Answers →</button>`
+                : ""}
+            ${paper.downloadAllowed !== false && paper.questionPdfUrl
+                ? `<a class="mini-dl" href="${escapeHTML(paper.questionPdfUrl)}" download="${escapeHTML(fileName)}.pdf">↓ Download</a>`
+                : ""}
+        </div>
+
+    `;
+
+    const viewQ = card.querySelector(".view-q");
+
+    if (viewQ) {
+        viewQ.addEventListener("click", function () {
+            window.open(paper.questionPdfUrl, "_blank", "noopener,noreferrer");
+        });
+    }
+
+    const viewA = card.querySelector(".view-a");
+
+    if (viewA && paper.answerPdfUrl) {
+        viewA.addEventListener("click", function () {
+            window.open(paper.answerPdfUrl, "_blank", "noopener,noreferrer");
+        });
+    }
+
+    return card;
+
+}
+
+
+function renderCategoryPapers(papers) {
+
+    if (!categoryPapersWrap) {
+        return;
+    }
+
+    const visible = papers.filter(function (p) {
+        return (
+            p.available !== false &&
+            p.viewAllowed !== false &&
+            p.questionPdfUrl
+        );
+    });
+
+    categoryPapersWrap.innerHTML = "";
+
+    if (!visible.length) {
+
+        // No dynamic papers: if the static list is also empty,
+        // make sure the empty state is showing.
+        if (
+            staticPaperCount === 0 &&
+            !document.getElementById("backToTermsBtn")
+        ) {
+
+            showNoPapers();
+
+            // showNoPapers wipes the container — re-attach the wrap.
+            paperContainer.appendChild(categoryPapersWrap);
+
+        }
+
+        return;
+
+    }
+
+    // Dynamic papers exist — drop the static empty state if showing.
+    const emptyBackBtn =
+        document.getElementById("backToTermsBtn");
+
+    if (emptyBackBtn && emptyBackBtn.parentElement) {
+        emptyBackBtn.parentElement.remove();
+    }
+
+    visible.sort(function (a, b) {
+        return String(a.categoryTitle || "")
+            .localeCompare(String(b.categoryTitle || "")) ||
+            Number(a.paperNo || 0) - Number(b.paperNo || 0);
+    });
+
+    const groups = {};
+    const order = [];
+
+    visible.forEach(function (p) {
+
+        const key =
+            p.categoryId || p.categoryTitle || "other";
+
+        if (!groups[key]) {
+            groups[key] = [];
+            order.push(key);
+        }
+
+        groups[key].push(p);
+
+    });
+
+    order.forEach(function (key) {
+
+        const items = groups[key];
+
+        const heading = document.createElement("h2");
+        heading.className = "cat-group-title";
+        heading.innerHTML =
+            `<span>Paper category</span>` +
+            escapeHTML(items[0].categoryTitle || "Papers");
+
+        categoryPapersWrap.appendChild(heading);
+
+        items.forEach(function (p) {
+            categoryPapersWrap.appendChild(
+                createCategoryPaperCard(p)
+            );
+        });
+
+    });
+
+}
+
+
+function startCategoryPapersListener(staticCount) {
+
+    staticPaperCount = staticCount;
+
+    if (categoryListenerStarted) {
+        return;
+    }
+
+    categoryListenerStarted = true;
+
+    injectCategoryPaperStyles();
+
+    if (!categoryPapersWrap) {
+
+        categoryPapersWrap = document.createElement("div");
+        categoryPapersWrap.id = "categoryPapersWrap";
+        paperContainer.appendChild(categoryPapersWrap);
+
+    }
+
+    const papersQuery = query(
+        collection(db, "grade10CategoryPapers"),
+        where("term", "==", term)
+    );
+
+    onSnapshot(
+        papersQuery,
+        function (snapshot) {
+            renderCategoryPapers(
+                snapshot.docs.map(function (d) {
+                    return { id: d.id, ...d.data() };
+                })
+            );
+        },
+        function (error) {
+            console.error(
+                "Category papers listener failed:",
+                error
+            );
+        }
+    );
+
+}
 
 // =====================================================
 // START

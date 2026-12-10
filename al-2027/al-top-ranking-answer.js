@@ -21,9 +21,17 @@ const partLabel = type === "second" ? "2nd" : "1st";
 const pdfName = resourceKind === "paper"
     ? `paper-${paper}-${partLabel}-paper.pdf`
     : `paper-${paper}-${partLabel}-answer.pdf`;
-const pdfUrl = resourceKind === "paper"
+const repoPdfUrl = resourceKind === "paper"
     ? `../papers/al-top-ranking/${monthName}/${pdfName}`
     : `../answers/al-top-ranking/${monthName}/${pdfName}`;
+
+// Admin-uploaded papers/answers live in Firebase Storage: the paper
+// page passes the Storage download URL as ?url= (after the A/L 2027
+// access check below). Fall back to the repository file otherwise.
+const storageUrlParam = params.get("url");
+const pdfUrl = storageUrlParam
+    ? decodeURIComponent(storageUrlParam)
+    : repoPdfUrl;
 
 pdfjsLib.GlobalWorkerOptions.workerSrc = "../pdfjs/build/pdf.worker.mjs";
 

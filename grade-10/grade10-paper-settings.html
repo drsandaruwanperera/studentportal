@@ -15,7 +15,7 @@
 
     <link
         rel="stylesheet"
-        href="grade10-paper-settings.css?v=1"
+        href="grade10-paper-settings.css?v=2"
     >
 
     <link rel="stylesheet" href="../admin-nav.css?v=2">
@@ -161,6 +161,69 @@
     </div>
 
 
+    <div class="term-section" id="categoryManager">
+
+        <h3>
+            Paper Categories — Add New Category &amp; Papers
+        </h3>
+
+        <p class="subtitle">
+            Pick a term, add a new paper category (heading), then add and upload papers inside it.
+            New papers appear for Grade 10 students in real time.
+        </p>
+
+        <div class="term-pills" role="tablist" aria-label="Choose term">
+
+            <button type="button" class="term-pill on" data-cat-term="1">
+                1st Term
+            </button>
+
+            <button type="button" class="term-pill" data-cat-term="2">
+                2nd Term
+            </button>
+
+            <button type="button" class="term-pill" data-cat-term="3">
+                3rd Term
+            </button>
+
+        </div>
+
+        <button type="button" id="addCategoryBtn">
+            + Add New Category
+        </button>
+
+        <div id="categoryForm" class="cat-form" hidden>
+
+            <label>
+                Category heading
+                <input
+                    type="text"
+                    id="categoryTitle"
+                    placeholder="e.g. Revision Papers"
+                    maxlength="80"
+                >
+            </label>
+
+            <p class="naming-rule">
+                Saved under: <code id="categorySlugPreview">grade10/term1/…</code>
+            </p>
+
+            <div class="form-actions">
+                <button type="button" id="saveCategoryBtn">Save Category</button>
+                <button type="button" id="cancelCategoryBtn" class="ghost-btn">Cancel</button>
+            </div>
+
+            <p class="form-status" id="categoryStatus"></p>
+
+        </div>
+
+        <div id="categoryList">
+            <p class="subtitle">Loading categories…</p>
+        </div>
+
+    </div>
+
+
     <br>
 
     <button
@@ -214,7 +277,7 @@
 
 <script
     type="module"
-    src="grade10-paper-settings.js"
+    src="grade10-paper-settings.js?v=2"
 ></script>
 
 </body>

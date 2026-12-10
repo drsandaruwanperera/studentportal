@@ -23,6 +23,10 @@ import {
     runTransaction
 } from "https://www.gstatic.com/firebasejs/12.1.0/firebase-firestore.js";
 
+import {
+    getStorage
+} from "https://www.gstatic.com/firebasejs/12.1.0/firebase-storage.js";
+
 const firebaseConfig = {
     apiKey: "AIzaSyAKbrx_tt4SXi1obmDIvqUVi2VmcXCs0_8",
     authDomain: "answersheet2026.firebaseapp.com",
@@ -35,6 +39,7 @@ const firebaseConfig = {
 const app = initializeApp(firebaseConfig);
 const db = getFirestore(app);
 const auth = getAuth(app);
+const storage = getStorage(app);
 
 export {
     app,
@@ -53,6 +58,7 @@ export {
     writeBatch,
     runTransaction,
     auth,
+    storage,
     reauthenticateWithCredential,
     EmailAuthProvider,
     signInWithEmailAndPassword,

@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/svg+xml" href="icons/dr-sandaruwan-lms-app.svg?v=1">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>A/L 2028 Paper Uploads | Admin</title>
+<link rel="stylesheet" href="admin.css?v=22">
+<style>
+.page-shell{padding:28px 34px 60px}
+.control-hero{padding:28px;border:1px solid rgba(255,255,255,.1);border-radius:22px;background:linear-gradient(135deg,#050b1a,#0d214f 55%,#123a7a);box-shadow:0 20px 55px rgba(0,0,0,.22);margin-bottom:22px}
+.control-hero .eyebrow{color:#a6ff2e;font-size:10px;font-weight:850;letter-spacing:1.3px}
+.control-hero h1{margin:7px 0;color:#fff;font-size:30px}
+.control-hero p{color:rgba(255,255,255,.72);font-size:13px}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.tab{min-height:42px;padding:0 16px;border:1px solid rgba(255,255,255,.12);border-radius:999px;background:rgba(255,255,255,.05);color:#cbd5e1;font-size:12px;font-weight:800;cursor:pointer}
+.tab.on{background:#a6ff2e;border-color:#a6ff2e;color:#060708}
+.upload-panel{padding:24px;border:1px solid rgba(255,255,255,.1);border-radius:20px;background:rgba(17,24,43,.94);box-shadow:0 15px 38px rgba(0,0,0,.18)}
+.upload-panel h2{margin:6px 0;color:#f4f7ff;font-size:21px}
+.upload-panel p{color:#aeb8ce;font-size:11px;line-height:1.6}
+.upload-panel .dest{color:#a6ff2e}
+.upload-form{display:grid;grid-template-columns:.5fr 1.4fr 1.4fr;gap:12px;margin-top:20px}
+.upload-form label{display:flex;flex-direction:column;gap:6px;color:#9aa8c0;font-size:10px;font-weight:750}
+.upload-form input{height:42px;padding:0 11px;border:1px solid rgba(255,255,255,.1);border-radius:10px;background:#0c1323;color:#f4f7ff;outline:none}
+.upload-form input:focus{border-color:#a6ff2e;box-shadow:0 0 0 3px rgba(166,255,46,.12)}
+.upload-form input[type=file]{height:auto;padding:9px 11px;font-size:11px}
+.naming-rule{grid-column:1/-1;padding:12px 14px;border:1px solid rgba(166,255,46,.25);border-radius:12px;background:rgba(166,255,46,.06);color:#aeb8ce;font-size:11px;line-height:1.7}
+.naming-rule code{color:#a6ff2e;font-size:11px;word-break:break-all}
+.upload-btn{grid-column:1/-1;min-height:44px;border:0;border-radius:10px;background:#a6ff2e;color:#060708;font-weight:800;font-size:12px;cursor:pointer}
+.upload-btn:disabled{opacity:.55;cursor:wait}
+.form-status{margin-top:12px;font-size:11px;font-weight:700;color:#a6ff2e}
+.upload-list-head{display:flex;justify-content:space-between;margin-top:24px;padding-top:18px;border-top:1px solid rgba(255,255,255,.07);color:#f4f7ff;font-size:12px}
+.upload-list-head span{margin-left:9px;color:#71809a;font-size:10px}
+.upload-list{display:grid;gap:9px;margin-top:12px}
+.upload-row{display:grid;grid-template-columns:64px 1fr auto;align-items:center;gap:14px;padding:13px;border:1px solid rgba(255,255,255,.07);border-radius:12px;background:#101a2d}
+.upload-row .no{color:#a6ff2e;font-size:12px;font-weight:850}
+.upload-row strong{display:block;color:#f4f7ff;font-size:12px}
+.upload-row small{display:block;margin-top:3px;color:#71809a;font-size:9px}
+.upload-row small a{color:#a6ff2e}
+.toggle-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.toggle-row label{display:flex;align-items:center;gap:6px;color:#cbd5e1;font-size:10px;font-weight:700;cursor:pointer}
+.toggle-row input{width:15px;height:15px;accent-color:#a6ff2e}
+.upload-empty{padding:20px;text-align:center;color:#71809a;font-size:11px}
+.note{margin-top:18px;padding:14px 16px;border-radius:13px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.07);color:#8f9bb2;font-size:10px;line-height:1.55}
+@media(max-width:850px){.upload-form{grid-template-columns:1fr 1fr}}
+@media(max-width:600px){.page-shell{padding:15px}.upload-form{grid-template-columns:1fr}.upload-row{grid-template-columns:1fr}.control-hero h1{font-size:24px}}
+</style>
+<link rel="stylesheet" href="admin-nav.css?v=2">
+</head>
+<body data-admin-section="papers">
+<div class="admin-layout">
+<div id="admin-nav"></div>
+<main class="main-content page-shell">
+<section class="control-hero">
+  <div class="eyebrow">A/L 2028 • PAPER MANAGEMENT</div>
+  <h1>A/L 2028 Paper Uploads</h1>
+  <p>Upload new papers for Theory Examination, Model Paper Answers, Smart Book Answers and School Paper Answers. Uploaded papers appear for A/L 2028 students in realtime.</p>
+</section>
+
+<div class="tabs" role="tablist" aria-label="A/L 2028 sections">
+  <button type="button" class="tab on" data-section="theory">Theory Examination</button>
+  <button type="button" class="tab" data-section="model-answers">Model Paper Answers</button>
+  <button type="button" class="tab" data-section="smart-book">Smart Book Answers</button>
+  <button type="button" class="tab" data-section="school-paper">School Paper Answers</button>
+</div>
+
+<section class="upload-panel">
+  <div class="eyebrow" style="color:#a6ff2e;font-size:10px;font-weight:850;letter-spacing:1.3px">A/L 2028</div>
+  <h2 id="panelTitle">Theory Examination</h2>
+  <p id="panelDesc"></p>
+  <p class="dest" id="panelDest"></p>
+
+  <form id="uploadForm" class="upload-form">
+    <label>Paper No.
+      <input id="paperNo" type="number" value="3" min="1" max="99">
+    </label>
+    <label>Paper title
+      <input id="paperTitle" type="text" placeholder="e.g. Paper No. 3" maxlength="80">
+    </label>
+    <label>Answer PDF
+      <input id="pdfFile" type="file" accept="application/pdf">
+    </label>
+    <div class="naming-rule" id="namingRule"></div>
+    <button type="submit" class="upload-btn" id="uploadBtn">Upload Paper</button>
+  </form>
+  <p class="form-status" id="uploadStatus"></p>
+
+  <div class="upload-list-head">
+    <div><strong>Uploaded papers</strong><span id="uploadCount">0 papers</span></div>
+  </div>
+  <div id="uploadList" class="upload-list"><div class="upload-empty">Loading…</div></div>
+</section>
+
+<div class="note">View / Download toggles save immediately and students see the change in realtime. “View” hides or shows the paper; “Download” adds or removes the download button for students. Answers are download-blocked by default.</div>
+</main>
+</div>
+<script type="module" src="al2028-paper-upload.js?v=1"></script>
+<script src="admin-nav.js?v=1"></script>
+</body>
+</html>
