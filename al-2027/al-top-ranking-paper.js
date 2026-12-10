@@ -83,6 +83,14 @@ async function checkPaperResource(linkId, statusId, type) {
             link.target = "_self";
             link.textContent = "View Paper →";
             status.textContent = "Protected online viewer · PDF available";
+            // Question paper only: direct download of the single PDF.
+            // Page-image months have no single PDF, so the button stays hidden there.
+            const downloadLink = document.getElementById(type === "second" ? "secondDownload" : "firstDownload");
+            if (downloadLink) {
+                downloadLink.href = resourcePath;
+                downloadLink.setAttribute("download", `${monthLabel}-${yearLabel}-Top-Ranking-Paper-${paperNumber}-${folderName}.pdf`);
+                downloadLink.hidden = false;
+            }
         } else {
             link.href = `al-paper-viewer.html?paper=${paperNumber}&type=${type}&month=${monthName}&year=${yearLabel}`;
             link.target = "_self";
