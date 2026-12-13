@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050b1a">
   <title>Fees | Dr. Sandaruwan LMS Admin</title>
-  <link rel="stylesheet" href="admin-fees.css?v=1">
+  <link rel="stylesheet" href="admin-fees.css?v=2">
   <link rel="stylesheet" href="admin-nav.css?v=2">
 </head>
 <body data-admin-section="fees">
@@ -22,6 +22,21 @@
       </div>
       <a class="fees-back-link" href="admin.html">&larr; Admin Dashboard</a>
     </header>
+
+    <section class="fees-card fees-coming-soon" aria-label="Student Fees view">
+      <div class="fees-list-heading">
+        <div>
+          <span class="fees-eyebrow">STUDENT VIEW</span>
+          <h2>Coming soon</h2>
+          <p>While this is on, students see “Coming soon…” in the Fees section instead of Paid / Fees due. Turn it off only after the paid list has been marked below.</p>
+        </div>
+      </div>
+      <label class="fees-switch-row">
+        <input id="feesComingSoonToggle" type="checkbox" disabled>
+        <span><strong>Show “Coming soon” to students</strong><small>On by default until you turn it off. Marking Paid / Unpaid below still works while it is on.</small></span>
+      </label>
+      <p class="fees-message" id="feesComingSoonStatus" role="status" aria-live="polite">Loading live setting…</p>
+    </section>
 
     <section class="fees-card fees-controls" aria-label="Fee month and filters">
       <div class="fees-month-row">
@@ -91,6 +106,6 @@
     <footer class="fees-page-footer">Dr. Sandaruwan Student Assessment Portal · Fee Management</footer>
   </main>
 </div>
-<script type="module" src="admin-fees.js?v=1"></script>
+<script type="module" src="admin-fees.js?v=2"></script>
 </body>
 </html>
