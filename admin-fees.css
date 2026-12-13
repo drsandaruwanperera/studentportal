@@ -50,7 +50,13 @@ a{color:inherit}
 .fees-student-main strong{display:block;font-size:13px;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .fees-student-main small{display:block;margin-top:3px;font-size:10px;color:var(--muted);font-weight:700}
 .fees-cohort-tag{display:inline-block;margin-left:7px;padding:2px 7px;border-radius:99px;background:rgba(255,255,255,.07);color:#aeb8ce;font-size:8px;font-weight:900;letter-spacing:.4px;vertical-align:1px}
-.fees-toggle{flex:none;min-width:104px;min-height:40px;border-radius:11px;padding:0 16px;font-size:11px;font-weight:900;cursor:pointer}
+.fees-toggle{flex:none;min-width:104px;min-height:40px;border-radius:11px;padding:0 16px;font-size:11px;font-weight:900;cursor:pointer;transition:transform .12s ease,box-shadow .12s ease,border-color .12s ease,background .12s ease}
+.fees-toggle:hover:not(:disabled){transform:translateY(-1px)}
+.fees-toggle:active:not(:disabled){transform:translateY(0) scale(.98)}
+.fees-toggle:focus-visible{outline:2px solid var(--lime);outline-offset:2px}
+.fees-toggle.unpaid:hover:not(:disabled){border-color:var(--amber);box-shadow:0 6px 16px rgba(255,176,102,.18)}
+.fees-toggle.error{border:1px solid rgba(255,138,148,.55);background:rgba(255,138,148,.13);color:#ff8a94}
+.fees-toggle.saved{border:1px solid var(--lime-line);background:var(--lime-soft);color:var(--lime);box-shadow:none}
 .fees-toggle.paid{border:1px solid transparent;background:var(--lime);color:#131a05;box-shadow:0 8px 18px rgba(166,255,46,.22)}
 .fees-toggle.unpaid{border:1px solid var(--amber-line);background:var(--amber-soft);color:var(--amber)}
 .fees-toggle:disabled{opacity:.55;cursor:wait}

@@ -1348,7 +1348,7 @@ var COHORTS = {
           return (FEE_MONTHS[Number(parts[1]) - 1] || "") + " " + parts[0];
         }
         function feeStatus(key) {
-          var record = feesRecords && feesRecords[key];
+          var record = feesRecords && (feesRecords[key] || feesRecords["`" + key + "`"]); /* legacy backticked key from the first admin release */
           return record && record.status === "paid" ? "paid" : "due";
         }
         function renderFees() {

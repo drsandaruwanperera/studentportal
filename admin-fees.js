@@ -58,11 +58,32 @@ function isFeesComingSoon(data) {
   return !(data && data.comingSoon === false);
 }
 
-/* "paid" only when explicitly marked paid; anything else is due. */
-function feeStatusFor(data, monthKey) {
+/* "paid" only when explicitly marked paid; anything else is due.
+   Legacy fallback: the first release wrote the month through a
+   backtick-quoted updateDoc field path ("fees.`2026-12`"), but the
+   Firestore JS SDK splits string field paths on "." only — it does
+   NOT unquote backticks — so those records were stored under the
+   literal key "`2026-12`" and read back as unpaid. Read that key
+   too (the correct key wins when both exist) so students already
+   marked with the old code still show Paid. */
+function feeRecordFor(data, monthKey) {
   var fees = data && typeof data.fees === "object" && data.fees ? data.fees : {};
-  var record = fees[monthKey];
+  return fees[monthKey] || fees["`" + monthKey + "`"] || null;
+}
+
+function feeStatusFor(data, monthKey) {
+  var record = feeRecordFor(data, monthKey);
   return record && record.status === "paid" ? "paid" : "unpaid";
+}
+
+/* Write payload for one month. Written with setDoc(..., {merge:true})
+   as a nested map — NOT an updateDoc dot-path — so the "YYYY-MM"
+   month key is stored verbatim (see feeRecordFor note above) and
+   other months / student fields are preserved by the merge. */
+function feeWritePayload(monthKey, record) {
+  var fees = {};
+  fees[monthKey] = record;
+  return { fees: fees };
 }
 
 function feeCohortOf(data, studentId) {
@@ -117,7 +138,9 @@ export {
   feeMonthLabel,
   isFeeMonthKey,
   isFeesComingSoon,
+  feeRecordFor,
   feeStatusFor,
+  feeWritePayload,
   feeCohortOf,
   summarizeFees,
   FEE_COHORT_LABELS
@@ -171,6 +194,8 @@ async function initAdminFees() {
   var allStudents = [];
   var loaded = false;
   var savingIds = {};
+  var savedIds = {};
+  var errorIds = {};
   var fb = null;
 
   function esc(v) {
@@ -237,15 +262,26 @@ async function initAdminFees() {
       var status = feeStatusFor(student.data, selectedMonth);
       var initial = (name || student.id || "S").trim().charAt(0).toUpperCase() || "S";
       var saving = !!savingIds[student.id];
+      var saved = !!savedIds[student.id];
+      var failed = !!errorIds[student.id];
+      var nextLabel = status === "paid" ? "Unpaid" : "Paid";
+      var btnText = saving ? "Saving…"
+        : failed ? "⚠ Retry"
+        : saved ? "✓ Saved"
+        : (status === "paid" ? "✓ Paid" : "○ Unpaid");
+      var btnTitle = failed
+        ? "Save failed — click to retry marking " + nextLabel + " for " + feeMonthLabel(selectedMonth)
+        : "Click to mark " + nextLabel + " for " + feeMonthLabel(selectedMonth);
       return '<article class="fees-student">' +
         '<span class="fees-avatar" aria-hidden="true">' + esc(initial) + '</span>' +
         '<div class="fees-student-main"><strong>' + esc(name) +
         '<span class="fees-cohort-tag">' + esc(FEE_COHORT_LABELS[cohort]) + '</span></strong>' +
         '<small>Student ID: ' + esc(student.id) + ' · ' + esc(feeMonthLabel(selectedMonth)) + '</small></div>' +
-        '<button type="button" class="fees-toggle ' + status + '" data-fee-toggle="' + esc(student.id) + '"' +
+        '<button type="button" class="fees-toggle ' + status + (failed ? " error" : "") + (saved ? " saved" : "") + '" data-fee-toggle="' + esc(student.id) + '"' +
         (saving ? " disabled" : "") +
+        ' title="' + esc(btnTitle) + '" aria-label="' + esc(name + " — " + btnTitle) + '"' +
         ' aria-pressed="' + (status === "paid" ? "true" : "false") + '">' +
-        (saving ? "Saving…" : (status === "paid" ? "✓ Paid" : "Unpaid")) +
+        btnText +
         '</button></article>';
     }).join("");
 
@@ -264,28 +300,45 @@ async function initAdminFees() {
     var student = allStudents.find(function (s) { return s.id === studentId; });
     if (!student) return;
 
-    var nextStatus = feeStatusFor(student.data, selectedMonth) === "paid" ? "unpaid" : "paid";
+    var month = selectedMonth;
+    var nextStatus = feeStatusFor(student.data, month) === "paid" ? "unpaid" : "paid";
     var record = {
       status: nextStatus,
       markedAt: Date.now(),
       markedBy: adminUsername
     };
+    var previous = feeRecordFor(student.data, month);
 
+    /* Optimistic flip: the pill and the Paid/Unpaid/Total counts
+       update immediately; rolled back below if the save fails. */
+    if (!student.data.fees || typeof student.data.fees !== "object") student.data.fees = {};
+    student.data.fees[month] = record;
     savingIds[studentId] = true;
+    delete savedIds[studentId];
+    delete errorIds[studentId];
+    setMessage("Saving " + studentName(student.data) + " (" + studentId + ") as " +
+      nextStatus + " for " + feeMonthLabel(month) + "…");
     render();
     try {
-      var update = {};
-      /* Backtick-quoted field path: fees."2026-12" */
-      update["fees.`" + selectedMonth + "`"] = record;
-      await fb.updateDoc(fb.doc(fb.db, "students", studentId), update);
-
-      if (!student.data.fees || typeof student.data.fees !== "object") student.data.fees = {};
-      student.data.fees[selectedMonth] = record;
-      setMessage(studentName(student.data) + " (" + studentId + ") marked " +
-        nextStatus + " for " + feeMonthLabel(selectedMonth) + ".");
+      await fb.setDoc(
+        fb.doc(fb.db, "students", studentId),
+        feeWritePayload(month, record),
+        { merge: true }
+      );
+      savedIds[studentId] = true;
+      setMessage("✓ Saved: " + studentName(student.data) + " (" + studentId + ") marked " +
+        nextStatus + " for " + feeMonthLabel(month) + ".");
+      setTimeout(function () {
+        if (savedIds[studentId]) { delete savedIds[studentId]; render(); }
+      }, 1800);
     } catch (error) {
       console.error("Fee update failed", error);
-      setMessage("Could not save fee status for " + studentId + ". Please try again.", true);
+      if (previous) student.data.fees[month] = previous;
+      else delete student.data.fees[month];
+      errorIds[studentId] = true;
+      setMessage("Could not save fee status for " + studentId + " (" +
+        ((error && (error.code || error.message)) || "unknown error") +
+        "). The row was put back — click Retry on the row to try again.", true);
     } finally {
       delete savingIds[studentId];
       render();
