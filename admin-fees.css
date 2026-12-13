@@ -60,3 +60,9 @@ a{color:inherit}
 @media(max-width:900px){.fees-main{padding:24px 22px}.fees-filter-row{grid-template-columns:1fr 1fr}.fees-search-field{grid-column:1/-1}}
 @media(max-width:640px){.fees-main{padding:17px 13px 25px}.fees-page-header{align-items:flex-start}.fees-page-header h1{font-size:24px}.fees-back-link{display:none}.fees-card{padding:15px}.fees-summary{gap:7px}.fees-stat{padding:10px}.fees-stat strong{font-size:19px}.fees-filter-row{grid-template-columns:1fr}.fees-month-current{min-width:150px}.fees-student{padding:11px}.fees-toggle{min-width:92px;padding:0 12px}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
+
+.fees-switch-row{display:flex;align-items:flex-start;gap:12px;border:1px solid var(--line);border-radius:14px;padding:14px;background:linear-gradient(145deg,rgba(255,255,255,.05),rgba(255,255,255,.02));cursor:pointer}
+.fees-switch-row input{width:20px;height:20px;flex:none;margin-top:2px;accent-color:var(--lime);cursor:pointer}
+.fees-switch-row input:disabled{cursor:wait;opacity:.55}
+.fees-switch-row strong{display:block;font-size:13px;color:#fff}
+.fees-switch-row small{display:block;margin-top:3px;font-size:10px;color:var(--muted);line-height:1.5;font-weight:700}

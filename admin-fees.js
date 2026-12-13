@@ -47,6 +47,17 @@ function isFeeMonthKey(key) {
   return /^\d{4}-(0[1-9]|1[0-2])$/.test(String(key || ""));
 }
 
+/* Coming soon gate for the student Fees view, stored at
+   appSettings/feesComingSoon (field `comingSoon`), the same pattern as
+   appSettings/grade11LoginDisabled. Default ON: an absent doc/field, or
+   any value other than explicit false, means Coming soon is on — so
+   students see "Coming soon" immediately, and a failed read can never
+   show a false "Fees due". The admin turns it off (comingSoon: false)
+   once the paid list is marked. */
+function isFeesComingSoon(data) {
+  return !(data && data.comingSoon === false);
+}
+
 /* "paid" only when explicitly marked paid; anything else is due. */
 function feeStatusFor(data, monthKey) {
   var fees = data && typeof data.fees === "object" && data.fees ? data.fees : {};
@@ -105,6 +116,7 @@ export {
   addFeeMonths,
   feeMonthLabel,
   isFeeMonthKey,
+  isFeesComingSoon,
   feeStatusFor,
   feeCohortOf,
   summarizeFees,
@@ -150,7 +162,9 @@ async function initAdminFees() {
     message: document.getElementById("feesMessage"),
     listTitle: document.getElementById("listTitle"),
     shownCount: document.getElementById("shownCount"),
-    studentList: document.getElementById("studentList")
+    studentList: document.getElementById("studentList"),
+    comingSoonToggle: document.getElementById("feesComingSoonToggle"),
+    comingSoonStatus: document.getElementById("feesComingSoonStatus")
   };
 
   var selectedMonth = currentFeeMonthKey();
@@ -295,8 +309,63 @@ async function initAdminFees() {
 
   render();
 
+  /* Coming soon toggle — appSettings/feesComingSoon, default ON when
+     absent (see isFeesComingSoon). Same live-toggle pattern as the
+     Pop Notices controls (onSnapshot + setDoc merge). */
+  function initComingSoonControl() {
+    var toggle = els.comingSoonToggle;
+    var status = els.comingSoonStatus;
+    if (!toggle || !status || !fb) return;
+    var settingRef = fb.doc(fb.db, "appSettings", "feesComingSoon");
+    var settingLoaded = false;
+
+    fb.onSnapshot(settingRef, function (snapshot) {
+      var comingSoon = isFeesComingSoon(snapshot.exists() ? snapshot.data() : null);
+      toggle.checked = comingSoon;
+      toggle.disabled = false;
+      status.textContent = comingSoon
+        ? "LIVE: Students see \u201cComing soon\u2026\u201d in the Fees section."
+        : "LIVE: Students see their real Paid / Fees due status.";
+      status.classList.remove("error");
+      settingLoaded = true;
+    }, function (error) {
+      console.error("Could not load fees coming-soon setting", error);
+      toggle.checked = true;
+      toggle.disabled = true;
+      status.textContent = "Could not load live setting. Students keep seeing \u201cComing soon\u2026\u201d. Check Firestore permissions.";
+      status.classList.add("error");
+    });
+
+    toggle.disabled = true;
+    toggle.addEventListener("change", async function () {
+      if (!settingLoaded) return;
+      var comingSoon = toggle.checked;
+      toggle.disabled = true;
+      status.textContent = "Saving live setting\u2026";
+      status.classList.remove("error");
+      try {
+        await fb.setDoc(settingRef, {
+          comingSoon: comingSoon,
+          updatedAt: Date.now(),
+          updatedBy: adminUsername
+        }, { merge: true });
+        status.textContent = comingSoon
+          ? "Saved: students now see \u201cComing soon\u2026\u201d in the Fees section."
+          : "Saved: students now see their real Paid / Fees due status.";
+      } catch (error) {
+        console.error("Could not save fees coming-soon setting", error);
+        toggle.checked = !comingSoon;
+        status.textContent = "Save failed. Check Firestore permissions and try again.";
+        status.classList.add("error");
+      } finally {
+        toggle.disabled = false;
+      }
+    });
+  }
+
   try {
     fb = await import("./firebase.js");
+    initComingSoonControl();
     fb.onSnapshot(
       fb.collection(fb.db, "students"),
       function (snap) {
@@ -321,5 +390,9 @@ async function initAdminFees() {
   } catch (error) {
     console.error("Fees init failed", error);
     setMessage("Unable to load students. Please refresh and try again.", true);
+    if (els.comingSoonStatus) {
+      els.comingSoonStatus.textContent = "Could not load live setting. Students keep seeing \u201cComing soon\u2026\u201d.";
+      els.comingSoonStatus.classList.add("error");
+    }
   }
 }

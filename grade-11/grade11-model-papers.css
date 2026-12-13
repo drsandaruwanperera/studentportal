@@ -435,6 +435,11 @@
         transition: background 0.2s ease, color 0.2s ease;
       }
       .tab.on { background: var(--pill-light); color: #131318; }
+      /* Six-item nav (Home / Study / Fees / Results / Activity / Profile):
+         compact labels so the bar fits phone widths (~390px) without
+         overflow. Scoped to .tabbar so in-page .tab controls are untouched. */
+      .tabbar .tab { min-width: 0; padding: 9px 1px 8px; font-size: 10.5px; white-space: nowrap; }
+      .tabbar .tab svg { width: 21px; height: 21px; flex: none; }
 
       /* ---------- Desktop sidebar (hidden on phone) ---------- */
       .sidebar { display: none; }
