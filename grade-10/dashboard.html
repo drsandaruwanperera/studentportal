@@ -370,6 +370,50 @@
       .empty-card h3 { font-size: 16.5px; font-weight: 800; margin-top: 14px; }
       .empty-card p { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.55; margin-top: 6px; }
 
+      /* ---------- Fees: monthly fee status ---------- */
+      .fees-card {
+        margin: 0 20px; width: calc(100% - 40px); text-align: left;
+        background: var(--surface); border: 1px solid var(--line);
+        border-radius: var(--radius-md); box-shadow: var(--shadow-card);
+        padding: 16px; display: flex; align-items: center; gap: 14px;
+      }
+      .fees-card.is-due { border-color: rgba(255, 176, 102, 0.55); }
+      .fees-card.is-paid { border-color: rgba(166, 255, 46, 0.45); }
+      .fees-card .f-ic {
+        width: 46px; height: 46px; border-radius: 14px; flex: none;
+        background: var(--surface-3); color: var(--lime);
+        display: grid; place-items: center;
+      }
+      .fees-card.is-due .f-ic { color: #ffb066; background: rgba(255, 176, 102, 0.13); }
+      .fees-card .f-main { flex: 1; min-width: 0; }
+      .fees-card .f-title { font-size: 16px; font-weight: 800; display: block; }
+      .fees-card .f-sub { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 3px; line-height: 1.45; display: block; }
+      .fee-pill {
+        flex: none; padding: 7px 12px; border-radius: 999px;
+        font-size: 12px; font-weight: 800; white-space: nowrap;
+        background: var(--surface-3); color: var(--muted);
+      }
+      .fee-pill.paid { background: rgba(166, 255, 46, 0.14); color: var(--lime); border: 1px solid rgba(166, 255, 46, 0.4); }
+      .fee-pill.due { background: rgba(255, 176, 102, 0.14); color: #ffb066; border: 1px solid rgba(255, 176, 102, 0.45); }
+      #view-fees [hidden] { display: none !important; }
+      .fees-summary {
+        margin: 16px 20px 0; background: var(--surface);
+        border: 1px solid var(--line); border-radius: var(--radius-md);
+        box-shadow: var(--shadow-card); padding: 20px;
+        display: flex; align-items: center; gap: 14px;
+      }
+      .fees-summary.is-due { border-color: rgba(255, 176, 102, 0.55); }
+      .fees-summary.is-paid { border-color: rgba(166, 255, 46, 0.45); }
+      .fees-summary .f-main { flex: 1; min-width: 0; }
+      .fees-summary h3 { font-size: 18px; font-weight: 800; }
+      .fees-summary p { font-size: 13.5px; font-weight: 600; color: var(--muted); line-height: 1.55; margin-top: 5px; }
+      .fees-note { margin: 16px 20px 0; font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.55; }
+      .fees-back {
+        margin: 18px 20px 0; padding: 12px 18px; border-radius: 999px;
+        background: var(--surface-3); color: var(--text);
+        font-size: 14px; font-weight: 800;
+      }
+
       /* ---------- Results: published results (in-dashboard) ---------- */
       #view-results [hidden] { display: none !important; }
       #view-results .dash-results { margin: 16px 20px 0; }
@@ -585,6 +629,10 @@
         .search-bar { margin: 20px 0 0; width: 100%; }
         .empty-card { margin: 20px 0 0; padding: 34px 24px; }
         #view-results .dash-results { margin: 20px 0 0; }
+        .fees-card { margin: 0; width: 100%; padding: 20px; }
+        .fees-summary { margin: 20px 0 0; padding: 24px; }
+        .fees-note { margin: 18px 0 0; }
+        .fees-back { margin: 20px 0 0; }
 
         .profile-hero { border-radius: 32px; margin-top: 28px; padding: 34px 38px 32px; }
         .profile-hero h2 { font-size: 32px; }
@@ -778,6 +826,17 @@
           <p class="mile-notice" id="mileNotice" hidden>An official A/L 2028 examination date has not been published yet. Please check the Department of Examinations calendar for official updates.</p>
         </div>
 
+        <!-- Fees / Payment -->
+        <div class="section-head"><h2>Fees</h2></div>
+        <button class="fees-card" id="feesCard" type="button" data-goto="fees" aria-label="Open Fees">
+          <span class="f-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>
+          <span class="f-main">
+            <span class="f-title">Monthly Fees</span>
+            <span class="f-sub" id="feesCardSub">Checking your fee status…</span>
+          </span>
+          <span class="fee-pill" id="feesCardPill">—</span>
+        </button>
+
         <!-- Study space -->
         <div class="section-head">
           <h2>Your study space</h2>
@@ -866,6 +925,23 @@
           <div class="result-grid" id="resultGrid"></div>
           <p class="dash-more"><a class="empty-link" href="../progress.html">View full progress &rarr;</a></p>
         </div>
+      </section>
+
+      <!-- ================= FEES ================= -->
+      <section class="view" id="view-fees" aria-label="Fees">
+        <h2 class="view-title">Fees</h2>
+        <p class="view-sub">Your monthly class-fee payment status.</p>
+        <div class="fees-summary" id="feesSummary">
+          <div class="f-main">
+            <h3 id="feesSummaryTitle">Checking…</h3>
+            <p id="feesSummaryText">Loading your fee status.</p>
+          </div>
+          <span class="fee-pill" id="feesSummaryPill">—</span>
+        </div>
+        <div class="list-card" id="feesHistoryList"></div>
+        <p class="fees-note">If you have already paid and your status still shows Fees due, please contact the administrator so your payment can be marked.</p>
+        <button class="fees-back" type="button" id="feesRetryBtn" hidden>Retry</button>
+        <button class="fees-back" type="button" data-goto="home">&larr; Back to Home</button>
       </section>
 
       <!-- ================= ACTIVITY ================= -->
@@ -1138,6 +1214,7 @@ var COHORTS = {
           home: document.getElementById("view-home"),
           study: document.getElementById("view-study"),
           results: document.getElementById("view-results"),
+          fees: document.getElementById("view-fees"),
           activity: document.getElementById("view-activity"),
           profile: document.getElementById("view-profile")
         };
@@ -1225,6 +1302,129 @@ var COHORTS = {
         }
 
 
+
+        /* ---------- Fees: monthly fee status ----------
+           Admin marks Paid/Unpaid per month on the student record
+           (students/{id}.fees["YYYY-MM"].status). This dashboard
+           reads only the signed-in student's own record. A month
+           with no paid record shows as Fees due. Nothing is
+           blocked for unpaid students. */
+        var feesLoaded = false;
+        var feesLoading = false;
+        var feesRecords = null;
+        var feesError = false;
+        var FEE_MONTHS = ["January", "February", "March", "April", "May", "June",
+          "July", "August", "September", "October", "November", "December"];
+        function feeCurrentKey() {
+          var d = new Date();
+          return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0");
+        }
+        function feeLabel(key) {
+          var parts = String(key).split("-");
+          return (FEE_MONTHS[Number(parts[1]) - 1] || "") + " " + parts[0];
+        }
+        function feeStatus(key) {
+          var record = feesRecords && feesRecords[key];
+          return record && record.status === "paid" ? "paid" : "due";
+        }
+        function renderFees() {
+          var current = feeCurrentKey();
+          var card = document.getElementById("feesCard");
+          var cardSub = document.getElementById("feesCardSub");
+          var cardPill = document.getElementById("feesCardPill");
+          var summary = document.getElementById("feesSummary");
+          var summaryTitle = document.getElementById("feesSummaryTitle");
+          var summaryText = document.getElementById("feesSummaryText");
+          var summaryPill = document.getElementById("feesSummaryPill");
+          var list = document.getElementById("feesHistoryList");
+          var retry = document.getElementById("feesRetryBtn");
+          if (retry) retry.hidden = !feesError;
+
+          if (feesError) {
+            if (card) card.classList.remove("is-due", "is-paid");
+            if (cardSub) cardSub.textContent = "Fee status could not be loaded. Tap to open Fees and retry.";
+            if (cardPill) { cardPill.textContent = "—"; cardPill.className = "fee-pill"; }
+            if (summary) summary.classList.remove("is-due", "is-paid");
+            if (summaryTitle) summaryTitle.textContent = "Fee status unavailable";
+            if (summaryText) summaryText.textContent = "We could not load your fee status. Please check your connection and retry.";
+            if (summaryPill) { summaryPill.textContent = "—"; summaryPill.className = "fee-pill"; }
+            if (list) list.innerHTML = "";
+            return;
+          }
+          if (!feesLoaded) return;
+
+          var status = feeStatus(current);
+          var paid = status === "paid";
+          if (card) {
+            card.classList.toggle("is-paid", paid);
+            card.classList.toggle("is-due", !paid);
+          }
+          if (cardSub) {
+            cardSub.textContent = paid
+              ? feeLabel(current) + " fees paid. Thank you!"
+              : feeLabel(current) + " fees are due. Please pay your class fees.";
+          }
+          if (cardPill) {
+            cardPill.textContent = paid ? "Paid" : "Fees due";
+            cardPill.className = "fee-pill " + status;
+          }
+          if (summary) {
+            summary.classList.toggle("is-paid", paid);
+            summary.classList.toggle("is-due", !paid);
+          }
+          if (summaryTitle) summaryTitle.textContent = feeLabel(current);
+          if (summaryText) {
+            summaryText.textContent = paid
+              ? "Your " + feeLabel(current) + " class fees are paid."
+              : "Your " + feeLabel(current) + " class fees are due. Please pay your class fees.";
+          }
+          if (summaryPill) {
+            summaryPill.textContent = paid ? "Paid" : "Fees due";
+            summaryPill.className = "fee-pill " + status;
+          }
+
+          if (list) {
+            var keys = {};
+            Object.keys(feesRecords || {}).forEach(function (key) {
+              if (/^\d{4}-(0[1-9]|1[0-2])$/.test(key)) keys[key] = true;
+            });
+            keys[current] = true;
+            var sorted = Object.keys(keys).sort().reverse().slice(0, 24);
+            list.innerHTML = sorted.map(function (key) {
+              var s = feeStatus(key);
+              return '<div class="row"><span class="r-main">' +
+                '<span class="r-title">' + feeLabel(key) + '</span>' +
+                '<span class="r-sub">' + (key === current ? "Current month" : "Monthly class fees") + '</span>' +
+                '</span><span class="fee-pill ' + s + '">' + (s === "paid" ? "Paid" : "Fees due") + '</span></div>';
+            }).join("");
+          }
+        }
+        async function loadFees(force) {
+          if (feesLoading || (feesLoaded && !force)) return;
+          feesLoading = true;
+          try {
+            var sid = String(sessionId || "").trim();
+            if (!sid) throw new Error("No student session");
+            var fb = await import("../firebase.js");
+            var snap = await fb.getDoc(fb.doc(fb.db, "students", sid));
+            if (!snap.exists() && sid.toUpperCase() !== sid) {
+              snap = await fb.getDoc(fb.doc(fb.db, "students", sid.toUpperCase()));
+            }
+            if (!snap.exists()) throw new Error("Student record not found");
+            var data = snap.data() || {};
+            feesRecords = (data.fees && typeof data.fees === "object") ? data.fees : {};
+            feesError = false;
+            feesLoaded = true;
+          } catch (err) {
+            console.error("Dashboard fees load failed", err);
+            feesError = true;
+            feesLoaded = false;
+          } finally {
+            feesLoading = false;
+            renderFees();
+          }
+        }
+
         function show(name) {
           if (!views[name]) return;
           Object.keys(views).forEach(function (k) {
@@ -1242,6 +1442,7 @@ var COHORTS = {
           });
           window.scrollTo({ top: 0, behavior: "auto" });
           if (name === "results") loadDashboardResults();
+          if (name === "fees") loadFees();
         }
 
         tabs.forEach(function (t) {
@@ -1267,6 +1468,10 @@ var COHORTS = {
           var startView = new URLSearchParams(window.location.search).get("view");
           if (startView && views[startView]) show(startView);
         } catch (e) {}
+
+        var feesRetryBtn = document.getElementById("feesRetryBtn");
+        if (feesRetryBtn) feesRetryBtn.addEventListener("click", function () { loadFees(true); });
+        loadFees();
 
         function el(tag, cls, html) {
           var n = document.createElement(tag);
