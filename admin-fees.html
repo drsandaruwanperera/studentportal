@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b1a">
+  <title>Fees | Dr. Sandaruwan LMS Admin</title>
+  <link rel="stylesheet" href="admin-fees.css?v=1">
+  <link rel="stylesheet" href="admin-nav.css?v=2">
+</head>
+<body data-admin-section="fees">
+<div class="fees-admin-layout">
+  <div id="admin-nav"></div>
+  <script src="admin-nav.js?v=2"></script>
+
+  <main class="admin-main fees-main">
+    <header class="fees-page-header">
+      <div>
+        <div class="fees-eyebrow">MONTHLY CLASS FEES</div>
+        <h1>Fees</h1>
+        <p>Mark each student Paid or Unpaid for a month. The student sees the status in the Fees section of their dashboard. Nothing is blocked for unpaid students.</p>
+      </div>
+      <a class="fees-back-link" href="admin.html">&larr; Admin Dashboard</a>
+    </header>
+
+    <section class="fees-card fees-controls" aria-label="Fee month and filters">
+      <div class="fees-month-row">
+        <button type="button" class="fees-month-btn" id="prevMonthBtn" aria-label="Previous month">&larr;</button>
+        <div class="fees-month-current">
+          <strong id="monthLabel">Loading…</strong>
+          <small>Select a month to view or mark fees, including advance payments.</small>
+        </div>
+        <button type="button" class="fees-month-btn" id="nextMonthBtn" aria-label="Next month">&rarr;</button>
+        <label class="fees-month-picker">
+          <span>Month</span>
+          <input type="month" id="monthInput">
+        </label>
+        <button type="button" class="fees-secondary-btn" id="thisMonthBtn">This month</button>
+      </div>
+
+      <div class="fees-summary" aria-label="Fee summary for selected month">
+        <article class="fees-stat"><small>PAID</small><strong id="paidCount">—</strong></article>
+        <article class="fees-stat"><small>UNPAID</small><strong id="unpaidCount">—</strong></article>
+        <article class="fees-stat"><small>TOTAL STUDENTS</small><strong id="totalCount">—</strong></article>
+      </div>
+      <div class="fees-cohort-summary" id="cohortSummary" aria-label="Paid by cohort"></div>
+
+      <div class="fees-filter-row">
+        <label class="fees-field fees-search-field">
+          <span>Search student</span>
+          <input type="search" id="feeSearch" placeholder="Name or Student ID">
+        </label>
+        <label class="fees-field">
+          <span>Cohort</span>
+          <select id="cohortFilter">
+            <option value="all">All cohorts</option>
+            <option value="grade10">Grade 10</option>
+            <option value="grade11">Grade 11</option>
+            <option value="al2027">A/L 2027</option>
+            <option value="al2028">A/L 2028</option>
+            <option value="al">A/L (other)</option>
+          </select>
+        </label>
+        <label class="fees-field">
+          <span>Status</span>
+          <select id="statusFilter">
+            <option value="all">Paid + Unpaid</option>
+            <option value="paid">Paid only</option>
+            <option value="unpaid">Unpaid only</option>
+          </select>
+        </label>
+      </div>
+      <p class="fees-message" id="feesMessage" role="status" aria-live="polite">Loading students…</p>
+    </section>
+
+    <section class="fees-card" aria-label="Students">
+      <div class="fees-list-heading">
+        <div>
+          <span class="fees-eyebrow">STUDENTS</span>
+          <h2 id="listTitle">Monthly fee status</h2>
+          <p>Click Paid to mark a student paid for the selected month. Click again to mark unpaid.</p>
+        </div>
+        <span class="fees-total-pill" id="shownCount">0 shown</span>
+      </div>
+      <div class="fees-student-list" id="studentList">
+        <div class="fees-empty">Loading students…</div>
+      </div>
+      <div class="fees-footnote">Fee status is saved on each student record by month. Students who have not been marked paid for the current month see “Fees due” in their dashboard Fees section.</div>
+    </section>
+
+    <footer class="fees-page-footer">Dr. Sandaruwan Student Assessment Portal · Fee Management</footer>
+  </main>
+</div>
+<script type="module" src="admin-fees.js?v=1"></script>
+</body>
+</html>
