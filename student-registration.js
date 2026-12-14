@@ -1,5 +1,5 @@
 import { db, doc, getDoc, updateDoc } from "./firebase.js";
-import { getStudentOnboardingType, isStudentOnboardingComplete } from "./student-onboarding.js";
+import { getStudentCohort, isStudentOnboardingComplete } from "./student-onboarding.js?v=al-routing-20261214";
 
 const registrationStudentId = document.getElementById("registrationStudentId");
 const fullNameInput = document.getElementById("fullName");
@@ -158,14 +158,17 @@ async function loadStudent() {
 
         const data = snap.data();
 
-        const studentType = getStudentOnboardingType(data, studentId);
-        if (!studentType) {
+        const cohort = getStudentCohort(data, studentId);
+        if (!cohort.dashboardPath) {
             showMessage("We could not identify your student category. Please contact the System Administrator.");
             return;
         }
 
         if (isStudentOnboardingComplete(data)) {
-            window.location.replace("dashboard.html");
+            sessionStorage.setItem("studentType", cohort.type);
+            if (cohort.alYear) sessionStorage.setItem("alYear", cohort.alYear);
+            else sessionStorage.removeItem("alYear");
+            window.location.replace(cohort.dashboardPath);
             return;
         }
 
@@ -203,8 +206,9 @@ async function completeRegistration() {
 
         const data = snap.data();
 
-        const studentType = getStudentOnboardingType(data, studentId);
-        if (!studentType) {
+        const cohort = getStudentCohort(data, studentId);
+        const studentType = cohort.type;
+        if (!cohort.dashboardPath) {
             return showMessage("We could not identify your student category. Please contact the System Administrator.");
         }
 
@@ -258,12 +262,15 @@ async function completeRegistration() {
             category: studentType === "al" ? "A/L" : studentType === "grade10" ? "Grade 10" : "Grade 11",
             studentCategory: studentType === "al" ? "A/L" : studentType === "grade10" ? "Grade 10" : "Grade 11",
             grade: studentType === "al" ? "AL" : studentType === "grade10" ? 10 : 11,
+            ...(cohort.alYear ? { alYear: Number(cohort.alYear) } : {}),
             onboardingCompleted: true,
             firstLoginCompleted: true
         });
 
         sessionStorage.setItem("studentName", name.value);
         sessionStorage.setItem("studentType", studentType);
+        if (cohort.alYear) sessionStorage.setItem("alYear", cohort.alYear);
+        else sessionStorage.removeItem("alYear");
         sessionStorage.setItem("studentGrade", studentType === "al" ? "Advanced Level" : studentType === "grade10" ? "Grade 10" : "Grade 11");
         sessionStorage.setItem("studentNIC", nic.value);
         sessionStorage.setItem("loggedIn", "true");
@@ -275,7 +282,7 @@ async function completeRegistration() {
         );
 
         setTimeout(() => {
-            window.location.replace("dashboard.html");
+            window.location.replace(cohort.dashboardPath);
         }, 800);
     } catch (error) {
         console.error("Registration error:", error);

@@ -11,6 +11,7 @@ import {
     collection,
     setDoc
 } from "./firebase.js";
+import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
 
 const fileInput = document.getElementById("excelFile");
 const importBtn = document.getElementById("importBtn");
@@ -27,28 +28,6 @@ const importStatusTitle = document.getElementById("importStatusTitle");
 const importStatusText = document.getElementById("importStatusText");
 
 let selectedRows = [];
-
-// These are the existing numeric A/L student IDs. They must remain numeric
-// when saved to Firestore so the students can log in with the same ID.
-// These registered numeric usernames belong to the A/L 2028 cohort.
-const AL_2028_NUMERIC_STUDENT_IDS = new Set([
-    "11074", "11094", "12705", "13959", "14069", "14319", "14334", "14368", "14369", "14421", "14723", "14800", "15189", "15483", "15508", "15585", "15690", "15854", "15960", "16365", "16889", "16890", "16891", "16892", "16895", "16896", "16898", "16899", "16900", "16902", "16903", "16906", "16907", "16908", "16909", "16910", "16913", "16914", "16915", "16920", "16923", "16924", "16941", "16947", "16966", "16967", "16975", "16978", "16979", "16980", "16986", "16987", "16988", "16991", "16995", "17038", "17039", "17052", "17054", "17064", "17071", "17080", "17093", "17125", "17172", "17187", "17188", "17190", "17191", "17197", "17205", "17206", "17207", "17208", "17209", "17210", "17212", "17213", "17218", "17220", "17225", "17226", "17240", "17241", "17242", "17243", "17244", "17246", "17247", "17249", "17254", "17256", "17269", "17279", "17280", "17287", "17288", "17296", "17306", "17307", "17317", "17326", "17327", "17364", "17366", "17368", "17386", "17387", "17427", "17450"
-]);
-
-const AL_NUMERIC_STUDENT_IDS = new Set([
-    "5118", "9928", "10008", "10077", "10093", "12596", "12651",
-    "12704", "12705", "12721", "12758", "13272", "13821", "14042",
-    "14043", "14230", "15130", "15290", "15324", "15831", "15995",
-    "16008", "16010", "16012", "16013", "16014", "16016", "16021",
-    "16022", "16025", "16030", "16031", "16044", "16045", "16046",
-    "16048", "16049", "16050", "16052", "16054", "16059", "16067",
-    "16068", "16074", "16081", "16084", "16106", "16118", "16124",
-    "16147", "16157", "16251", "16294", "16299", "16335", "16341",
-    "16343", "16354", "16356", "16365", "16370", "16373", "16375",
-    "16389", "16390", "16398", "16399", "16400", "16418", "16464",
-    "16501", "16505", "16529", "16584", "16585", "16586", "16737",
-    "16867", "16938", "16954", "17065", "17284", "17415", "17416"
-]);
 
 categoryButtons.forEach(button => {
     button.addEventListener("click", () => {
@@ -100,47 +79,17 @@ function normalizeStudentId(studentId) {
 }
 
 function detectStudentType(studentId) {
-    const value = normalizeStudentId(studentId);
-
-    if (AL_2028_NUMERIC_STUDENT_IDS.has(value)) {
-        return { studentType: "al", grade: null, alYear: 2028 };
-    }
-
-    if (AL_NUMERIC_STUDENT_IDS.has(value)) {
-        return { studentType: "al", grade: null };
-    }
-
-    // Current A/L IDs: 28C + five digits or 28N + five digits.
-    // Preserve legacy A27000–A29999 and registered numeric A/L IDs.
-    // Keep all three A/L year groups under Advanced Level.
-    // 27C and A27xxx => A/L 2027; A28xxx and 28C/28N => A/L 2028;
-    // A29xxx => A/L 2029. Store the year as well as the main category.
-    if (/^27C\d{5}$/.test(value) || /^A27\d{3}$/.test(value)) {
-        return { studentType: "al", grade: null, alYear: 2027 };
-    }
-    if (/^28[CN]\d{5}$/.test(value) || /^A28\d{3}$/.test(value)) {
-        return { studentType: "al", grade: null, alYear: 2028 };
-    }
-    if (/^A29\d{3}$/.test(value)) {
-        return { studentType: "al", grade: null, alYear: 2029 };
-    }
-
-    if (/^\d+$/.test(value)) {
-        const number = Number(value);
-        if (Number.isInteger(number) && number >= 26000 && number <= 26999) {
-            return { studentType: "grade11", grade: 11 };
-        }
-        if (Number.isInteger(number) && number >= 27000 && number <= 27999) {
-            return { studentType: "grade10", grade: 10 };
-        }
-    }
-
-    return null;
+    const cohort = resolveStudentCohort(studentId);
+    if (cohort.type === "unknown") return null;
+    return {
+        studentType: cohort.type,
+        grade: cohort.type === "grade10" ? 10 : cohort.type === "grade11" ? 11 : null,
+        ...(cohort.alYear ? { alYear: Number(cohort.alYear) } : {})
+    };
 }
 
 function isValidALAdmissionNumber(admissionNumber) {
-    const value = normalizeStudentId(admissionNumber);
-    return AL_NUMERIC_STUDENT_IDS.has(value) || AL_2028_NUMERIC_STUDENT_IDS.has(value) || /^27C\d{5}$/.test(value) || /^28[CN]\d{5}$/.test(value) || /^A2[7-9]\d{3}$/.test(value);
+    return resolveStudentCohort(admissionNumber).type === "al";
 }
 
 function validatePassword(password) {
@@ -265,7 +214,7 @@ async function importStudents() {
                 if (passwordError) throw new Error(`Row ${index + 2}: ${passwordError}`);
 
                 if (selected === "al" && !isValidALAdmissionNumber(studentId)) {
-                    throw new Error(`Row ${index + 2}: Invalid A/L Admission Number "${studentId}". Use 28C/28N IDs, A27000–A29999, or a registered numeric A/L ID.`);
+                    throw new Error(`Row ${index + 2}: Invalid A/L Admission Number "${studentId}". Use an A/L 2027 or A/L 2028 admission number, or a registered numeric A/L ID.`);
                 }
 
                 const detected = detectStudentType(studentId);
