@@ -69,7 +69,7 @@ if (
     window.location.pathname.endsWith("/dashboard.html") ||
     window.location.pathname.endsWith("dashboard.html")
 ) {
-    import("./dashboard-enhancements.js?v=7").catch((error) => {
+    import("./dashboard-enhancements.js?v=8").catch((error) => {
         console.error("Dashboard enhancement module failed to load:", error);
     });
 

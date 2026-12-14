@@ -20,7 +20,7 @@ function injectStyle() {
     if (document.querySelector('link[data-dashboard-enhancements="1"]')) return;
     const link = document.createElement("link");
     link.rel = "stylesheet";
-    link.href = "dashboard-enhancements.css?v=3";
+    link.href = new URL("./dashboard-enhancements.css?v=3", import.meta.url).href;
     link.dataset.dashboardEnhancements = "1";
     document.head.appendChild(link);
 }
@@ -83,7 +83,7 @@ function cleanSidebarAndPlaceLogout() {
             } catch (error) {
                 console.warn("Could not clear the saved installed-app session.", error);
             }
-            window.location.replace("index.html");
+            window.location.replace(new URL("./index.html", import.meta.url).href);
         });
     }
 }
