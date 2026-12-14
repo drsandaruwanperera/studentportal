@@ -13,6 +13,10 @@ import {
 import { requireRecoveryCodeSetup } from "./student-recovery-setup.js?v=website-handoff-2";
 import { initRecoveryPasswordReset } from "./student-recovery-reset.js?v=3";
 import { isStudentOnboardingComplete } from "./student-onboarding.js";
+import {
+    normalizeStudentId,
+    resolveStudentCohort
+} from "./student-cohort.js?v=al-routing-20261214";
 
 
 // =====================================================
@@ -99,12 +103,11 @@ function showLoginSuccessAndRedirect(
 ) {
     const nextPage = String(destination || "").split(/[?#]/)[0].replace(/^\.\//, "");
     // One dashboard per cohort: separate A/L 2027 / A/L 2028 dashboards
-    // (in al-2027/ and al-2028/), separate Grade 10 / Grade 11 dashboards
-    // (in grade-10/ and grade-11/), and the shared root dashboard.html kept
-    // as the fallback for unknown A/L years. Each target carries its own
-    // cache-busting query so browsers fetch the current file.
+    // (in al-2027/ and al-2028/) and separate Grade 10 / Grade 11 dashboards
+    // (in grade-10/ and grade-11/). There is deliberately no root
+    // dashboard.html fallback: unknown cohorts stay on the login page with a
+    // clear message instead of landing on a 404.
     const dashboardTargets = {
-        "dashboard.html": "./dashboard.html?lms-ui=20261129-lmt-dashboard",
         "dashboard-grade10.html": "./grade-10/dashboard.html?v=lmt-20261129",
         "dashboard-grade11.html": "./grade-11/dashboard.html?v=lmt-20261129",
         "dashboard-al2027.html": "./al-2027/dashboard.html?v=lmt-20261129",
@@ -407,301 +410,14 @@ async function verifySuccessfulLogin(studentRef, enteredPassword) {
 }
 
 // =====================================================
-// NORMALIZE STUDENT ID
-// =====================================================
-
-function normalizeStudentId(studentId) {
-
-    return String(studentId || "")
-        .trim()
-        .replace(/\s+/g, "")
-        .toUpperCase();
-}
-
-
-// =====================================================
-// A/L STUDENT CHECK
-// =====================================================
-//
-// A27000 - A27999
-// A28000 - A28999
-// A29000 - A29999
-//
-// =====================================================
-
-function isALStudentId(studentId) {
-
-    const cleanId =
-        normalizeStudentId(studentId);
-
-    return /^A2[789]\d{3}$/.test(
-        cleanId
-    );
-}
-
-
-// =====================================================
 // DETECT STUDENT TYPE
+// Shared cohort routing lives in student-cohort.js: the explicit A/L 2028
+// numeric ID list, 26xxx Grade 11, 27xxx Grade 10, A27/A28, legacy numeric
+// A/L IDs, and every other five-digit ID -> A/L 2027.
 // =====================================================
 
-
-// =====================================================
-// Explicit numeric cohort for students following the A/L 2028 programme.
-const AL_2028_NUMERIC_STUDENT_IDS = new Set(
-    "11074 11094 12705 13959 14069 14319 14334 14368 14369 14421 14723 14800 15189 15483 15508 15585 15690 15854 15960 16365 16889 16890 16891 16892 16895 16896 16898 16899 16900 16902 16903 16906 16907 16908 16909 16910 16913 16914 16915 16920 16923 16924 16941 16947 16966 16967 16975 16978 16979 16980 16986 16987 16988 16991 16995 17038 17039 17052 17054 17064 17071 17080 17093 17125 17172 17187 17188 17190 17191 17197 17205 17206 17207 17208 17209 17210 17212 17213 17218 17220 17225 17226 17240 17241 17242 17243 17244 17246 17247 17249 17254 17256 17269 17279 17280 17287 17288 17296 17306 17307 17317 17326 17327 17364 17366 17368 17386 17387 17427 17450".split(/\s+/)
-);
-
-// =====================================================
-// Existing numeric A/L IDs from the earlier cohort.
-// =====================================================
-const AL_NUMERIC_STUDENT_IDS = new Set([
-    "5118",
-    "9928",
-    "10008",
-    "10077",
-    "10093",
-    "12596",
-    "12651",
-    "12704",
-    "12705",
-    "12721",
-    "12758",
-    "13272",
-    "13821",
-    "14042",
-    "14043",
-    "14230",
-    "15130",
-    "15290",
-    "15324",
-    "15831",
-    "15995",
-    "16008",
-    "16010",
-    "16012",
-    "16013",
-    "16014",
-    "16016",
-    "16021",
-    "16022",
-    "16025",
-    "16030",
-    "16031",
-    "16044",
-    "16045",
-    "16046",
-    "16048",
-    "16049",
-    "16050",
-    "16052",
-    "16054",
-    "16059",
-    "16067",
-    "16068",
-    "16074",
-    "16081",
-    "16084",
-    "16106",
-    "16118",
-    "16124",
-    "16147",
-    "16157",
-    "16251",
-    "16294",
-    "16299",
-    "16335",
-    "16341",
-    "16343",
-    "16354",
-    "16356",
-    "16365",
-    "16370",
-    "16373",
-    "16375",
-    "16389",
-    "16390",
-    "16398",
-    "16399",
-    "16400",
-    "16418",
-    "16464",
-    "16501",
-    "16505",
-    "16529",
-    "16584",
-    "16585",
-    "16586",
-    "16737",
-    "16867",
-    "16954",
-    "17065",
-    "17415",
-    "17416",
-]);
-
-function detectStudentType(
-    studentId,
-    data = {}
-) {
-
-    const cleanId =
-        normalizeStudentId(studentId);
-
-
-    // =================================================
-    // A/L 2028 numeric cohort takes precedence over older numeric cohorts.
-    if (AL_2028_NUMERIC_STUDENT_IDS.has(cleanId)) {
-        return "al";
-    }
-
-    // =================================================
-    // NUMERIC A/L STUDENT OVERRIDE
-    // =================================================
-
-    if (AL_NUMERIC_STUDENT_IDS.has(cleanId)) {
-
-        return "al";
-
-    }
-
-
-    // =================================================
-    // FIREBASE STUDENT TYPE
-    // =================================================
-
-    const firebaseType =
-        String(
-            data?.studentType || ""
-        )
-            .trim()
-            .toLowerCase();
-
-
-    if (
-        firebaseType === "grade10" ||
-        firebaseType === "grade 10"
-    ) {
-
-        return "grade10";
-
-    }
-
-
-    if (
-        firebaseType === "grade11" ||
-        firebaseType === "grade 11"
-    ) {
-
-        return "grade11";
-
-    }
-
-
-    if (
-        firebaseType === "al" ||
-        firebaseType === "a/l" ||
-        firebaseType === "a level" ||
-        firebaseType === "advanced" ||
-        firebaseType === "advanced level"
-    ) {
-
-        return "al";
-
-    }
-
-
-    // =================================================
-    // FIREBASE GRADE
-    // =================================================
-
-    const firebaseGrade =
-        String(
-            data?.grade || ""
-        )
-            .trim()
-            .toLowerCase();
-
-
-    if (
-        firebaseGrade === "10" ||
-        firebaseGrade === "grade10" ||
-        firebaseGrade === "grade 10"
-    ) {
-
-        return "grade10";
-
-    }
-
-
-    if (
-        firebaseGrade === "11" ||
-        firebaseGrade === "grade11" ||
-        firebaseGrade === "grade 11"
-    ) {
-
-        return "grade11";
-
-    }
-
-
-    // =================================================
-    // A/L ADMISSION NUMBER
-    // =================================================
-
-    if (
-        isALStudentId(cleanId)
-    ) {
-
-        return "al";
-
-    }
-
-
-    // =================================================
-    // NUMERIC STUDENT IDs
-    // =================================================
-
-    if (
-        /^\d{5}$/.test(cleanId)
-    ) {
-
-        const number =
-            Number(cleanId);
-
-
-        // =============================================
-        // GRADE 11
-        // 26000 - 26999
-        // =============================================
-
-        if (
-            number >= 26000 &&
-            number <= 26999
-        ) {
-
-            return "grade11";
-
-        }
-
-
-        // =============================================
-        // GRADE 10
-        // 27000 - 27999
-        // =============================================
-
-        if (
-            number >= 27000 &&
-            number <= 27999
-        ) {
-
-            return "grade10";
-
-        }
-
-    }
-
-
-    return "unknown";
+function detectStudentType(studentId, data = {}) {
+    return resolveStudentCohort(studentId, data).type;
 }
 
 
@@ -750,7 +466,8 @@ function saveStudentSession(
     studentId,
     studentType,
     gradeName,
-    data
+    data,
+    cohort = resolveStudentCohort(studentId, data)
 ) {
 
     sessionStorage.setItem(
@@ -778,20 +495,7 @@ function saveStudentSession(
 
     // Keep the programme year with the login session so every LMS page uses
     // the correct A/L cohort, including numeric admission IDs.
-    const normalizedSessionId = normalizeStudentId(studentId);
-    const explicitAlYear = Number(data?.alYear);
-    const idAlYearMatch = String(studentId || "").trim().toUpperCase().match(/^(?:A)?(27|28|29)\d{3}$/)
-        || String(studentId || "").trim().toUpperCase().match(/^(27|28|29)[CN]/);
-    let sessionAlYear = "";
-    if (AL_2028_NUMERIC_STUDENT_IDS.has(normalizedSessionId)) {
-        sessionAlYear = "2028";
-    } else if (studentType === "al") {
-        if ([2027, 2028, 2029].includes(explicitAlYear)) {
-            sessionAlYear = String(explicitAlYear);
-        } else if (idAlYearMatch) {
-            sessionAlYear = "20" + idAlYearMatch[1];
-        }
-    }
+    const sessionAlYear = cohort.type === "al" ? cohort.alYear : "";
     if (sessionAlYear) {
         sessionStorage.setItem("alYear", sessionAlYear);
     } else {
@@ -1044,11 +748,13 @@ async function loginStudent() {
         // DETECT CATEGORY
         // =============================================
 
-        const studentType =
-            detectStudentType(
+        const cohort =
+            resolveStudentCohort(
                 studentId,
                 data
             );
+
+        const studentType = cohort.type;
 
 
         const gradeName =
@@ -1062,7 +768,7 @@ async function loginStudent() {
         // =============================================
 
         if (
-            studentType === "unknown"
+            studentType === "unknown" || !cohort.dashboardPath
         ) {
 
             showMessage(
@@ -1138,7 +844,8 @@ async function loginStudent() {
             studentId,
             studentType,
             gradeName,
-            loginStudentData
+            loginStudentData,
+            cohort
         );
 
 
@@ -1236,16 +943,14 @@ async function loginStudent() {
             // A/L COMPLETED
             // Route each A/L student to their own year dashboard
             // (alYear was saved into the session by saveStudentSession).
-            // Unknown years fall back to the shared root dashboard.
+            // Unknown years were stopped above with a clear message.
             // =========================================
 
             clearPasswordChangeSession();
 
-            const completedAlYear = String(sessionStorage.getItem("alYear") || "");
             showLoginSuccessAndRedirect(
-                completedAlYear === "2027" ? "dashboard-al2027.html"
-                    : completedAlYear === "2028" ? "dashboard-al2028.html"
-                    : "dashboard.html",
+                cohort.alYear === "2027" ? "dashboard-al2027.html"
+                    : "dashboard-al2028.html",
                 "Success!",
                 "Welcome back! Redirecting to your dashboard..."
             );
@@ -1319,15 +1024,14 @@ async function loginStudent() {
 
         // =================================================
         // FALLBACK
+        // Unreachable for recognised cohorts (unknown cohorts return above),
+        // but never redirect to the deleted root dashboard.html.
         // =================================================
 
         clearPasswordChangeSession();
-
-        showLoginSuccessAndRedirect(
-                "dashboard.html",
-                "Success!",
-                "Welcome back! Redirecting to your dashboard..."
-            );
+        showMessage(
+            "Unable to determine your student category. Please contact the System Administrator."
+        );
 
     }
     catch (error) {

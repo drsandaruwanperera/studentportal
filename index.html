@@ -287,22 +287,6 @@ if (instBtn) {
   }
 }
 
-/* Restored installed-app session: the head script restores the session into
-   sessionStorage and flags it; route it straight to the cohort dashboard
-   (same routing as the previous splash screen did). */
-document.addEventListener('DOMContentLoaded', () => {
-  if (!document.documentElement.classList.contains('installed-lms-app')) return;
-  if (document.documentElement.dataset.lmsInstalledSessionRestored !== 'true') return;
-  if (sessionStorage.getItem('loggedIn') !== 'true') return;
-  const restoredType = String(sessionStorage.getItem('studentType') || '').trim().toLowerCase();
-  const restoredYear = String(sessionStorage.getItem('alYear') || '').trim();
-  if (restoredType === 'grade10') window.location.replace('./grade-10/dashboard.html?v=lmt-20261129');
-  else if (restoredType === 'grade11') window.location.replace('./grade-11/dashboard.html?v=lmt-20261129');
-  else if (restoredType === 'al' && restoredYear === '2027') window.location.replace('./al-2027/dashboard.html?v=lmt-20261129');
-  else if (restoredType === 'al' && restoredYear === '2028') window.location.replace('./al-2028/dashboard.html?v=lmt-20261129');
-  else window.location.replace('./dashboard.html?lms-ui=20261129-lmt-dashboard');
-});
-
 const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
 document.querySelectorAll('[data-n]').forEach(el=>{const n=+el.dataset.n,plain=el.hasAttribute('data-plain'),fmt=v=>(v>=1000?v.toLocaleString('en-US'):v);
  const done=()=>{el.innerHTML=fmt(n)+(plain?'':'<em>+</em>')};if(reduce){done();return}
@@ -322,6 +306,28 @@ addEventListener('pointermove',e=>{sp.style.setProperty('--mx',e.clientX+'px');s
 if(reduce||matchMedia('(max-width:980px)').matches)return;
 let t;card.addEventListener('pointermove',e=>{const r=card.getBoundingClientRect(),px=(e.clientX-r.left)/r.width-.5,py=(e.clientY-r.top)/r.height-.5;cancelAnimationFrame(t);t=requestAnimationFrame(()=>{card.style.transition='transform .1s';card.style.transform=`perspective(1000px) rotateY(${px*7}deg) rotateX(${-py*7}deg)`})});
 card.addEventListener('pointerleave',()=>{card.style.transition='transform .6s cubic-bezier(.2,.8,.2,1)';card.style.transform=''});})();
-</script><script type="module" src="app.js?v=admin-controlled-install-popup-12"></script>
+</script><script type="module">
+import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
+/* Restored installed-app session: route straight to the cohort dashboard.
+   Unknown cohorts stay on the login page with a clear message — never the
+   deleted root dashboard.html (404). */
+if (document.documentElement.classList.contains('installed-lms-app') &&
+    document.documentElement.dataset.lmsInstalledSessionRestored === 'true' &&
+    sessionStorage.getItem('loggedIn') === 'true') {
+  const cohort = resolveStudentCohort(sessionStorage.getItem('studentId') || '', {
+    studentType: sessionStorage.getItem('studentType') || '',
+    alYear: sessionStorage.getItem('alYear') || ''
+  });
+  if (cohort.dashboardPath) {
+    if (cohort.alYear) sessionStorage.setItem('alYear', cohort.alYear);
+    window.location.replace(cohort.dashboardPath);
+  } else {
+    sessionStorage.removeItem('loggedIn');
+    const msg = document.getElementById('msg');
+    if (msg) msg.textContent = 'Unable to determine your student category. Please sign in again or contact the System Administrator.';
+  }
+}
+</script>
+<script type="module" src="app.js?v=admin-controlled-install-popup-13"></script>
 <script defer src="./pwa-install.js?v=7"></script>
 </body></html>
