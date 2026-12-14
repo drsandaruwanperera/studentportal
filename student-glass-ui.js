@@ -627,8 +627,20 @@
     });
   }
 
+  function clearStudentSession() {
+    try { window.sessionStorage.clear(); } catch (error) {}
+    try { window.localStorage.removeItem("drsandaruwanLmsInstalledSessionV1"); } catch (error) {}
+  }
+
+  function bindLogoutLinks() {
+    document.querySelectorAll('a.logout, a.side-logout, a[aria-label="Log out"]').forEach(function (link) {
+      link.addEventListener("click", clearStudentSession);
+    });
+  }
+
   function init() {
     buildMobileHeader();
+    bindLogoutLinks();
     const sidebarMore = addMoreNavigation();
     let moreLinks = sidebarMore
       ? [sidebarMore.announcementLink, sidebarMore.supportLink, sidebarMore.profileLink].filter(Boolean)

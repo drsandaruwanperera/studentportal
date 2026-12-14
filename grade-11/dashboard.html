@@ -1189,7 +1189,7 @@
   /* Sign out (same behaviour as the original live pages). */
   document.querySelectorAll("#logoutBtn, [data-action=\"signout\"]").forEach(function (btn) {
     btn.addEventListener("click", function () {
-      try { sessionStorage.clear(); } catch (e) {}
+      try { sessionStorage.clear(); localStorage.removeItem("drsandaruwanLmsInstalledSessionV1"); } catch (e) {}
       window.location.href = "../index.html";
     });
   });
