@@ -7,7 +7,7 @@
   <title>Theme &amp; Season Scheduler | Admin</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E🎓%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="admin.css?v=22">
-  <link rel="stylesheet" href="theme-scheduler.css?v=7">
+  <link rel="stylesheet" href="theme-scheduler.css?v=8">
 <link rel="stylesheet" href="admin-nav.css?v=2">
 
 </head>
@@ -34,6 +34,13 @@
         <span class="scheduler-current-theme-badge" id="currentThemeBadge">CHECKING</span>
         <button type="button" class="scheduler-btn current-theme-edit" id="editActiveThemeBtn" hidden>Edit active theme</button>
       </div>
+    </section>
+
+    <section class="scheduler-card nav-visibility-card" id="navigation-buttons" aria-labelledby="navigationButtonsHeading">
+      <h2 id="navigationButtonsHeading">Navigation Buttons</h2>
+      <p class="subcopy">Show or hide student navigation buttons in the app and web sidebar and bottom bar. Changes apply live to all cohorts. Home and Profile always stay visible so students can get back and sign out.</p>
+      <div class="nav-visibility-list" id="navigationButtonsList"></div>
+      <p class="nav-visibility-status" id="navigationButtonsStatus" role="status" aria-live="polite">Loading live setting…</p>
     </section>
 
     <section class="scheduler-summary">
@@ -125,6 +132,7 @@
   </main>
 </div>
 <script type="module" src="theme-scheduler.js?v=16"></script>
+<script type="module" src="admin-nav-visibility.js?v=1"></script>
 <script src="admin-nav.js?v=2"></script>
 
 

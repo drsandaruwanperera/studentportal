@@ -195,3 +195,19 @@
   .scheduler-emoji-custom-row button{width:100%}
   .scheduler-emoji-chip{width:40px;height:38px}
 }
+
+/* Navigation Buttons — Admin Settings */
+.nav-visibility-card{margin-bottom:18px}
+.nav-visibility-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.nav-visibility-row{display:flex;align-items:center;justify-content:space-between;gap:14px;min-width:0;padding:13px 14px;border:1px solid rgba(255,255,255,.08);border-radius:12px;background:#0d1425;cursor:pointer}
+.nav-visibility-copy{min-width:0}
+.nav-visibility-copy strong{display:block;color:#f4f7ff;font-size:12px}
+.nav-visibility-copy small{display:block;margin-top:3px;color:#8492aa;font-size:9px;line-height:1.45}
+.nav-visibility-control{display:flex;align-items:center;gap:9px;flex:none}
+.nav-visibility-state{min-width:52px;text-align:right;color:#a6ff2e;font-size:9px;font-weight:800}
+.nav-visibility-state.error{color:#ff9aa5}
+.nav-visibility-control input{width:20px;height:20px;accent-color:#a6ff2e;cursor:pointer}
+.nav-visibility-control input:disabled{cursor:not-allowed;opacity:.55}
+.nav-visibility-status{min-height:16px;margin:11px 0 0;color:#a6ff2e;font-size:10px;line-height:1.5}
+.nav-visibility-status.error{color:#ff9aa5}
+@media(max-width:850px){.nav-visibility-list{grid-template-columns:1fr}}
