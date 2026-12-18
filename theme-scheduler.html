@@ -43,6 +43,20 @@
       <p class="nav-visibility-status" id="navigationButtonsStatus" role="status" aria-live="polite">Loading live setting…</p>
     </section>
 
+
+    <section class="scheduler-card" id="studyBuddyCard" aria-labelledby="studyBuddyHeading">
+      <h2 id="studyBuddyHeading">Study Buddy AI</h2>
+      <p class="subcopy">AI Accounting chat for students (Google Gemini). It stays OFF until you switch it on here, and it only answers after the Cloud Function is deployed with the Gemini key. While OFF, students see no change. Study Buddy pauses automatically while a student is doing an online exam.</p>
+      <label class="scheduler-toggle"><input id="studyBuddyToggle" type="checkbox"> Enable Study Buddy AI chat for students</label>
+      <div class="scheduler-field" style="margin-top:14px;max-width:340px;">
+        <label for="studyBuddyDailyLimit">QUESTIONS PER STUDENT PER DAY</label>
+        <input id="studyBuddyDailyLimit" type="number" min="1" max="500" step="1" value="30">
+        <span class="scheduler-hint">Each student can ask this many questions a day. Questions asked today: <strong id="studyBuddyUsageToday">…</strong></span>
+      </div>
+      <button class="scheduler-btn primary" id="studyBuddyLimitSaveBtn" type="button" style="margin-top:12px;">Save daily limit</button>
+      <p class="nav-visibility-status" id="studyBuddyStatus" role="status" aria-live="polite">Loading live setting…</p>
+    </section>
+
     <section class="scheduler-summary">
       <article class="scheduler-stat"><span>Total sessions</span><strong id="statTotal">0</strong></article>
       <article class="scheduler-stat"><span>Live now</span><strong id="statActive">0</strong></article>
@@ -133,6 +147,7 @@
 </div>
 <script type="module" src="theme-scheduler.js?v=16"></script>
 <script type="module" src="admin-nav-visibility.js?v=2"></script>
+<script type="module" src="admin-study-buddy.js?v=1"></script>
 <script src="admin-nav.js?v=4"></script>
 
 
