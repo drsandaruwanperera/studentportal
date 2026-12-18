@@ -424,7 +424,10 @@ async function initAdminFees() {
       function (snap) {
         allStudents = [];
         snap.forEach(function (d) {
-          allStudents.push({ id: d.id, data: d.data() || {} });
+          var data = d.data() || {};
+          // Archived past-batch records are not marked for fees.
+          if (data.archived === true) return;
+          allStudents.push({ id: d.id, data: data });
         });
         allStudents.sort(function (a, b) {
           return String(a.id).localeCompare(String(b.id), undefined, { numeric: true });

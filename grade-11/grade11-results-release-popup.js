@@ -1,5 +1,5 @@
 import { db, doc, getDoc } from "../firebase.js";
-import { TOP_RANKING_2026_OL_RESULTS } from "./grade11-top-ranking-2026-ol-data.js";
+import { TOP_RANKING_2026_OL_RESULTS } from "./grade11-top-ranking-2026-ol-data.js?v=20261218";
 
 (() => {
   "use strict";

@@ -1318,6 +1318,9 @@ async function loadStudents() {
         snapshot.forEach(
             studentDoc => {
 
+                // Archived past-batch records are not active students.
+                if (studentDoc.data()?.archived === true) return;
+
                 students.push({
 
                     id:
@@ -1416,6 +1419,9 @@ function startRealtimeUpdates() {
 
                 snapshot.forEach(
                     studentDoc => {
+
+                        // Archived past-batch records are not active students.
+                        if (studentDoc.data()?.archived === true) return;
 
                         students.push({
 

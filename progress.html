@@ -643,8 +643,8 @@
 </script>
 <script type="module">
 import {db,doc,getDoc,collection,query,where,getDocs} from "./firebase.js";
-import {GRADE11_RESULTS} from "./grade-11/grade11-results-data.js";
-import {TOP_RANKING_EXAM_02} from "./grade-11/grade11-results-exam02.js";
+import {GRADE11_RESULTS} from "./grade-11/grade11-results-data.js?v=20261218";
+import {TOP_RANKING_EXAM_02} from "./grade-11/grade11-results-exam02.js?v=20261218";
 if(sessionStorage.getItem("loggedIn")!=="true")location.replace("index.html");
 document.body.classList.add("dark-mode");localStorage.setItem("lmsTheme","dark");
 
@@ -741,7 +741,7 @@ try{
 })();
 </script>
 
-<script type="module" src="grade-11/grade11-progress-results-integration.js?v=1"></script>
+<script type="module" src="grade-11/grade11-progress-results-integration.js?v=2"></script>
 
 <script type="module" src="./student-pop-notices.js?v=4"></script>
   <script type="module" src="./student-nav-visibility.js?v=1"></script>

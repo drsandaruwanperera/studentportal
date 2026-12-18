@@ -1326,8 +1326,8 @@ var COHORTS = {
                 /* Grade 11 static fallback, exactly as progress.html: only
                    when Firestore returned no rows, and only for Grade 11. */
                 if (!rows.length) {
-                  var g11 = await import("./grade11-results-data.js");
-                  var ex02 = await import("./grade11-results-exam02.js");
+                  var g11 = await import("./grade11-results-data.js?v=20261218");
+                  var ex02 = await import("./grade11-results-exam02.js?v=20261218");
                   var stype = String(sessionStorage.getItem("studentGrade") || sessionStorage.getItem("studentType") || "").trim().toLowerCase();
                   var all = Object.assign({}, g11.GRADE11_RESULTS, { "Top Ranking Exam 02": ex02.TOP_RANKING_EXAM_02 });
                   Object.keys(all).forEach(function (exam) {
@@ -1341,7 +1341,7 @@ var COHORTS = {
                    integration: a student in the supplied O/L result list gets
                    the collection card on progress.html, so the dashboard head
                    counts those marks too. */
-                var ol = await import("./grade11-top-ranking-2026-ol-data.js");
+                var ol = await import("./grade11-top-ranking-2026-ol-data.js?v=20261218");
                 var olStudent = Array.isArray(ol.TOP_RANKING_2026_OL_RESULTS) ? ol.TOP_RANKING_2026_OL_RESULTS.find(function (x) { return String(x.id).trim().toUpperCase() === sid; }) : null;
                 if (olStudent) {
                   /* Null/blank marks are pending, not zero: check for null
@@ -2010,7 +2010,7 @@ var COHORTS = {
         });
       })();
     </script>
-    <script type="module" src="grade11-progress-results-integration.js?v=1"></script>
+    <script type="module" src="grade11-progress-results-integration.js?v=2"></script>
 
     <script type="module" src="../student-nav-visibility.js?v=1"></script>
 </body>

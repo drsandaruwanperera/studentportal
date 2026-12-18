@@ -745,6 +745,24 @@ async function loginStudent() {
 
 
         // =============================================
+        // ARCHIVED ACCOUNT GATE
+        // Past-batch records archived by the Super Admin
+        // (archived === true, e.g. Grade 11 Past Student
+        // Records) can never sign in again — regardless
+        // of the cohort login-block toggle, so turning
+        // that block off for a new batch does not let
+        // the old batch back in. Runs only after the
+        // password is verified, before any session.
+        // =============================================
+
+        if (data?.archived === true) {
+            msg?.classList.remove("is-login-processing-message", "is-login-transition-message");
+            showMessage("Grade 11 LMS access has ended. Thank you!");
+            return;
+        }
+
+
+        // =============================================
         // DETECT CATEGORY
         // =============================================
 

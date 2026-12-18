@@ -478,6 +478,10 @@ async function loadStudents() {
     studentsSnapshot.forEach(
         studentDoc => {
 
+            // Archived past-batch records are preserved in
+            // Grade 11 Past Student Records and cannot be deleted here.
+            if (studentDoc.data()?.archived === true) return;
+
             allStudents.push({
 
                 id:

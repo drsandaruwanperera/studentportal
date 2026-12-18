@@ -548,6 +548,9 @@ async function loadData() {
                 const data =
                     studentDoc.data();
 
+                // Archived past-batch records are excluded from reports.
+                if (data?.archived === true) return;
+
 
                 const type =
                     getStudentType(

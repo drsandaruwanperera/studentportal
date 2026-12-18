@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b1a">
+  <title>Grade 11 Past Student Records | Dr. Sandaruwan LMS Admin</title>
+  <link rel="stylesheet" href="grade11-past-student-records.css?v=1">
+  <link rel="stylesheet" href="admin-nav.css?v=2">
+</head>
+<body data-admin-section="students">
+<div class="past-admin-layout">
+  <div id="admin-nav"></div>
+  <script src="admin-nav.js?v=3"></script>
+
+  <main class="admin-main past-main">
+    <header class="past-page-header">
+      <div>
+        <div class="past-eyebrow">ARCHIVED BATCH</div>
+        <h1>Grade 11 Past Student Records</h1>
+        <p>Saved records of the previous Grade 11 batch. Archived students are removed from the active student lists and cannot sign in. Their records stay here for reference.</p>
+      </div>
+      <a class="past-back-link" href="students.html">&larr; All Students</a>
+    </header>
+
+    <section class="past-card" aria-label="Archived student records">
+      <div class="past-list-heading">
+        <div>
+          <span class="past-eyebrow">PAST RECORDS</span>
+          <h2>Archived students</h2>
+          <p>Search by name or Student ID, then select a record to view its saved details.</p>
+        </div>
+        <span class="past-total-pill" id="pastTotalPill">— records</span>
+      </div>
+
+      <label class="past-field past-search-field">
+        <span>Search past records</span>
+        <input type="search" id="pastSearch" placeholder="Name or Student ID" autocomplete="off">
+      </label>
+
+      <p class="past-message" id="pastMessage" role="status" aria-live="polite">Loading past records…</p>
+      <div class="past-layout">
+        <div class="past-student-list" id="pastStudentList"></div>
+        <aside class="past-detail" id="pastDetail" aria-label="Selected past student record">
+          <div class="past-empty">Select a past student record to view its saved details.</div>
+        </aside>
+      </div>
+      <p class="past-footnote">Passwords are never shown on this page. Restoring a record makes the student active again and allows sign-in, subject to the Grade 11 login hold.</p>
+    </section>
+  </main>
+</div>
+<script type="module" src="grade11-past-student-records.js?v=1"></script>
+</body>
+</html>

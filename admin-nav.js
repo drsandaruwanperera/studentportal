@@ -1,5 +1,5 @@
 /* =====================================================
-   SHARED ADMIN NAVIGATION  (admin-nav.js?v=2)
+   SHARED ADMIN NAVIGATION  (admin-nav.js?v=3)
    Renders the LMT admin sidebar into <div id="admin-nav">.
    Standalone: no dependency on admin.js or session.js,
    and it NEVER redirects anyone — per-page scripts own
@@ -88,7 +88,8 @@
             section: "students", label: "Students", href: "students.html", icon: "students",
             children: [
                 { label: "All Students", href: "students.html", icon: "user" },
-                { label: "Import Students", href: "import-students.html", icon: "upload", superadmin: true }
+                { label: "Import Students", href: "import-students.html", icon: "upload", superadmin: true },
+                { label: "Grade 11 Past Student Records", href: "grade11-past-student-records.html", icon: "clipboard", superadmin: true }
             ]
         },
         { section: "fees", label: "Fees", href: "admin-fees.html", icon: "wallet", superadmin: true },

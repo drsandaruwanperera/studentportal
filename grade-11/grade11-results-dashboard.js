@@ -1,5 +1,5 @@
-import { GRADE11_RESULTS } from './grade11-results-data.js';
-import { TOP_RANKING_EXAM_02 } from './grade11-results-exam02.js';
+import { GRADE11_RESULTS } from './grade11-results-data.js?v=20261218';
+import { TOP_RANKING_EXAM_02 } from './grade11-results-exam02.js?v=20261218';
 
 // Keep the existing Exam 01 dataset, but replace Exam 02 with the
 // latest values transcribed from the uploaded 2026 O/L PDF.
