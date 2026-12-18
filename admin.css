@@ -154,6 +154,7 @@ button { -webkit-tap-highlight-color: transparent; }
 
 /* SUMMARY */
 .summary-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 20px; }
+.summary-grid.summary-grid-2 { grid-template-columns: repeat(2, 1fr); }
 .summary-card {
     display: flex; align-items: center; gap: 14px; padding: 19px;
     background: rgba(17,24,43,.92); border: 1px solid var(--portal-border); border-radius: 17px;
@@ -220,7 +221,7 @@ button { -webkit-tap-highlight-color: transparent; }
 .live-reports-section .report-status { display:inline-flex; padding:6px 10px; border-radius:999px; background:rgba(255,255,255,.055); color:var(--portal-muted); font-size:9px; font-weight:800; letter-spacing:.08em; }
 .live-reports-section .report-card h3 { margin:0 0 6px; color:var(--portal-text); font-size:18px; }
 .live-reports-section .report-card > p { margin:0 0 18px; color:var(--portal-muted); font-size:12px; line-height:1.5; }
-.report-stats { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:9px; }
+.report-stats { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:9px; }
 .live-reports-section .report-stat { min-width:0; padding:11px; background:rgba(11,16,32,.58); border:1px solid rgba(255,255,255,.07); border-radius:11px; }
 .live-reports-section .report-stat span { display:block; margin-bottom:5px; color:var(--portal-dim); font-size:9px; font-weight:750; text-transform:uppercase; letter-spacing:.04em; }
 .live-reports-section .report-stat strong { display:block; color:var(--portal-text); font-size:20px; line-height:1; }
@@ -337,14 +338,15 @@ button { -webkit-tap-highlight-color: transparent; }
     .chart-number { grid-column:2; grid-row:2; }
     .dashboard-card, .management-card, .student-removal-section, .student-removal-card { padding:18px; }
     .section-heading, .removal-header, .student-removal-header { flex-direction:column; align-items:flex-start; }
-    .report-stats { grid-template-columns:repeat(2,1fr); }
+    .report-stats { grid-template-columns:repeat(3,1fr); }
+    .summary-grid.summary-grid-2 { grid-template-columns:1fr; }
     .admin-footer { flex-direction:column; text-align:center; }
     #accessDeniedMessage { top:12px; right:12px; left:12px; }
     .access-denied-box { width:100%; }
 }
 @media (max-width:480px) {
     .live-reports-section .report-card { padding:17px; }
-    .report-stats { grid-template-columns:1fr 1fr; }
+    .report-stats { grid-template-columns:1fr 1fr 1fr; }
     .live-reports-section .report-stat { padding:10px; }
 }
 @media print {
