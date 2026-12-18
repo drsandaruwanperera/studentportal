@@ -1,0 +1,162 @@
+/* =====================================================
+   ONLINE EXAMS — student player (student-exam.css?v=1)
+   Loaded by the 4 cohort dashboards. Uses the dashboard
+   theme variables (--surface, --line, --lime, --muted...).
+   ===================================================== */
+
+#view-exam [hidden] { display: none !important; }
+
+/* Home Exam card (replaces the old Home Fees card) */
+.exam-home-card .f-ic { color: var(--lime); }
+.exam-home-card.is-live { border-color: rgba(166, 255, 46, 0.45); }
+
+/* Quiz list */
+.exam-list { display: grid; gap: 12px; margin: 16px 20px 0; }
+.exam-quiz-card {
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-card);
+  padding: 18px; text-align: left; width: 100%;
+}
+.exam-quiz-top { display: flex; align-items: flex-start; gap: 12px; }
+.exam-quiz-ic {
+  width: 46px; height: 46px; border-radius: 14px; flex: none;
+  background: var(--surface-3); color: var(--lime);
+  display: grid; place-items: center;
+}
+.exam-quiz-main { flex: 1; min-width: 0; }
+.exam-quiz-title { font-size: 16.5px; font-weight: 800; display: block; }
+.exam-quiz-meta { font-size: 13px; font-weight: 600; color: var(--muted); margin-top: 3px; display: block; }
+.exam-pill {
+  flex: none; padding: 7px 12px; border-radius: 999px;
+  font-size: 12px; font-weight: 800; white-space: nowrap;
+  background: var(--surface-3); color: var(--muted);
+}
+.exam-pill.live { background: rgba(166, 255, 46, 0.14); color: var(--lime); border: 1px solid rgba(166, 255, 46, 0.4); }
+.exam-pill.done { background: rgba(166, 255, 46, 0.12); color: var(--lime); border: 1px solid rgba(166, 255, 46, 0.35); }
+.exam-quiz-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
+.exam-btn {
+  border: 0; border-radius: 999px; padding: 12px 22px;
+  font: inherit; font-size: 14.5px; font-weight: 800; cursor: pointer;
+  background: var(--lime); color: #131a05;
+  box-shadow: 0 8px 18px rgba(166, 255, 46, 0.22);
+}
+.exam-btn:active { transform: scale(0.98); }
+.exam-btn:disabled { opacity: 0.55; cursor: default; box-shadow: none; }
+.exam-btn.ghost {
+  background: transparent; color: var(--lime);
+  border: 1px solid rgba(166, 255, 46, 0.45); box-shadow: none;
+}
+.exam-note { margin: 14px 20px 0; font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.55; }
+.exam-note.error { color: #ff8a94; }
+
+/* Exam screen */
+.exam-screen { margin: 16px 20px 0; position: relative; }
+.exam-sticky {
+  position: sticky; top: 10px; z-index: 5;
+  background: linear-gradient(160deg, var(--navy-2), var(--surface) 75%);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card); padding: 14px 16px;
+}
+.exam-sticky-row { display: flex; align-items: center; gap: 12px; }
+.exam-sticky-title { flex: 1; min-width: 0; font-size: 15px; font-weight: 800; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.exam-timer {
+  flex: none; font-size: 20px; font-weight: 800; color: var(--lime);
+  font-variant-numeric: tabular-nums; letter-spacing: 0.02em;
+}
+.exam-timer.low { color: #ffb066; }
+.exam-progress-track { height: 7px; border-radius: 999px; background: var(--surface-3); margin-top: 11px; overflow: hidden; }
+.exam-progress-fill { height: 100%; width: 0; border-radius: 999px; background: var(--lime); transition: width 0.25s ease; }
+.exam-progress-text { font-size: 12px; font-weight: 700; color: var(--muted); margin-top: 7px; }
+.exam-warning {
+  margin-top: 12px; padding: 11px 14px; border-radius: 14px;
+  background: rgba(255, 176, 102, 0.12); border: 1px solid rgba(255, 176, 102, 0.45);
+  color: #ffb066; font-size: 13px; font-weight: 700; line-height: 1.5;
+}
+
+/* Anti-cheat: no text selection / copy inside the exam paper.
+   Answer inputs stay selectable so students can edit typing. */
+.exam-paper { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; }
+.exam-paper input, .exam-paper textarea { -webkit-user-select: text; user-select: text; }
+
+/* Student-ID watermark deterrent over the paper */
+.exam-watermark {
+  position: absolute; inset: 0; z-index: 4; pointer-events: none;
+  overflow: hidden; display: flex; flex-wrap: wrap; align-content: flex-start;
+}
+.exam-watermark span {
+  width: 50%; padding: 46px 0; text-align: center;
+  transform: rotate(-18deg); white-space: nowrap;
+  font-size: 15px; font-weight: 800; letter-spacing: 0.14em;
+  color: rgba(245, 245, 247, 0.055);
+}
+
+.exam-q {
+  position: relative; z-index: 1;
+  background: var(--surface); border: 1px solid var(--line);
+  border-radius: var(--radius-md); box-shadow: var(--shadow-card);
+  padding: 18px; margin-top: 14px;
+}
+.exam-q-head { display: flex; align-items: center; gap: 10px; }
+.exam-q-num {
+  flex: none; min-width: 30px; height: 30px; padding: 0 8px; border-radius: 999px;
+  background: rgba(166, 255, 46, 0.12); border: 1px solid rgba(166, 255, 46, 0.35);
+  color: var(--lime); font-size: 13px; font-weight: 800;
+  display: grid; place-items: center;
+}
+.exam-q-type { font-size: 11px; font-weight: 800; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted-2); }
+.exam-q-text { font-size: 15.5px; font-weight: 700; line-height: 1.6; margin-top: 12px; white-space: pre-wrap; }
+.exam-q-img { display: block; max-width: 100%; border-radius: 14px; margin-top: 12px; border: 1px solid var(--line); }
+.exam-options { display: grid; gap: 9px; margin-top: 14px; }
+.exam-option {
+  display: flex; align-items: center; gap: 12px; width: 100%; text-align: left;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 14px; padding: 13px 14px; cursor: pointer;
+  font: inherit; font-size: 14.5px; font-weight: 700; color: var(--text);
+}
+.exam-option .exam-opt-letter {
+  flex: none; width: 28px; height: 28px; border-radius: 50%;
+  border: 1.5px solid var(--muted-2); color: var(--muted);
+  display: grid; place-items: center; font-size: 12.5px; font-weight: 800;
+}
+.exam-option.picked { border-color: rgba(166, 255, 46, 0.6); background: rgba(166, 255, 46, 0.08); }
+.exam-option.picked .exam-opt-letter { border-color: var(--lime); background: var(--lime); color: #131a05; }
+.exam-direct-input {
+  width: 100%; margin-top: 14px; box-sizing: border-box;
+  background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: 14px; padding: 14px; color: var(--text);
+  font: inherit; font-size: 15px; font-weight: 700; outline: none;
+}
+.exam-direct-input:focus { border-color: rgba(166, 255, 46, 0.6); box-shadow: 0 0 0 3px rgba(166, 255, 46, 0.14); }
+.exam-submit-row { margin: 20px 0 8px; display: flex; gap: 10px; flex-wrap: wrap; }
+.exam-submit-row .exam-btn { flex: 1; min-width: 200px; padding: 15px 22px; font-size: 15.5px; }
+
+/* Review after submit */
+.exam-score-card {
+  margin: 16px 20px 0; padding: 28px 22px; text-align: center;
+  background:
+    radial-gradient(420px 220px at 50% -60px, rgba(166, 255, 46, 0.14), rgba(166, 255, 46, 0) 70%),
+    linear-gradient(160deg, var(--navy-2), var(--surface) 62%);
+  border: 1px solid var(--line); border-radius: var(--radius-md);
+  box-shadow: var(--shadow-card);
+}
+.exam-score-big { font-size: 44px; font-weight: 800; letter-spacing: -0.02em; color: var(--lime); }
+.exam-score-sub { font-size: 14px; font-weight: 700; color: var(--muted); margin-top: 4px; }
+.exam-review .exam-q { margin-left: 20px; margin-right: 20px; }
+.exam-review .exam-q.is-correct { border-color: rgba(166, 255, 46, 0.45); }
+.exam-review .exam-q.is-wrong { border-color: rgba(255, 138, 148, 0.45); }
+.exam-verdict { font-size: 12px; font-weight: 800; letter-spacing: 0.1em; text-transform: uppercase; }
+.exam-verdict.ok { color: var(--lime); }
+.exam-verdict.no { color: #ff8a94; }
+.exam-answer-line { font-size: 14px; font-weight: 700; line-height: 1.6; margin-top: 10px; }
+.exam-answer-line .lbl { color: var(--muted); }
+.exam-answer-line .good { color: var(--lime); }
+.exam-option.review-correct { border-color: rgba(166, 255, 46, 0.6); background: rgba(166, 255, 46, 0.08); }
+.exam-option.review-wrong { border-color: rgba(255, 138, 148, 0.55); background: rgba(255, 138, 148, 0.08); }
+.exam-option:disabled { cursor: default; opacity: 1; }
+
+@media (min-width: 1024px) {
+  .exam-list, .exam-screen, .exam-score-card { margin-left: 0; margin-right: 0; }
+  .exam-note { margin-left: 0; margin-right: 0; }
+  .exam-review .exam-q { margin-left: 0; margin-right: 0; }
+  .exam-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
