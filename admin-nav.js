@@ -1,5 +1,5 @@
 /* =====================================================
-   SHARED ADMIN NAVIGATION  (admin-nav.js?v=3)
+   SHARED ADMIN NAVIGATION  (admin-nav.js?v=4)
    Renders the LMT admin sidebar into <div id="admin-nav">.
    Standalone: no dependency on admin.js or session.js,
    and it NEVER redirects anyone — per-page scripts own
@@ -73,6 +73,7 @@
         palette: icon('<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>'),
         logout: icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'),
         wallet: icon('<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>'),
+        exam: icon('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
         chevron: icon('<path d="m6 9 6 6 6-6"/>')
     };
 
@@ -93,6 +94,7 @@
             ]
         },
         { section: "fees", label: "Fees", href: "admin-fees.html", icon: "wallet", superadmin: true },
+        { section: "exam", label: "Exam", href: "admin-exam.html", icon: "exam", superadmin: true },
         { section: "results", label: "Results", href: "admin-results.html", icon: "results", superadmin: true },
         {
             section: "papers", label: "Papers", href: "paper-management.html", icon: "papers", superadmin: true,

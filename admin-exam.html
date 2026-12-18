@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b1a">
+  <title>Exam | Dr. Sandaruwan LMS Admin</title>
+  <link rel="stylesheet" href="admin-exam.css?v=1">
+  <link rel="stylesheet" href="admin-nav.css?v=2">
+</head>
+<body data-admin-section="exam">
+<div class="exam-admin-layout">
+  <div id="admin-nav"></div>
+  <script src="admin-nav.js?v=4"></script>
+
+  <main class="admin-main exam-main">
+    <header class="exam-page-header">
+      <div>
+        <div class="exam-eyebrow">ONLINE EXAMS</div>
+        <h1>Exam</h1>
+        <p>Create timed quizzes for each cohort. Students see the correct answers and their score only after they submit. One attempt per student — reset a submission below to allow a retake.</p>
+      </div>
+      <a class="exam-back-link" href="admin.html">&larr; Admin Dashboard</a>
+    </header>
+
+    <div class="exam-banner" id="examRulesBanner" role="alert" hidden>
+      <strong>Exam data is blocked by Firestore rules.</strong>
+      <span>The <code>quizzes</code>, <code>quizSubmissions</code> and <code>quizSessions</code> collections returned
+      PERMISSION_DENIED. Publish the updated Firestore rules (delivered with this feature) in the Firebase console,
+      then reload this page. Until then, students keep seeing “Coming Soon” and nothing is lost.</span>
+    </div>
+
+    <section class="exam-card" aria-label="Student Exam view">
+      <div class="exam-list-heading">
+        <div>
+          <span class="exam-eyebrow">STUDENT VIEW</span>
+          <h2>Coming Soon</h2>
+          <p>While this is on, students see the “Coming Soon” animation in the Exam section and on the dashboard Home card.
+          Turn it off only after the Firestore rules are published and at least one quiz is published.</p>
+        </div>
+      </div>
+      <label class="exam-switch-row">
+        <input id="examComingSoonToggle" type="checkbox" disabled>
+        <span><strong>Show “Coming Soon” to students</strong>
+        <small>On by default until you turn it off. Creating and editing quizzes below still works while it is on.</small></span>
+      </label>
+      <p class="exam-message" id="examComingSoonStatus" role="status" aria-live="polite">Loading live setting…</p>
+    </section>
+
+    <section class="exam-card" aria-label="Quizzes">
+      <div class="exam-list-heading">
+        <div>
+          <span class="exam-eyebrow">QUIZZES</span>
+          <h2>All quizzes</h2>
+          <p>Draft quizzes are hidden from students. Publish a quiz when its questions and answers are ready.</p>
+        </div>
+        <button type="button" class="exam-primary-btn" id="newQuizBtn">+ New quiz</button>
+      </div>
+      <p class="exam-message" id="examListMessage" role="status" aria-live="polite">Loading quizzes…</p>
+      <div class="exam-quiz-list" id="examQuizList"></div>
+    </section>
+
+    <section class="exam-card" id="examEditorCard" aria-label="Quiz editor" hidden>
+      <div class="exam-list-heading">
+        <div>
+          <span class="exam-eyebrow">QUIZ EDITOR</span>
+          <h2 id="examEditorTitle">New quiz</h2>
+          <p>Answers are saved with the quiz and shown to students only after they submit.</p>
+        </div>
+        <button type="button" class="exam-secondary-btn" id="examEditorCloseBtn">Close</button>
+      </div>
+
+      <div class="exam-form-grid">
+        <label class="exam-field exam-field-wide">
+          <span>Quiz title</span>
+          <input type="text" id="quizTitle" placeholder="e.g. December Monthly Quiz 01">
+        </label>
+        <label class="exam-field">
+          <span>Cohort</span>
+          <select id="quizCohort">
+            <option value="grade10">Grade 10</option>
+            <option value="grade11">Grade 11</option>
+            <option value="al2027">A/L 2027</option>
+            <option value="al2028">A/L 2028</option>
+            <option value="al2029">A/L 2029</option>
+          </select>
+        </label>
+        <label class="exam-field">
+          <span>Time limit (minutes)</span>
+          <input type="number" id="quizMinutes" min="1" max="600" step="1" value="30">
+        </label>
+        <label class="exam-field">
+          <span>Status</span>
+          <select id="quizStatus">
+            <option value="draft">Draft (hidden)</option>
+            <option value="published">Published (students can start)</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="exam-questions-head">
+        <h3>Questions <span class="exam-total-pill" id="examQuestionCount">0</span></h3>
+        <div class="exam-add-row">
+          <button type="button" class="exam-secondary-btn" id="addMcqBtn">+ MCQ question</button>
+          <button type="button" class="exam-secondary-btn" id="addDirectBtn">+ Direct answer</button>
+        </div>
+      </div>
+      <div id="examQuestions"></div>
+
+      <p class="exam-message" id="examEditorMessage" role="status" aria-live="polite"></p>
+      <div class="exam-editor-actions">
+        <button type="button" class="exam-primary-btn" id="examSaveBtn">Save quiz</button>
+        <button type="button" class="exam-danger-btn" id="examDeleteBtn" hidden>Delete quiz</button>
+      </div>
+    </section>
+
+    <section class="exam-card" aria-label="Results">
+      <div class="exam-list-heading">
+        <div>
+          <span class="exam-eyebrow">RESULTS</span>
+          <h2>Submissions</h2>
+          <p>Choose a quiz to see who submitted, their score and time taken. Reset removes a submission so the student can retake the exam.</p>
+        </div>
+        <label class="exam-field exam-results-picker">
+          <span>Quiz</span>
+          <select id="examResultsQuiz"><option value="">Select a quiz…</option></select>
+        </label>
+      </div>
+      <p class="exam-message" id="examResultsMessage" role="status" aria-live="polite"></p>
+      <div class="exam-results-list" id="examResultsList"></div>
+    </section>
+
+    <footer class="exam-page-footer">Dr. Sandaruwan Student Assessment Portal · Online Exams</footer>
+  </main>
+</div>
+<script type="module" src="admin-exam.js?v=1"></script>
+</body>
+</html>

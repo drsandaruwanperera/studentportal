@@ -8,6 +8,7 @@
     <link rel="apple-touch-icon" sizes="192x192" href="../icons/dr-sandaruwan-lms-app.svg?v=1" />
     <link rel="manifest" href="../manifest.webmanifest?v=approved-mobile-dashboard-2" />
     <link rel="stylesheet" href="../student-recovery-setup.css?v=1" />
+    <link rel="stylesheet" href="../student-exam.css?v=1" />
     <title>Student Assessment Portal</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -916,15 +917,15 @@
           <p class="mile-notice" id="mileNotice">An official A/L 2028 examination date has not been published in this dashboard yet. Please check the Department of Examinations calendar for official updates.</p>
         </div>
 
-        <!-- Fees / Payment -->
-        <div class="section-head"><h2>Fees</h2></div>
-        <button class="fees-card" id="feesCard" type="button" data-goto="fees" aria-label="Open Fees">
-          <span class="f-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/></svg></span>
+        <!-- Exam / Online Exams (Home card; Fees view stays at ?view=fees) -->
+        <div class="section-head"><h2>Exam</h2></div>
+        <button class="fees-card exam-home-card" id="examCard" type="button" data-goto="exam" aria-label="Open Exam">
+          <span class="f-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/></svg></span>
           <span class="f-main">
-            <span class="f-title">Monthly Fees</span>
-            <span class="f-sub" id="feesCardSub">Checking your fee status…</span>
+            <span class="f-title">Online Exams</span>
+            <span class="f-sub" id="examCardSub">Timed online quizzes are coming soon.</span>
           </span>
-          <span class="fee-pill" id="feesCardPill">—</span>
+          <span class="fee-pill soon" id="examCardPill">Coming soon</span>
         </button>
 
         <!-- Study space -->
@@ -990,11 +991,11 @@
         </div>
       </section>
 
-      <!-- ================= EXAM (Coming Soon) ================= -->
+      <!-- ================= EXAM (Coming Soon / Online Exams) ================= -->
       <section class="view" id="view-exam" aria-label="Exam">
         <h2 class="view-title">Exam</h2>
         <p class="view-sub">Online exams for your programme.</p>
-        <div class="exam-soon">
+        <div class="exam-soon" id="examSoon">
           <div class="exam-soon-art" aria-hidden="true">
             <span class="exam-ring exam-ring-1"></span>
             <span class="exam-ring exam-ring-2"></span>
@@ -1012,6 +1013,7 @@
             <span>Answers after submit</span>
           </div>
         </div>
+        <div id="examApp" hidden></div>
         <button class="fees-back" type="button" data-goto="study">&larr; Back to Study</button>
       </section>
 
@@ -1567,6 +1569,7 @@ var COHORTS = {
           window.scrollTo({ top: 0, behavior: "auto" });
           if (name === "results") loadDashboardResults();
           if (name === "fees") loadFees();
+          if (name === "exam" && window.__lmsExam) window.__lmsExam.open();
         }
 
         tabs.forEach(function (t) {
@@ -2041,5 +2044,9 @@ var COHORTS = {
     </script>
 
     <script type="module" src="../student-nav-visibility.js?v=2"></script>
+    <script type="module">
+      import { initStudentExam } from "../student-exam.js?v=1";
+      window.__lmsExam = initStudentExam({ cohortKey: "al2028" });
+    </script>
 </body>
 </html>
