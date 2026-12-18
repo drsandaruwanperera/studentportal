@@ -600,6 +600,17 @@
         }
 
 
+        .stats-grid.stats-grid-al {
+
+            grid-template-columns:
+                repeat(
+                    3,
+                    1fr
+                );
+
+        }
+
+
         .stat-card {
 
             background:
@@ -1230,6 +1241,14 @@
 
             }
 
+
+            .stats-grid.stats-grid-al {
+
+                grid-template-columns:
+                    1fr;
+
+            }
+
         }
 
     </style>
@@ -1395,6 +1414,82 @@
 
 
         <!-- =================================================
+             A/L YEAR STATISTICS
+        ================================================== -->
+
+        <section class="stats-grid stats-grid-al">
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    A/L 2027 STUDENTS
+                </div>
+
+                <div
+                    id="al2027Students"
+                    class="stat-number"
+                >
+                    0
+                </div>
+
+                <div
+                    id="al2027Description"
+                    class="stat-description"
+                >
+                    A/L 2027 student accounts
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    A/L 2028 STUDENTS
+                </div>
+
+                <div
+                    id="al2028Students"
+                    class="stat-number"
+                >
+                    0
+                </div>
+
+                <div
+                    id="al2028Description"
+                    class="stat-description"
+                >
+                    A/L 2028 student accounts
+                </div>
+
+            </div>
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    A/L 2029 STUDENTS
+                </div>
+
+                <div
+                    id="al2029Students"
+                    class="stat-number"
+                >
+                    0
+                </div>
+
+                <div
+                    id="al2029Description"
+                    class="stat-description"
+                >
+                    A/L 2029 student accounts
+                </div>
+
+            </div>
+
+        </section>
+
+
+
+        <!-- =================================================
              SEARCH / FILTER
         ================================================== -->
 
@@ -1426,16 +1521,24 @@
                     All Categories
                 </option>
 
-                <option value="al">
-                    A/L
-                </option>
-
                 <option value="grade10">
                     Grade 10
                 </option>
 
                 <option value="grade11">
                     Grade 11
+                </option>
+
+                <option value="al2027">
+                    A/L 2027
+                </option>
+
+                <option value="al2028">
+                    A/L 2028
+                </option>
+
+                <option value="al2029">
+                    A/L 2029
                 </option>
 
             </select>
@@ -1590,7 +1693,7 @@
 
 <script
     type="module"
-    src="onboarding-report.js?v=mandatory-onboarding-2"
+    src="onboarding-report.js?v=cohort-years-1"
 ></script>
 
 

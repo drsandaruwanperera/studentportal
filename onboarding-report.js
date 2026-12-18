@@ -10,6 +10,8 @@ import {
 
 import { isStudentOnboardingComplete } from "./student-onboarding.js";
 
+import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
+
 
 // =====================================================
 // ELEMENTS
@@ -78,6 +80,42 @@ const pendingStudents =
 const completionRate =
     document.getElementById(
         "completionRate"
+    );
+
+
+const al2027Students =
+    document.getElementById(
+        "al2027Students"
+    );
+
+
+const al2028Students =
+    document.getElementById(
+        "al2028Students"
+    );
+
+
+const al2029Students =
+    document.getElementById(
+        "al2029Students"
+    );
+
+
+const al2027Description =
+    document.getElementById(
+        "al2027Description"
+    );
+
+
+const al2028Description =
+    document.getElementById(
+        "al2028Description"
+    );
+
+
+const al2029Description =
+    document.getElementById(
+        "al2029Description"
     );
 
 
@@ -458,142 +496,13 @@ function getStudentType(
     student
 ) {
 
-    const data =
-        student.data;
-
-
-    const id =
-        String(
-            student.id
-        )
-            .trim()
-            .toUpperCase();
-
-
-    const firebaseType =
-        String(
-            data?.studentType ||
-            ""
-        )
-            .trim()
-            .toLowerCase();
-
-
-    if (
-        firebaseType ===
-        "grade10" ||
-        firebaseType ===
-        "grade 10"
-    ) {
-
-        return "grade10";
-
-    }
-
-
-    if (
-        firebaseType ===
-        "grade11" ||
-        firebaseType ===
-        "grade 11"
-    ) {
-
-        return "grade11";
-
-    }
-
-
-    if (
-        firebaseType ===
-        "al" ||
-        firebaseType ===
-        "a/l" ||
-        firebaseType ===
-        "a level" ||
-        firebaseType ===
-        "advanced" ||
-        firebaseType ===
-        "advanced level"
-    ) {
-
-        return "al";
-
-    }
-
-
-    const grade =
-        String(
-            data?.grade ||
-            ""
-        )
-            .trim()
-            .toLowerCase();
-
-
-    if (
-        grade === "10"
-    ) {
-
-        return "grade10";
-
-    }
-
-
-    if (
-        grade === "11"
-    ) {
-
-        return "grade11";
-
-    }
-
-
-    if (
-        /^A\d{5}$/.test(
-            id
-        )
-    ) {
-
-        return "al";
-
-    }
-
-
-    if (
-        /^\d{5}$/.test(
-            id
-        )
-    ) {
-
-        const number =
-            Number(
-                id
-            );
-
-
-        if (
-            number >= 26000 &&
-            number <= 26999
-        ) {
-
-            return "grade11";
-
-        }
-
-
-        if (
-            number >= 27000 &&
-            number <= 27999
-        ) {
-
-            return "grade10";
-
-        }
-
-    }
-
-
-    return "al";
+    // Cohort follows the shared login-routing resolver, so A/L years
+    // here match Admin Students sections. A/L 2029 IDs bucket to
+    // al2029 for display; they have no dashboard/login routing yet.
+    return resolveStudentCohort(
+        student.id,
+        student.data
+    ).key;
 
 }
 
@@ -624,7 +533,43 @@ function getCategoryName(
     }
 
 
-    return "A/L";
+    if (
+        type === "al2027"
+    ) {
+
+        return "A/L 2027";
+
+    }
+
+
+    if (
+        type === "al2028"
+    ) {
+
+        return "A/L 2028";
+
+    }
+
+
+    if (
+        type === "al2029"
+    ) {
+
+        return "A/L 2029";
+
+    }
+
+
+    if (
+        type === "al"
+    ) {
+
+        return "A/L — Year Not Set";
+
+    }
+
+
+    return "Other";
 
 }
 
@@ -835,6 +780,99 @@ function updateSummary() {
                 100
             )
             : 0;
+
+
+    const alYears = {
+
+        al2027: {
+            total: 0,
+            completed: 0,
+            numberElement: al2027Students,
+            descriptionElement: al2027Description
+        },
+
+        al2028: {
+            total: 0,
+            completed: 0,
+            numberElement: al2028Students,
+            descriptionElement: al2028Description
+        },
+
+        al2029: {
+            total: 0,
+            completed: 0,
+            numberElement: al2029Students,
+            descriptionElement: al2029Description
+        }
+
+    };
+
+
+    allStudents.forEach(
+        student => {
+
+            const bucket =
+                alYears[
+                    getStudentType(
+                        student
+                    )
+                ];
+
+
+            if (!bucket) {
+                return;
+            }
+
+
+            bucket.total++;
+
+
+            if (
+                isOnboardingComplete(
+                    student.data
+                )
+            ) {
+
+                bucket.completed++;
+
+            }
+
+        }
+    );
+
+
+    Object.values(
+        alYears
+    ).forEach(
+        bucket => {
+
+            if (
+                bucket.numberElement
+            ) {
+
+                bucket.numberElement.textContent =
+                    bucket.total;
+
+            }
+
+
+            if (
+                bucket.descriptionElement
+            ) {
+
+                bucket.descriptionElement.textContent =
+                    bucket.completed +
+                    " completed · " +
+                    (
+                        bucket.total -
+                        bucket.completed
+                    ) +
+                    " pending";
+
+            }
+
+        }
+    );
 
 
     if (

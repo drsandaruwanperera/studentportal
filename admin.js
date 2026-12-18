@@ -10,6 +10,8 @@
 
 import * as firebase from "./firebase.js";
 
+import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
+
 
 const db =
     firebase.db;
@@ -196,12 +198,6 @@ const logoutBtn =
 const totalStudentsElement =
     document.getElementById(
         "totalStudents"
-    );
-
-
-const totalViewedElement =
-    document.getElementById(
-        "totalViewed"
     );
 
 
@@ -886,47 +882,6 @@ function isStudentActive(data) {
 
 
 // =====================================================
-// PAPER VIEW COUNT
-// =====================================================
-
-function getViewedCount(data) {
-
-    let count = 0;
-
-
-    for (
-        let i = 1;
-        i <= 13;
-        i++
-    ) {
-
-        const field =
-            "paper" +
-            String(i)
-                .padStart(
-                    2,
-                    "0"
-                ) +
-            "Viewed";
-
-
-        if (
-            data?.[field] === true
-        ) {
-
-            count++;
-
-        }
-
-    }
-
-
-    return count;
-
-}
-
-
-// =====================================================
 // SET TEXT
 // =====================================================
 
@@ -1030,29 +985,37 @@ function updateDashboard() {
         allStudents.length;
 
 
-    let totalViewed = 0;
-
     let totalOnline = 0;
 
 
+    // Report buckets follow the shared login-routing resolver, so the
+    // cards match Admin Students cohort sections. A/L students with no
+    // resolvable year (and unknown cohorts) count in All Students only.
     const categories = {
 
         grade10: {
             total: 0,
-            online: 0,
-            views: 0
+            online: 0
         },
 
         grade11: {
             total: 0,
-            online: 0,
-            views: 0
+            online: 0
         },
 
-        al: {
+        al2027: {
             total: 0,
-            online: 0,
-            views: 0
+            online: 0
+        },
+
+        al2028: {
+            total: 0,
+            online: 0
+        },
+
+        al2029: {
+            total: 0,
+            online: 0
         }
 
     };
@@ -1066,25 +1029,16 @@ function updateDashboard() {
 
 
             const type =
-                getStudentType(
+                resolveStudentCohort(
+                    student.id,
                     data
-                );
+                ).key;
 
 
             const active =
                 isStudentActive(
                     data
                 );
-
-
-            const viewed =
-                getViewedCount(
-                    data
-                );
-
-
-            totalViewed +=
-                viewed;
 
 
             if (active) {
@@ -1099,9 +1053,6 @@ function updateDashboard() {
             ) {
 
                 categories[type].total++;
-
-                categories[type].views +=
-                    viewed;
 
 
                 if (active) {
@@ -1123,12 +1074,6 @@ function updateDashboard() {
     setText(
         totalStudentsElement,
         total
-    );
-
-
-    setText(
-        totalViewedElement,
-        totalViewed
     );
 
 
@@ -1167,14 +1112,6 @@ function updateDashboard() {
     );
 
 
-    setText(
-        document.getElementById(
-            "reportAllViews"
-        ),
-        totalViewed
-    );
-
-
     // =================================================
     // GRADE 10
     // =================================================
@@ -1201,14 +1138,6 @@ function updateDashboard() {
         ),
         categories.grade10.total -
         categories.grade10.online
-    );
-
-
-    setText(
-        document.getElementById(
-            "reportGrade10Views"
-        ),
-        categories.grade10.views
     );
 
 
@@ -1241,49 +1170,92 @@ function updateDashboard() {
     );
 
 
-    setText(
-        document.getElementById(
-            "reportGrade11Views"
-        ),
-        categories.grade11.views
-    );
-
-
     // =================================================
-    // A/L
+    // A/L 2027
     // =================================================
 
     setText(
         document.getElementById(
-            "reportALTotal"
+            "reportAL2027Total"
         ),
-        categories.al.total
+        categories.al2027.total
     );
 
 
     setText(
         document.getElementById(
-            "reportALOnline"
+            "reportAL2027Online"
         ),
-        categories.al.online
+        categories.al2027.online
     );
 
 
     setText(
         document.getElementById(
-            "reportALOffline"
+            "reportAL2027Offline"
         ),
-        categories.al.total -
-        categories.al.online
+        categories.al2027.total -
+        categories.al2027.online
+    );
+
+
+    // =================================================
+    // A/L 2028
+    // =================================================
+
+    setText(
+        document.getElementById(
+            "reportAL2028Total"
+        ),
+        categories.al2028.total
     );
 
 
     setText(
         document.getElementById(
-            "reportALViews"
+            "reportAL2028Online"
         ),
-        categories.al.views
+        categories.al2028.online
     );
+
+
+    setText(
+        document.getElementById(
+            "reportAL2028Offline"
+        ),
+        categories.al2028.total -
+        categories.al2028.online
+    );
+
+
+    // =================================================
+    // A/L 2029
+    // =================================================
+
+    setText(
+        document.getElementById(
+            "reportAL2029Total"
+        ),
+        categories.al2029.total
+    );
+
+
+    setText(
+        document.getElementById(
+            "reportAL2029Online"
+        ),
+        categories.al2029.online
+    );
+
+
+    setText(
+        document.getElementById(
+            "reportAL2029Offline"
+        ),
+        categories.al2029.total -
+        categories.al2029.online
+    );
+
 
 
     // =================================================
@@ -1358,12 +1330,6 @@ async function loadStudents() {
 
         setText(
             totalStudentsElement,
-            "—"
-        );
-
-
-        setText(
-            totalViewedElement,
             "—"
         );
 
