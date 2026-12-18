@@ -14,6 +14,10 @@ import {
     onSnapshot
 } from "./firebase.js";
 
+import {
+    resolveStudentCohort
+} from "./student-cohort.js?v=al-routing-20261214";
+
 
 // =====================================================
 // ADMIN SESSION
@@ -317,207 +321,144 @@ function getPaperPagesField(
 
 
 // =====================================================
-// STUDENT TYPE
+// STUDENT COHORT SECTIONS
 // =====================================================
 
-function getStudentType(
-    data,
-    studentId = ""
+// Section assignment uses the same shared resolver as student
+// login routing. Do not add a second cohort rule here: the
+// explicit A/L 2028 numeric list, Grade 10/11 ID ranges,
+// A27/A28 series and five-digit fallback must stay in sync
+// with where each student is sent after signing in.
+const COHORT_SECTIONS = [
+    {
+        key: "grade10",
+        label: "Grade 10",
+        emptyText:
+            "No active Grade 10 students."
+    },
+    {
+        key: "grade11",
+        label: "Grade 11",
+        emptyText:
+            "No active Grade 11 students yet. " +
+            "The new batch will appear here."
+    },
+    {
+        key: "al2027",
+        label: "A/L 2027",
+        emptyText:
+            "No active A/L 2027 students."
+    },
+    {
+        key: "al2028",
+        label: "A/L 2028",
+        emptyText:
+            "No active A/L 2028 students."
+    },
+    {
+        key: "other",
+        label: "Other / Unassigned",
+        emptyText:
+            "No unassigned students."
+    }
+];
+
+
+function getStudentCohort(
+    student
 ) {
 
-    const firebaseType =
-        String(
-            data?.studentType ||
-            ""
-        )
-            .trim()
-            .toLowerCase();
+    const resolved =
+        resolveStudentCohort(
+            student?.id,
+            student?.data || {}
+        );
+
+
+    const isMainCohort =
+        COHORT_SECTIONS.some(
+            section =>
+                section.key === resolved.key &&
+                section.key !== "other"
+        );
+
+
+    const key =
+        isMainCohort
+            ? resolved.key
+            : "other";
+
+
+    const section =
+        COHORT_SECTIONS.find(
+            item =>
+                item.key === key
+        );
+
+
+    let label =
+        section.label;
 
 
     if (
-        firebaseType === "grade10" ||
-        firebaseType === "grade 10"
+        key === "other"
     ) {
-
-        return "grade10";
-
-    }
-
-
-    if (
-        firebaseType === "grade11" ||
-        firebaseType === "grade 11"
-    ) {
-
-        return "grade11";
-
-    }
-
-
-    if (
-        firebaseType === "al" ||
-        firebaseType === "a/l" ||
-        firebaseType === "a level" ||
-        firebaseType === "advanced" ||
-        firebaseType === "advanced level"
-    ) {
-
-        return "al";
-
-    }
-
-
-    const firebaseGrade =
-        String(
-            data?.grade ||
-            ""
-        )
-            .trim()
-            .toLowerCase();
-
-
-    if (
-        firebaseGrade === "10" ||
-        firebaseGrade === "grade10" ||
-        firebaseGrade === "grade 10"
-    ) {
-
-        return "grade10";
-
-    }
-
-
-    if (
-        firebaseGrade === "11" ||
-        firebaseGrade === "grade11" ||
-        firebaseGrade === "grade 11"
-    ) {
-
-        return "grade11";
-
-    }
-
-
-    if (
-        firebaseGrade === "al" ||
-        firebaseGrade === "a/l" ||
-        firebaseGrade === "a level" ||
-        firebaseGrade === "advanced" ||
-        firebaseGrade === "advanced level"
-    ) {
-
-        return "al";
-
-    }
-
-
-    const id =
-        String(
-            studentId ||
-            ""
-        )
-            .trim()
-            .toUpperCase();
-
-
-    // ---------------------------------------------
-    // Grade 11
-    // ---------------------------------------------
-
-    if (
-        /^\d{5}$/.test(id)
-    ) {
-
-        const number =
-            Number(id);
-
 
         if (
-            number >= 26000 &&
-            number <= 26999
+            resolved.type === "al" &&
+            resolved.alYear
         ) {
 
-            return "grade11";
+            label =
+                "A/L " +
+                resolved.alYear;
 
         }
-
-
-        // -----------------------------------------
-        // Grade 10
-        // -----------------------------------------
-
-        if (
-            number >= 27000 &&
-            number <= 27999
+        else if (
+            resolved.type === "al"
         ) {
 
-            return "grade10";
+            label =
+                "A/L — Year Not Set";
+
+        }
+        else {
+
+            label =
+                "Unassigned";
 
         }
 
     }
 
 
-    // ---------------------------------------------
-    // A/L
-    // ---------------------------------------------
-
-    if (
-        /^A\d{5}$/.test(id)
-    ) {
-
-        return "al";
-
-    }
-
-
-    return "al";
+    return {
+        ...resolved,
+        key,
+        section,
+        label
+    };
 
 }
 
 
-// =====================================================
-// TYPE LABEL
-// =====================================================
-
-function getStudentTypeLabel(
-    type,
-    data = {},
-    studentId = ""
+function getStudentCohortKey(
+    student
 ) {
 
-    if (type === "grade10") return "Grade 10";
-    if (type === "grade11") return "Grade 11";
+    return getStudentCohort(
+        student
+    ).key;
 
-    if (type === "al") {
-        const id = String(studentId || "").trim().toUpperCase();
-        const savedYear = Number(data?.alYear);
-        if ([2027, 2028, 2029].includes(savedYear)) return "A/L " + savedYear;
-
-        if (/^(?:A27\\d{3}|27C\\d{5})$/.test(id)) return "A/L 2027";
-        if (/^(?:A28\\d{3}|28[CN]\\d{5})$/.test(id)) return "A/L 2028";
-        if (/^A29\\d{3}$/.test(id)) return "A/L 2029";
-
-        const al2028NumericIds = new Set("11074 11094 12705 13959 14069 14319 14334 14368 14369 14421 14723 14800 15189 15483 15508 15585 15690 15854 15960 16365 16889 16890 16891 16892 16895 16896 16898 16899 16900 16902 16903 16906 16907 16908 16909 16910 16913 16914 16915 16920 16923 16924 16941 16947 16966 16967 16975 16978 16979 16980 16986 16987 16988 16991 16995 17038 17039 17052 17054 17064 17071 17080 17093 17125 17172 17187 17188 17190 17191 17197 17205 17206 17207 17208 17209 17210 17212 17213 17218 17220 17225 17226 17240 17241 17242 17243 17244 17246 17247 17249 17254 17256 17269 17279 17280 17287 17288 17296 17306 17307 17317 17326 17327 17364 17366 17368 17386 17387 17427 17450".split(/\\s+/));
-        if (al2028NumericIds.has(id)) return "A/L 2028";
-
-        return "A/L";
-    }
-
-    return "Student";
 }
 
-
-// =====================================================
-// TYPE CLASS
-// =====================================================
 
 function getStudentTypeClass(
-    type
+    cohortKey
 ) {
 
     if (
-        type === "grade10"
+        cohortKey === "grade10"
     ) {
 
         return "grade10";
@@ -526,7 +467,7 @@ function getStudentTypeClass(
 
 
     if (
-        type === "grade11"
+        cohortKey === "grade11"
     ) {
 
         return "grade11";
@@ -534,7 +475,49 @@ function getStudentTypeClass(
     }
 
 
+    if (
+        cohortKey === "other"
+    ) {
+
+        return "other";
+
+    }
+
+
     return "al";
+
+}
+
+
+function countStudentsByCohort(
+    students
+) {
+
+    const counts =
+        Object.fromEntries(
+            COHORT_SECTIONS.map(
+                section => [
+                    section.key,
+                    0
+                ]
+            )
+        );
+
+
+    students.forEach(
+        student => {
+
+            counts[
+                getStudentCohortKey(
+                    student
+                )
+            ]++;
+
+        }
+    );
+
+
+    return counts;
 
 }
 
@@ -917,10 +900,9 @@ function getFilteredStudents() {
                 student.data;
 
 
-            const studentType =
-                getStudentType(
-                    data,
-                    student.id
+            const cohort =
+                getStudentCohort(
+                    student
                 );
 
 
@@ -936,7 +918,14 @@ function getFilteredStudents() {
                     " " +
                     name +
                     " " +
-                    studentType
+                    cohort.label +
+                    " " +
+                    cohort.key +
+                    " " +
+                    (
+                        data?.studentType ||
+                        ""
+                    )
                 )
                     .toLowerCase();
 
@@ -950,7 +939,7 @@ function getFilteredStudents() {
 
             const matchesType =
                 type === "all" ||
-                studentType === type;
+                cohort.key === type;
 
 
             const active =
@@ -997,44 +986,180 @@ function renderStudents() {
         getFilteredStudents();
 
 
-    if (
-        students.length === 0
-    ) {
-
-        studentTable.innerHTML = `
-
-            <tr>
-
-                <td
-                    colspan="6"
-                    style="
-                        text-align:center;
-                        padding:30px;
-                        color:#94a3b8;
-                    "
-                >
-
-                    No students found.
-
-                </td>
-
-            </tr>
-
-        `;
+    const selectedCohort =
+        (
+            typeFilter?.value ||
+            "all"
+        )
+            .trim()
+            .toLowerCase();
 
 
-        return;
+    const totalCounts =
+        countStudentsByCohort(
+            allStudents
+        );
 
-    }
+
+    const visibleCounts =
+        countStudentsByCohort(
+            students
+        );
+
+
+    const groupedStudents =
+        Object.fromEntries(
+            COHORT_SECTIONS.map(
+                section => [
+                    section.key,
+                    []
+                ]
+            )
+        );
+
+
+    students.forEach(
+        student => {
+
+            groupedStudents[
+                getStudentCohortKey(
+                    student
+                )
+            ].push(
+                student
+            );
+
+        }
+    );
+
+
+    // The four main cohorts always stay visible, including
+    // Grade 11 at zero while the new batch is pending. The
+    // Other section appears only when an active student
+    // cannot be assigned to a main cohort, or when it is
+    // explicitly selected in the cohort filter.
+    const sectionsToRender =
+        COHORT_SECTIONS.filter(
+            section => {
+
+                if (
+                    selectedCohort !== "all"
+                ) {
+
+                    return (
+                        section.key ===
+                        selectedCohort
+                    );
+
+                }
+
+
+                return (
+                    section.key !== "other" ||
+                    totalCounts.other > 0
+                );
+
+            }
+        );
 
 
     studentTable.innerHTML =
-        students
+        sectionsToRender
             .map(
-                student =>
-                    renderStudentRow(
-                        student
-                    )
+                section => {
+
+                    const sectionStudents =
+                        groupedStudents[
+                            section.key
+                        ];
+
+
+                    const visibleCount =
+                        visibleCounts[
+                            section.key
+                        ];
+
+
+                    const totalCount =
+                        totalCounts[
+                            section.key
+                        ];
+
+
+                    const countText =
+                        visibleCount === totalCount
+                            ? (
+                                visibleCount +
+                                (
+                                    visibleCount === 1
+                                        ? " student"
+                                        : " students"
+                                )
+                            )
+                            : (
+                                visibleCount +
+                                " of " +
+                                totalCount +
+                                " students"
+                            );
+
+
+                    const emptyText =
+                        totalCount === 0
+                            ? section.emptyText
+                            : (
+                                "No students match the " +
+                                "current search or filters."
+                            );
+
+
+                    const rows =
+                        sectionStudents.length > 0
+                            ? sectionStudents
+                                .map(
+                                    student =>
+                                        renderStudentRow(
+                                            student
+                                        )
+                                )
+                                .join("")
+                            : `
+                                <tr class="cohort-empty-row">
+                                    <td colspan="6">
+                                        ${escapeHTML(
+                                            emptyText
+                                        )}
+                                    </td>
+                                </tr>
+                            `;
+
+
+                    return `
+                        <tr
+                            class="cohort-section-row"
+                            data-cohort-section="${escapeHTML(
+                                section.key
+                            )}"
+                        >
+                            <td colspan="6">
+                                <div class="cohort-section-heading">
+                                    <span class="cohort-section-title">
+                                        ${escapeHTML(
+                                            section.label
+                                        )}
+                                    </span>
+                                    <span class="cohort-section-count">
+                                        ${escapeHTML(
+                                            countText
+                                        )}
+                                    </span>
+                                </div>
+                            </td>
+                        </tr>
+                        ${rows}
+                    `;
+
+                }
             )
             .join("");
 
@@ -1053,24 +1178,19 @@ function renderStudentRow(
         student.data;
 
 
-    const type =
-        getStudentType(
-            data,
-            student.id
+    const cohort =
+        getStudentCohort(
+            student
         );
 
 
     const typeLabel =
-        getStudentTypeLabel(
-            type,
-            data,
-            student.id
-        );
+        cohort.label;
 
 
     const typeClass =
         getStudentTypeClass(
-            type
+            cohort.key
         );
 
 
@@ -3656,14 +3776,11 @@ if (
 
 function updateCounts() {
 
-    let grade10 =
-        0;
+    const counts =
+        countStudentsByCohort(
+            allStudents
+        );
 
-    let grade11 =
-        0;
-
-    let al =
-        0;
 
     let active =
         0;
@@ -3671,34 +3788,6 @@ function updateCounts() {
 
     allStudents.forEach(
         student => {
-
-            const type =
-                getStudentType(
-                    student.data,
-                    student.id
-                );
-
-
-            if (
-                type === "grade10"
-            ) {
-
-                grade10++;
-
-            }
-            else if (
-                type === "grade11"
-            ) {
-
-                grade11++;
-
-            }
-            else {
-
-                al++;
-
-            }
-
 
             if (
                 isStudentActive(
@@ -3732,9 +3821,15 @@ function updateCounts() {
         );
 
 
-    const alElement =
+    const al2027Element =
         document.getElementById(
-            "alStudents"
+            "al2027Students"
+        );
+
+
+    const al2028Element =
+        document.getElementById(
+            "al2028Students"
         );
 
 
@@ -3759,7 +3854,7 @@ function updateCounts() {
     ) {
 
         grade10Element.textContent =
-            grade10;
+            counts.grade10;
 
     }
 
@@ -3769,17 +3864,27 @@ function updateCounts() {
     ) {
 
         grade11Element.textContent =
-            grade11;
+            counts.grade11;
 
     }
 
 
     if (
-        alElement
+        al2027Element
     ) {
 
-        alElement.textContent =
-            al;
+        al2027Element.textContent =
+            counts.al2027;
+
+    }
+
+
+    if (
+        al2028Element
+    ) {
+
+        al2028Element.textContent =
+            counts.al2028;
 
     }
 

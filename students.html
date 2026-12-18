@@ -401,7 +401,7 @@
             display: grid;
 
             grid-template-columns:
-                repeat(5, 1fr);
+                repeat(6, 1fr);
 
             gap: 16px;
 
@@ -677,6 +677,100 @@
         }
 
 
+        .cohort-section-row td {
+            padding:
+                15px;
+
+            background:
+                linear-gradient(
+                    90deg,
+                    #eef2ff,
+                    #f8fafc
+                );
+
+            border-top:
+                2px solid
+                #c7d2fe;
+
+            border-bottom:
+                1px solid
+                #dbe3ef;
+        }
+
+
+        .cohort-section-row:hover td {
+            background:
+                linear-gradient(
+                    90deg,
+                    #eef2ff,
+                    #f8fafc
+                );
+        }
+
+
+        .cohort-section-heading {
+            display: flex;
+
+            align-items: center;
+
+            justify-content: space-between;
+
+            gap: 14px;
+
+            flex-wrap: wrap;
+        }
+
+
+        .cohort-section-title {
+            color: #111827;
+
+            font-size: 15px;
+
+            font-weight: 800;
+        }
+
+
+        .cohort-section-count {
+            display: inline-flex;
+
+            align-items: center;
+
+            padding:
+                5px 10px;
+
+            border:
+                1px solid
+                #c7d2fe;
+
+            border-radius: 999px;
+
+            background: white;
+
+            color: #4338ca;
+
+            font-size: 11px;
+
+            font-weight: 800;
+
+            white-space: nowrap;
+        }
+
+
+        .cohort-empty-row td {
+            padding:
+                24px 15px;
+
+            color: #94a3b8;
+
+            text-align: center;
+        }
+
+
+        .cohort-empty-row:hover td {
+            background: white;
+        }
+
+
         .student-id {
             font-weight: 800;
 
@@ -734,6 +828,13 @@
             background: #dcfce7;
 
             color: #15803d;
+        }
+
+
+        .student-type-badge.other {
+            background: #fef3c7;
+
+            color: #92400e;
         }
 
 
@@ -1688,18 +1789,38 @@
             <div class="stat-card">
 
                 <div class="stat-label">
-                    A/L STUDENTS
+                    A/L 2027
                 </div>
 
                 <div
-                    id="alStudents"
+                    id="al2027Students"
                     class="stat-number"
                 >
                     0
                 </div>
 
                 <div class="stat-description">
-                    Advanced Level
+                    Advanced Level 2027
+                </div>
+
+            </div>
+
+
+            <div class="stat-card">
+
+                <div class="stat-label">
+                    A/L 2028
+                </div>
+
+                <div
+                    id="al2028Students"
+                    class="stat-number"
+                >
+                    0
+                </div>
+
+                <div class="stat-description">
+                    Advanced Level 2028
                 </div>
 
             </div>
@@ -1757,11 +1878,7 @@
             >
 
                 <option value="all">
-                    All Categories
-                </option>
-
-                <option value="al">
-                    A/L Students
+                    All Cohorts
                 </option>
 
                 <option value="grade10">
@@ -1770,6 +1887,18 @@
 
                 <option value="grade11">
                     Grade 11
+                </option>
+
+                <option value="al2027">
+                    A/L 2027
+                </option>
+
+                <option value="al2028">
+                    A/L 2028
+                </option>
+
+                <option value="other">
+                    Other / Unassigned
                 </option>
 
             </select>
@@ -1816,7 +1945,7 @@
                 </h3>
 
                 <span>
-                    Manage registered students
+                    Grouped by cohort
                 </span>
 
             </div>
@@ -2505,7 +2634,7 @@
 
 <script
     type="module"
-    src="students.js?v=account-lock-2"
+    src="students.js?v=cohort-sections-1"
 ></script>
 
 
