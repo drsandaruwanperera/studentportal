@@ -368,6 +368,9 @@ async function loadStudents() {
         snapshot.forEach(
             studentDoc => {
 
+                // Archived past-batch records are not onboarding students.
+                if (studentDoc.data()?.archived === true) return;
+
                 allStudents.push({
 
                     id:

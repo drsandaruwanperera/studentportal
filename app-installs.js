@@ -199,6 +199,7 @@ function initializeAppInstallReport() {
 
             snapshot.forEach((studentDocument) => {
                 const data = studentDocument.data() || {};
+                if (data.archived === true) return;
                 const firstOpenedAt = toMillis(data.lmsAppFirstLoginAt);
 
                 if (!firstOpenedAt) return;
