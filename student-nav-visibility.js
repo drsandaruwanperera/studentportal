@@ -8,7 +8,7 @@ import {
   NAV_VISIBILITY_DOC_ID,
   applyStudentNavVisibility,
   navVisibilityMapFromData
-} from "./student-nav-config.js?v=1";
+} from "./student-nav-config.js?v=2";
 import { db, doc, onSnapshot } from "./firebase.js";
 
 let currentMap = navVisibilityMapFromData(null);

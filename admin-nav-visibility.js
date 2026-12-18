@@ -11,7 +11,7 @@ import {
   buildNavVisibilityDocument,
   navVisibilityMapFromData,
   navigationToggleRowsHtml
-} from "./student-nav-config.js?v=1";
+} from "./student-nav-config.js?v=2";
 import { db, doc, onSnapshot, setDoc } from "./firebase.js";
 
 const list = document.getElementById("navigationButtonsList");
