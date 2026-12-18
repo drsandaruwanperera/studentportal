@@ -24,9 +24,8 @@
 export const STUDENT_NAV_ITEMS = Object.freeze([
   Object.freeze({ id: "home", label: "Home", locked: true, lockedNote: "Always shown so students can get back to their dashboard." }),
   Object.freeze({ id: "study", label: "Study" }),
-  Object.freeze({ id: "fees", label: "Fees" }),
+  Object.freeze({ id: "exam", label: "Exam" }),
   Object.freeze({ id: "results", label: "Results" }),
-  Object.freeze({ id: "activity", label: "Activity" }),
   Object.freeze({ id: "profile", label: "Profile", locked: true, lockedNote: "Always shown so students can reach sign-out." })
 ]);
 
