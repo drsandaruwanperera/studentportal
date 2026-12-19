@@ -1,4 +1,4 @@
-// Shared SMS helpers (sms-shared.js?v=1)
+// Shared SMS helpers (sms-shared.js?v=2)
 // Pure logic used by Admin SMS. No provider calls here — sending
 // happens server-side later, once the provider API is connected.
 
@@ -63,6 +63,7 @@ export const SMS_AUTO_ALERTS = [
 export function defaultSmsSettings() {
     return {
         apiConnected: false,
+        phonePrompt: true,
         ratePerSms: SMS_DEFAULT_RATE,
         senderId: "",
         autoAlerts: { newPaper: false, newQuiz: false, notice: false, feesDue: false, results: false }
@@ -76,6 +77,8 @@ export function normalizeSmsSettings(data) {
     const alerts = src.autoAlerts && typeof src.autoAlerts === "object" ? src.autoAlerts : {};
     return {
         apiConnected: src.apiConnected === true,
+        // Mandatory login-time mobile prompt: ON unless admin turns it off.
+        phonePrompt: src.phonePrompt !== false,
         ratePerSms: Number.isFinite(rate) && rate >= 0 ? rate : base.ratePerSms,
         senderId: String(src.senderId || "").trim().slice(0, 11),
         autoAlerts: {

@@ -1,7 +1,7 @@
 import { db, doc, getDoc, updateDoc } from "./firebase.js";
 import { getStudentOnboardingType, isStudentOnboardingComplete } from "./student-onboarding.js";
 import { requireRecoveryCodeSetup } from "./student-recovery-setup.js";
-import { normalizePhoneNumber, studentPhone } from "./sms-shared.js?v=1";
+import { normalizePhoneNumber, studentPhone } from "./sms-shared.js?v=2";
 
 const byId = id => document.getElementById(id);
 const studentId = String(sessionStorage.getItem("studentId") || "").trim().toUpperCase();

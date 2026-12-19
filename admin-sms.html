@@ -74,9 +74,18 @@
           <span class="sms-eyebrow">PHONE NUMBERS</span>
           <h2>Who can receive SMS?</h2>
           <p>Only active students with a valid mobile number can receive SMS. Archived students are never included.
-          Students can add their number in Profile → Edit details, and admins can add it in Students → Edit.</p>
+          Students without a number are asked for it at login (below), can add it in Profile → Edit details, and admins can add it in Students → Edit.</p>
         </div>
       </div>
+      <div class="sms-toggle-list">
+        <label class="sms-switch-row">
+          <input type="checkbox" id="smsPhonePrompt" checked disabled>
+          <span><strong>Ask for mobile number at login</strong>
+          <small>Students without a mobile number must add one after signing in before they can continue.
+          Turn this off to stop asking.</small></span>
+        </label>
+      </div>
+      <p class="sms-message" id="smsPhonePromptStatus" role="status" aria-live="polite"></p>
       <div class="sms-coverage" id="smsCoverage">
         <div class="sms-empty">Loading phone coverage…</div>
       </div>
@@ -153,6 +162,6 @@
   </div>
 </div>
 
-<script type="module" src="admin-sms.js?v=1"></script>
+<script type="module" src="admin-sms.js?v=2"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 // =====================================================
-// ADMIN SMS (admin-sms.js?v=1)
+// ADMIN SMS (admin-sms.js?v=2)
 // Superadmin-only. Compose + templates + audience/cost
 // estimate, phone coverage, auto-alert toggles and
 // provider settings (appSettings/sms). The provider API
@@ -19,7 +19,7 @@ import {
     smsAudienceStats,
     smsRecipientCount,
     smsSegmentInfo
-} from "./sms-shared.js?v=1";
+} from "./sms-shared.js?v=2";
 import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
 
 const SMS_SEND_ENDPOINT = "https://asia-south1-answersheet2026.cloudfunctions.net/smsSend";
@@ -63,6 +63,8 @@ async function initAdminSms() {
         reviewBtn: document.getElementById("smsReviewBtn"),
         clearBtn: document.getElementById("smsClearBtn"),
         coverage: document.getElementById("smsCoverage"),
+        phonePrompt: document.getElementById("smsPhonePrompt"),
+        phonePromptStatus: document.getElementById("smsPhonePromptStatus"),
         autoAlerts: document.getElementById("smsAutoAlerts"),
         autoStatus: document.getElementById("smsAutoStatus"),
         apiStatus: document.getElementById("smsApiStatus"),
@@ -148,6 +150,8 @@ async function initAdminSms() {
         els.banner.hidden = settings.apiConnected;
         if (document.activeElement !== els.rate) els.rate.value = settings.ratePerSms;
         if (document.activeElement !== els.senderId) els.senderId.value = settings.senderId;
+        els.phonePrompt.checked = settings.phonePrompt === true;
+        els.phonePrompt.disabled = false;
         els.autoAlerts.querySelectorAll("[data-auto-alert]").forEach((input) => {
             input.checked = settings.autoAlerts[input.getAttribute("data-auto-alert")] === true;
             input.disabled = false;
@@ -274,6 +278,14 @@ async function initAdminSms() {
         const ok = await saveSettings({ autoAlerts: next }, els.autoStatus,
             "auto-alert choices updated. They start working when the provider API is connected.");
         if (!ok) input.checked = !input.checked;
+    });
+
+    els.phonePrompt.addEventListener("change", async () => {
+        const on = els.phonePrompt.checked;
+        const ok = await saveSettings({ phonePrompt: on }, els.phonePromptStatus,
+            on ? "students without a mobile number will be asked at login."
+               : "login mobile-number prompt is off.");
+        if (!ok) els.phonePrompt.checked = !on;
     });
 
     els.saveSettingsBtn.addEventListener("click", async () => {
