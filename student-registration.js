@@ -1,9 +1,11 @@
 import { db, doc, getDoc, updateDoc } from "./firebase.js";
 import { getStudentCohort, isStudentOnboardingComplete } from "./student-onboarding.js?v=al-routing-20261214";
+import { normalizePhoneNumber, studentPhone } from "./sms-shared.js?v=1";
 
 const registrationStudentId = document.getElementById("registrationStudentId");
 const fullNameInput = document.getElementById("fullName");
 const nicNumberInput = document.getElementById("nicNumber");
+const phoneNumberInput = document.getElementById("phoneNumber");
 const newPasswordInput = document.getElementById("newPassword");
 const confirmPasswordInput = document.getElementById("confirmPassword");
 const registrationConfirm = document.getElementById("registrationConfirm");
@@ -140,7 +142,7 @@ setupPasswordToggle(toggleConfirmPassword, confirmPasswordInput);
     })
 );
 
-[fullNameInput, nicNumberInput].forEach(input =>
+[fullNameInput, nicNumberInput, phoneNumberInput].forEach(input =>
     input?.addEventListener("input", clearMessage)
 );
 
@@ -182,6 +184,10 @@ async function loadStudent() {
 
         if (nicNumberInput && data?.nicNumber) {
             nicNumberInput.value = String(data.nicNumber);
+        }
+
+        if (phoneNumberInput) {
+            phoneNumberInput.value = studentPhone(data);
         }
     } catch (error) {
         console.error("Load registration error:", error);
@@ -226,6 +232,13 @@ async function completeRegistration() {
             return;
         }
 
+        const phoneNumber = normalizePhoneNumber(phoneNumberInput?.value);
+        if (!phoneNumber) {
+            showMessage("Please enter a valid Sri Lanka mobile number (e.g. 0771234567) for SMS updates.");
+            phoneNumberInput?.focus();
+            return;
+        }
+
         const password = validatePassword();
         if (!password.valid) {
             showMessage(password.message);
@@ -252,6 +265,7 @@ async function completeRegistration() {
             name: name.value,
             studentName: name.value,
             nicNumber: nic.value,
+            phoneNumber,
             password: password.value,
             mustChangePassword: false,
             profileCompleted: true,

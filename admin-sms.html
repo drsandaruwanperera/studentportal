@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#050b1a">
+  <title>SMS | Dr. Sandaruwan LMS Admin</title>
+  <link rel="stylesheet" href="admin-sms.css?v=1">
+  <link rel="stylesheet" href="admin-nav.css?v=2">
+</head>
+<body data-admin-section="sms">
+<div class="sms-admin-layout">
+  <div id="admin-nav"></div>
+  <script src="admin-nav.js?v=5"></script>
+
+  <main class="admin-main sms-main">
+    <header class="sms-page-header">
+      <div>
+        <div class="sms-eyebrow">STUDENT SMS ALERTS</div>
+        <h1>SMS</h1>
+        <p>Send LMS updates to students by SMS — new papers, quizzes, notices, fees reminders and results.
+        Nothing can send until the provider API is connected.</p>
+      </div>
+      <a class="sms-back-link" href="admin.html">&larr; Admin Dashboard</a>
+    </header>
+
+    <div class="sms-banner" id="smsApiBanner" role="alert">
+      <strong>SMS API not connected yet.</strong>
+      <span>You can prepare messages, templates, auto-alert choices and settings now. The Send button stays
+      disabled until the provider API key is connected on the server and the API status below shows Connected.
+      No SMS will be sent from this page before then.</span>
+    </div>
+
+    <section class="sms-card" aria-label="Compose SMS">
+      <div class="sms-list-heading">
+        <div>
+          <span class="sms-eyebrow">COMPOSE</span>
+          <h2>New SMS</h2>
+          <p>Choose a template or write your own. Keep it short — one English SMS holds 160 characters;
+          Sinhala (Unicode) holds 70, so longer messages cost more per student.</p>
+        </div>
+      </div>
+
+      <div class="sms-form-grid">
+        <label class="sms-field">
+          <span>Template</span>
+          <select id="smsTemplate">
+            <option value="">Write my own message</option>
+          </select>
+        </label>
+        <label class="sms-field">
+          <span>Audience</span>
+          <select id="smsAudience"></select>
+        </label>
+        <label class="sms-field sms-field-wide">
+          <span>Message</span>
+          <textarea id="smsMessage" rows="4" maxlength="1000"
+            placeholder="e.g. Dr. Sandaruwan LMS: A new paper is now available for A/L 2027. Open the LMS: https://drsandaruwanperera.lk/studentportal/"></textarea>
+        </label>
+      </div>
+
+      <div class="sms-estimate" id="smsEstimate" aria-live="polite">Loading students…</div>
+      <p class="sms-message" id="smsComposeStatus" role="status" aria-live="polite"></p>
+
+      <div class="sms-actions">
+        <button type="button" class="sms-primary-btn" id="smsReviewBtn">Review before sending</button>
+        <button type="button" class="sms-secondary-btn" id="smsClearBtn">Clear</button>
+      </div>
+    </section>
+
+    <section class="sms-card" aria-label="Phone number coverage">
+      <div class="sms-list-heading">
+        <div>
+          <span class="sms-eyebrow">PHONE NUMBERS</span>
+          <h2>Who can receive SMS?</h2>
+          <p>Only active students with a valid mobile number can receive SMS. Archived students are never included.
+          Students can add their number in Profile → Edit details, and admins can add it in Students → Edit.</p>
+        </div>
+      </div>
+      <div class="sms-coverage" id="smsCoverage">
+        <div class="sms-empty">Loading phone coverage…</div>
+      </div>
+    </section>
+
+    <section class="sms-card" aria-label="Auto alerts">
+      <div class="sms-list-heading">
+        <div>
+          <span class="sms-eyebrow">AUTO ALERTS</span>
+          <h2>Automatic SMS</h2>
+          <p>Choose which LMS updates should SMS students automatically. These choices are saved now;
+          they start working when the provider API is connected.</p>
+        </div>
+      </div>
+      <div class="sms-toggle-list" id="smsAutoAlerts"></div>
+      <p class="sms-message" id="smsAutoStatus" role="status" aria-live="polite"></p>
+    </section>
+
+    <section class="sms-card" aria-label="SMS settings">
+      <div class="sms-list-heading">
+        <div>
+          <span class="sms-eyebrow">SETTINGS</span>
+          <h2>Provider settings</h2>
+          <p>The API key is never entered here — it will be stored only on the server when the provider is connected.</p>
+        </div>
+      </div>
+      <div class="sms-form-grid">
+        <label class="sms-field">
+          <span>API status</span>
+          <input type="text" id="smsApiStatus" value="Not connected" readonly>
+        </label>
+        <label class="sms-field">
+          <span>Rate per SMS (Rs.)</span>
+          <input type="number" id="smsRate" min="0" step="0.01" value="0.43">
+        </label>
+        <label class="sms-field">
+          <span>Sender ID (max 11 characters)</span>
+          <input type="text" id="smsSenderId" maxlength="11" placeholder="e.g. Sandaruwan">
+        </label>
+      </div>
+      <p class="sms-message" id="smsSettingsStatus" role="status" aria-live="polite"></p>
+      <div class="sms-actions">
+        <button type="button" class="sms-primary-btn" id="smsSaveSettingsBtn">Save settings</button>
+      </div>
+    </section>
+
+    <section class="sms-card" aria-label="SMS send log">
+      <div class="sms-list-heading">
+        <div>
+          <span class="sms-eyebrow">SEND LOG</span>
+          <h2>Sent messages</h2>
+          <p>Every broadcast will be recorded here with its audience, recipient count and estimated cost.</p>
+        </div>
+      </div>
+      <p class="sms-message" id="smsLogStatus" role="status" aria-live="polite"></p>
+      <div class="sms-log-list" id="smsLogList">
+        <div class="sms-empty">No SMS sent yet.</div>
+      </div>
+    </section>
+
+    <footer class="sms-page-footer">Dr. Sandaruwan Student Assessment Portal · SMS Alerts</footer>
+  </main>
+</div>
+
+<div class="sms-modal-overlay" id="smsConfirmModal" hidden>
+  <div class="sms-modal" role="dialog" aria-modal="true" aria-labelledby="smsConfirmTitle">
+    <h2 id="smsConfirmTitle">Confirm SMS broadcast</h2>
+    <div class="sms-confirm-body" id="smsConfirmBody"></div>
+    <p class="sms-message" id="smsConfirmStatus" role="status" aria-live="polite"></p>
+    <div class="sms-actions">
+      <button type="button" class="sms-secondary-btn" id="smsConfirmCancelBtn">Cancel</button>
+      <button type="button" class="sms-primary-btn" id="smsConfirmSendBtn" disabled>Send SMS</button>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="admin-sms.js?v=1"></script>
+</body>
+</html>

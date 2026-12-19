@@ -1,5 +1,5 @@
 /* =====================================================
-   SHARED ADMIN NAVIGATION  (admin-nav.js?v=4)
+   SHARED ADMIN NAVIGATION  (admin-nav.js?v=5)
    Renders the LMT admin sidebar into <div id="admin-nav">.
    Standalone: no dependency on admin.js or session.js,
    and it NEVER redirects anyone — per-page scripts own
@@ -74,6 +74,7 @@
         logout: icon('<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>'),
         wallet: icon('<path d="M21 12V7H5a2 2 0 0 1 0-4h14v4"/><path d="M3 5v14a2 2 0 0 0 2 2h16v-5"/><path d="M18 12a2 2 0 0 0 0 4h4v-4Z"/>'),
         exam: icon('<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>'),
+        sms: icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>'),
         chevron: icon('<path d="m6 9 6 6 6-6"/>')
     };
 
@@ -95,6 +96,7 @@
         },
         { section: "fees", label: "Fees", href: "admin-fees.html", icon: "wallet", superadmin: true },
         { section: "exam", label: "Exam", href: "admin-exam.html", icon: "exam", superadmin: true },
+        { section: "sms", label: "SMS", href: "admin-sms.html", icon: "sms", superadmin: true },
         { section: "results", label: "Results", href: "admin-results.html", icon: "results", superadmin: true },
         {
             section: "papers", label: "Papers", href: "paper-management.html", icon: "papers", superadmin: true,

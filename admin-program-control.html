@@ -336,7 +336,7 @@ form.addEventListener("submit",async e=>{
  }catch(error){console.error(error);alert("Could not save monthly paper. Check Firestore permission."+(error.message?"\n\n"+error.message:""));save.disabled=false;save.textContent="Retry";}
 });
 onSnapshot(collection(db,"monthlyTopRankingPapers"),snap=>render(snap.docs.map(d=>({id:d.id,...d.data()}))),error=>{console.error(error);list.innerHTML='<div class="monthly-empty">Could not load monthly papers.</div>';});
-</script><script src="admin-nav.js?v=4"></script>
+</script><script src="admin-nav.js?v=5"></script>
 
 
 </body></html>

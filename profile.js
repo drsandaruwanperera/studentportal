@@ -1,6 +1,7 @@
 import { db, doc, getDoc, updateDoc } from "./firebase.js";
 import { getStudentOnboardingType, isStudentOnboardingComplete } from "./student-onboarding.js";
 import { requireRecoveryCodeSetup } from "./student-recovery-setup.js";
+import { normalizePhoneNumber, studentPhone } from "./sms-shared.js?v=1";
 
 const byId = id => document.getElementById(id);
 const studentId = String(sessionStorage.getItem("studentId") || "").trim().toUpperCase();
@@ -85,6 +86,7 @@ function renderProfile(data) {
   byId("profileName").textContent = name;
   byId("profileStudentId").textContent = studentId;
   byId("profileNic").textContent = String(data?.nicNumber || "Not provided");
+  byId("profilePhone").textContent = studentPhone(data) || "Not provided — add it so LMS updates can reach you by SMS";
   byId("profileCategory").textContent = category;
   byId("profileProgramme").textContent = category;
   byId("profileOnboardingStatus").textContent = onboardingComplete ? "Completed" : "Pending";
@@ -97,6 +99,7 @@ function renderProfile(data) {
 
   byId("editFullName").value = name;
   byId("editNic").value = String(data?.nicNumber || sessionStorage.getItem("studentNIC") || "");
+  byId("editPhone").value = studentPhone(data);
 
   byId("recoveryStatusTitle").textContent = recoveryReady ? "Recovery Key saved securely" : "Recovery Key not set up";
   byId("recoveryStatusDetail").textContent = recoveryReady
@@ -155,7 +158,7 @@ byId("editProfileOpen")?.addEventListener("click", () => {
   setVisible(form, Boolean(form?.hidden));
   if (form && !form.hidden) {
     byId("editFullName").focus();
-    setMessage(byId("profileEditMessage"), "Change your name or NIC. Student ID and programme category remain administrator-managed.");
+    setMessage(byId("profileEditMessage"), "Change your name, NIC or mobile number. Student ID and programme category remain administrator-managed.");
   }
 });
 
@@ -172,6 +175,7 @@ byId("editProfileForm")?.addEventListener("submit", async event => {
 
   const name = validateName(byId("editFullName").value);
   const nic = validateNic(byId("editNic").value);
+  const phoneNumber = normalizePhoneNumber(byId("editPhone").value);
   const password = byId("editProfilePassword").value;
 
   if (!name) {
@@ -182,6 +186,11 @@ byId("editProfileForm")?.addEventListener("submit", async event => {
   if (!nic) {
     setMessage(byId("profileEditMessage"), "Enter a valid NIC number.", "error");
     byId("editNic").focus();
+    return;
+  }
+  if (!phoneNumber) {
+    setMessage(byId("profileEditMessage"), "Enter a valid Sri Lanka mobile number (e.g. 0771234567) for SMS updates.", "error");
+    byId("editPhone").focus();
     return;
   }
 
@@ -196,6 +205,7 @@ byId("editProfileForm")?.addEventListener("submit", async event => {
       name,
       studentName: name,
       nicNumber: nic,
+      phoneNumber,
       lastProfileUpdatedAt: Date.now()
     });
     sessionStorage.setItem("studentName", name);

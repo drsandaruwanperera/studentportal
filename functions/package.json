@@ -1,1 +1,1 @@
-{"dependencies":{"firebase-admin":"^12.7.0","firebase-functions":"^6.3.0"},"description":"Cloud Functions for Dr. Sandaruwan LMS (Study Buddy AI chat)","engines":{"node":"20"},"main":"index.js","name":"dr-sandaruwan-lms-functions","type":"module"}
+{"dependencies": {"firebase-admin": "^12.7.0", "firebase-functions": "^6.3.0"}, "description": "Cloud Functions for Dr. Sandaruwan LMS (Study Buddy AI chat, SMS alerts)", "engines": {"node": "20"}, "main": "index.js", "name": "dr-sandaruwan-lms-functions", "type": "module"}
