@@ -144,3 +144,74 @@ export const studyBuddyChat = onRequest(
         }
     }
 );
+
+// =====================================================
+// SMS broadcast endpoint (provider API not connected yet)
+//
+// When the provider is ready:
+//   1. firebase functions:secrets:set SMS_API_KEY
+//   2. Implement createSmsProviderAdapter() below with the
+//      provider's API docs, bind the secret in onRequest
+//      secrets: [SMS_API_KEY], and pass the adapter in deps.
+//   3. Set appSettings/sms apiConnected = true.
+// Until then every request returns 503 sms_not_configured
+// and nothing is sent. The API key must live only as a
+// Cloud Functions secret — never in this repo or chat.
+// =====================================================
+
+import { handleSmsSendRequest, cohortKeyForStudent } from "./sms-core.js";
+
+function createSmsProviderAdapter() {
+    // TODO(provider): return { async sendSms({ to, message, senderId }) {...} }
+    return null;
+}
+
+const smsDeps = {
+    now: () => Date.now(),
+    adapter: createSmsProviderAdapter(),
+
+    async getSetting() {
+        const snap = await db.doc("appSettings/sms").get();
+        return snap.exists ? snap.data() : null;
+    },
+
+    async listStudentRows() {
+        const snap = await db.collection("students").get();
+        return snap.docs.map((docSnap) => {
+            const data = docSnap.data() || {};
+            return { id: docSnap.id, data, cohortKey: cohortKeyForStudent(docSnap.id, data) };
+        });
+    },
+
+    async writeLog(entry) {
+        await db.collection("smsLog").add(
+            Object.assign({}, entry, { createdAtServer: FieldValue.serverTimestamp() })
+        );
+    }
+};
+
+export const smsSend = onRequest(
+    {
+        region: "asia-south1",
+        cors: ["https://drsandaruwanperera.lk"],
+        maxInstances: 2,
+        timeoutSeconds: 300
+    },
+    async (req, res) => {
+        if (req.method !== "POST") {
+            res.status(405).json({ ok: false, error: "method", message: "POST only." });
+            return;
+        }
+        try {
+            const result = await handleSmsSendRequest(req.body || {}, smsDeps);
+            res.status(result.status).json(result.json);
+        } catch (err) {
+            console.error("smsSend failed", err);
+            res.status(500).json({
+                ok: false,
+                error: "server_error",
+                message: "SMS could not be sent just now. Please try again in a moment."
+            });
+        }
+    }
+);

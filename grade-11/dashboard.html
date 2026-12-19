@@ -1109,8 +1109,9 @@
         <!-- Profile panels (Edit details / Account / App) -->
         <div class="pf-panel" id="pfEditPanel" hidden>
           <h4>Edit details</h4>
-          <p>Update the name shown on your dashboard. Your Student ID and programme cannot be changed here.</p>
+          <p>Update the name shown on your dashboard and the mobile number LMS updates are sent to by SMS. Your Student ID and programme cannot be changed here.</p>
           <div class="pf-field"><label for="pfNameInput">Display name</label><input id="pfNameInput" type="text" autocomplete="name" maxlength="80"></div>
+          <div class="pf-field"><label for="pfPhoneInput">Mobile number (for SMS alerts)</label><input id="pfPhoneInput" type="tel" autocomplete="tel" maxlength="15" placeholder="e.g. 0771234567"></div>
           <div class="pf-field"><label for="pfIdInput">Student ID</label><input id="pfIdInput" type="text" readonly></div>
           <div class="pf-field"><label for="pfCohortInput">Programme</label><input id="pfCohortInput" type="text" readonly></div>
           <div class="pf-actions"><button class="pf-btn" type="button" id="pfSaveDetailsBtn">Save details</button><button class="pf-btn ghost" type="button" data-pf-close>Cancel</button></div>
@@ -1823,6 +1824,18 @@ var COHORTS = {
           if (idInput) idInput.value = sessionId;
           if (cohortInput) cohortInput.value = cohortEl ? cohortEl.textContent : "";
           if (status) { status.textContent = ""; status.className = "pf-status"; }
+          var phoneInput = document.getElementById("pfPhoneInput");
+          if (phoneInput) {
+            phoneInput.value = "";
+            if (sessionId) {
+              import("../firebase.js").then(function (fb) {
+                return fb.getDoc(fb.doc(fb.db, "students", sessionId));
+              }).then(function (snap) {
+                var d = snap.exists() ? (snap.data() || {}) : {};
+                phoneInput.value = d.phoneNumber || d.phone || d.mobileNumber || "";
+              }).catch(function () {});
+            }
+          }
           openPanel("Edit");
           if (nameInput) nameInput.focus();
         });
@@ -1831,9 +1844,19 @@ var COHORTS = {
           var nameInput = document.getElementById("pfNameInput");
           var status = document.getElementById("pfEditStatus");
           var newName = nameInput ? nameInput.value.trim() : "";
+          var phoneInput = document.getElementById("pfPhoneInput");
+          var phoneRaw = phoneInput ? phoneInput.value.replace(/[\s\-()]/g, "") : "";
+          var phoneMatch = phoneRaw.match(/^(?:\+94|94|0)(7\d{8})$/);
+          var newPhone = phoneMatch ? "+94" + phoneMatch[1] : "";
           if (!newName) {
             status.textContent = "Enter a display name first.";
             status.className = "pf-status err";
+            return;
+          }
+          if (!newPhone) {
+            status.textContent = "Enter a valid Sri Lanka mobile number (e.g. 0771234567) for SMS updates.";
+            status.className = "pf-status err";
+            if (phoneInput) phoneInput.focus();
             return;
           }
           if (!sessionId) {
@@ -1855,10 +1878,11 @@ var COHORTS = {
             var field = data.fullName ? "fullName" : (data.name ? "name" : (data.studentName ? "studentName" : (data.displayName ? "displayName" : "name")));
             var patch = {};
             patch[field] = newName;
+            patch.phoneNumber = newPhone;
             await fb.updateDoc(ref, patch);
             try { sessionStorage.setItem("studentName", newName); } catch (e) {}
             document.querySelectorAll("#studentName, #sidebarStudentName").forEach(function (el) { el.textContent = newName; });
-            status.textContent = "Saved. Your display name is now " + newName + ".";
+            status.textContent = "Saved. Your display name is now " + newName + " and SMS updates will go to " + newPhone + ".";
             status.className = "pf-status ok";
           } catch (err) {
             console.error("Edit details save failed:", err);

@@ -18,6 +18,11 @@ import {
     resolveStudentCohort
 } from "./student-cohort.js?v=al-routing-20261214";
 
+import {
+    normalizePhoneNumber,
+    studentPhone
+} from "./sms-shared.js?v=1";
+
 
 // =====================================================
 // ADMIN SESSION
@@ -194,6 +199,12 @@ const editStudentId =
 const editPassword =
     document.getElementById(
         "editPassword"
+    );
+
+
+const editPhoneNumber =
+    document.getElementById(
+        "editPhoneNumber"
     );
 
 
@@ -2979,6 +2990,16 @@ function openEditModal(
 
 
     if (
+        editPhoneNumber
+    ) {
+
+        editPhoneNumber.value =
+            studentPhone(data);
+
+    }
+
+
+    if (
         editMustChange
     ) {
 
@@ -3163,6 +3184,33 @@ if (
                 false;
 
 
+            const phoneRaw =
+                editPhoneNumber
+                    ?.value
+                    ?.trim() ||
+                "";
+
+
+            const phoneNumber =
+                phoneRaw
+                    ? normalizePhoneNumber(phoneRaw)
+                    : "";
+
+
+            if (
+                phoneRaw &&
+                !phoneNumber
+            ) {
+
+                alert(
+                    "Enter a valid Sri Lanka mobile number (e.g. 0771234567), or leave it blank."
+                );
+
+                return;
+
+            }
+
+
             updateStudentBtn.disabled =
                 true;
 
@@ -3204,7 +3252,10 @@ if (
                 const updateData = {
 
                     mustChangePassword:
-                        mustChange
+                        mustChange,
+
+                    phoneNumber:
+                        phoneNumber
 
                 };
 

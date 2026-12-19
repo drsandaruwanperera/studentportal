@@ -133,12 +133,14 @@
         <div class="profile-data-item"><small>Full name</small><strong id="profileName">—</strong></div>
         <div class="profile-data-item"><small>Student ID</small><strong id="profileStudentId">—</strong></div>
         <div class="profile-data-item"><small>NIC number</small><strong id="profileNic">—</strong></div>
+        <div class="profile-data-item"><small>Mobile number (SMS alerts)</small><strong id="profilePhone">—</strong></div>
         <div class="profile-data-item"><small>Student category</small><strong id="profileCategory">—</strong></div>
       </div>
       <div class="profile-actions"><button class="profile-btn primary" type="button" id="editProfileOpen">Edit personal details</button></div>
       <form class="profile-form" id="editProfileForm" hidden>
         <div class="profile-field"><label for="editFullName">Full name</label><input id="editFullName" name="fullName" autocomplete="name" maxlength="100" required></div>
         <div class="profile-field"><label for="editNic">NIC number</label><input id="editNic" name="nicNumber" autocomplete="off" maxlength="12" required></div>
+        <div class="profile-field"><label for="editPhone">Mobile number (for SMS alerts)</label><input id="editPhone" name="phoneNumber" type="tel" autocomplete="tel" maxlength="15" placeholder="e.g. 0771234567" required></div>
         <div class="profile-field"><label for="editProfilePassword">Confirm current password</label><input id="editProfilePassword" name="currentPassword" type="password" autocomplete="current-password" required></div>
         <div class="profile-actions"><button class="profile-btn primary" type="submit" id="saveProfileBtn">Save changes</button><button class="profile-btn secondary" type="button" id="cancelProfileEdit">Cancel</button></div>
         <p class="profile-message" id="profileEditMessage" role="status" aria-live="polite"></p>
@@ -186,7 +188,7 @@
   </div>
 </main>
 
-<script type="module" src="./profile.js?v=1"></script>
+<script type="module" src="./profile.js?v=sms-phone-1"></script>
 <script defer src="./student-glass-ui.js?v=10"></script>
 <script type="module" src="./christmas-theme.js?v=20261121-dashboard-contrast7"></script>
 <script defer src="./brand-glass-runtime.js?v=8"></script>
