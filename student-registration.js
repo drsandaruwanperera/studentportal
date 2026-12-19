@@ -1,6 +1,6 @@
 import { db, doc, getDoc, updateDoc } from "./firebase.js";
 import { getStudentCohort, isStudentOnboardingComplete } from "./student-onboarding.js?v=al-routing-20261214";
-import { normalizePhoneNumber, studentPhone } from "./sms-shared.js?v=1";
+import { normalizePhoneNumber, studentPhone } from "./sms-shared.js?v=2";
 
 const registrationStudentId = document.getElementById("registrationStudentId");
 const fullNameInput = document.getElementById("fullName");
