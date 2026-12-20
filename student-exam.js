@@ -1,9 +1,12 @@
 // =====================================================
-// ONLINE EXAMS — student player (student-exam.js?v=1)
+// ONLINE EXAMS — student player (student-exam.js?v=2)
 // Loaded by the 4 cohort dashboards. Owns:
 //   - Home Exam card state (Coming Soon badge / live)
 //   - Exam view: Coming Soon animation while the admin
 //     toggle is ON; quiz list + timed exam player when OFF
+//   - Scheduled quizzes (optional start/close window):
+//     countdown to start, hard stop at close, score and
+//     answers release only at the close time
 // Toggle: appSettings/examComingSoon, default ON (safe
 // first state — see exam-shared.js isExamComingSoon).
 // =====================================================
@@ -17,8 +20,14 @@ import {
     examRemainingMs,
     examSessionDecision,
     formatExamClock,
+    formatExamClockHMS,
+    formatExamDateTime,
+    quizSchedule,
+    examScheduleState,
+    examResultsReleased,
+    examAvailableMinutes,
     EXAM_HEARTBEAT_MS
-} from "./exam-shared.js?v=1";
+} from "./exam-shared.js?v=2";
 import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
 
 function esc(value) {
@@ -54,13 +63,15 @@ export function initStudentExam(options) {
         listLoadedAt: 0,
         listLoading: false,
         listError: "",
-        screen: "list",       // list | exam | review
+        screen: "list",       // list | prestart | exam | waiting | review
         activeQuiz: null,
         answers: {},
         startedAt: 0,
         tabSwitches: 0,
         timerId: null,
         heartbeatId: null,
+        tickerId: null,       // start / results-release countdowns
+        renderedStates: {},   // quizId -> schedule state at last list render
         submitting: false
     };
 
@@ -103,6 +114,7 @@ export function initStudentExam(options) {
     function renderGate() {
         if (soonEl) soonEl.hidden = !state.comingSoon;
         appEl.hidden = state.comingSoon;
+        if (state.comingSoon) stopTicker();
         if (!state.comingSoon && state.screen === "list") {
             loadList();
             renderList();
@@ -158,8 +170,56 @@ export function initStudentExam(options) {
         }
     }
 
+    function quizCardHtml(quiz, now) {
+        const sub = state.submissions[quiz.id];
+        const count = Array.isArray(quiz.questions) ? quiz.questions.length : 0;
+        const schedule = quizSchedule(quiz);
+        const schedState = examScheduleState(quiz, now);
+        let meta = count + " question" + (count === 1 ? "" : "s") + " · " +
+            (Number(quiz.timeLimitMinutes) || 0) + " minutes · " + examCohortLabel(quiz.cohort);
+        if (schedule) {
+            meta += "<br>Starts " + esc(formatExamDateTime(schedule.startAt)) +
+                " · closes " + esc(formatExamDateTime(schedule.closeAt));
+        }
+        let pill = "";
+        let actions = "";
+        if (sub && examResultsReleased(quiz, now)) {
+            pill = '<span class="exam-pill done">Score ' + esc(sub.score) + "/" + esc(sub.total) + "</span>";
+            actions = '<button class="exam-btn ghost" type="button" data-exam-review="' +
+                esc(quiz.id) + '">View answers</button>';
+        } else if (sub) {
+            /* Submitted early: no score or answers until the close. */
+            pill = '<span class="exam-pill waiting">Submitted</span>';
+            actions = '<span class="exam-countdown-line">Results release at ' +
+                esc(formatExamDateTime(schedule.closeAt)) + " · in " +
+                '<strong data-exam-countdown-to="' + schedule.closeAt + '">' +
+                formatExamClockHMS(schedule.closeAt - now) + "</strong></span>" +
+                '<button class="exam-btn ghost" type="button" data-exam-waiting="' +
+                esc(quiz.id) + '">View countdown</button>';
+        } else if (schedState === "before-start") {
+            pill = '<span class="exam-pill scheduled">Scheduled</span>';
+            actions = '<span class="exam-countdown-line">Starts in ' +
+                '<strong data-exam-countdown-to="' + schedule.startAt + '">' +
+                formatExamClockHMS(schedule.startAt - now) + "</strong></span>" +
+                '<button class="exam-btn" type="button" disabled>Start exam</button>';
+        } else if (schedState === "closed") {
+            pill = '<span class="exam-pill closed">Closed</span>';
+            actions = '<span class="exam-countdown-line">This exam has closed. You did not start it.</span>';
+        } else {
+            pill = '<span class="exam-pill live">' + (schedule ? "Live now" : "Not started") + "</span>";
+            actions = '<button class="exam-btn" type="button" data-exam-start="' +
+                esc(quiz.id) + '">Start exam</button>';
+        }
+        return '<article class="exam-quiz-card"><div class="exam-quiz-top">' +
+            '<span class="exam-quiz-ic">' + CLIPBOARD_ICON + "</span>" +
+            '<span class="exam-quiz-main"><span class="exam-quiz-title">' + esc(quiz.title) + "</span>" +
+            '<span class="exam-quiz-meta">' + meta + "</span></span>" + pill + "</div>" +
+            '<div class="exam-quiz-actions">' + actions + "</div></article>";
+    }
+
     function renderList() {
         if (state.comingSoon) return;
+        const now = Date.now();
         let html = "";
         if (state.listError) {
             html += '<p class="exam-note error">' + esc(state.listError) + "</p>" +
@@ -174,36 +234,29 @@ export function initStudentExam(options) {
                 "<p>When your teacher publishes an online exam for " + esc(examCohortLabel(cohortKey)) +
                 ", it will appear here.</p></div></div>";
         } else {
-            html = '<div class="exam-list">' + state.quizzes.map((quiz) => {
-                const sub = state.submissions[quiz.id];
-                const count = Array.isArray(quiz.questions) ? quiz.questions.length : 0;
-                const meta = count + " question" + (count === 1 ? "" : "s") + " · " +
-                    (Number(quiz.timeLimitMinutes) || 0) + " minutes · " + examCohortLabel(quiz.cohort);
-                if (sub) {
-                    return '<article class="exam-quiz-card"><div class="exam-quiz-top">' +
-                        '<span class="exam-quiz-ic">' + CLIPBOARD_ICON + "</span>" +
-                        '<span class="exam-quiz-main"><span class="exam-quiz-title">' + esc(quiz.title) + "</span>" +
-                        '<span class="exam-quiz-meta">' + esc(meta) + "</span></span>" +
-                        '<span class="exam-pill done">Score ' + esc(sub.score) + "/" + esc(sub.total) + "</span></div>" +
-                        '<div class="exam-quiz-actions"><button class="exam-btn ghost" type="button" data-exam-review="' +
-                        esc(quiz.id) + '">View answers</button></div></article>';
-                }
-                return '<article class="exam-quiz-card"><div class="exam-quiz-top">' +
-                    '<span class="exam-quiz-ic">' + CLIPBOARD_ICON + "</span>" +
-                    '<span class="exam-quiz-main"><span class="exam-quiz-title">' + esc(quiz.title) + "</span>" +
-                    '<span class="exam-quiz-meta">' + esc(meta) + "</span></span>" +
-                    '<span class="exam-pill live">Not started</span></div>' +
-                    '<div class="exam-quiz-actions"><button class="exam-btn" type="button" data-exam-start="' +
-                    esc(quiz.id) + '">Start exam</button></div></article>';
-            }).join("") + "</div>" +
+            state.renderedStates = {};
+            state.quizzes.forEach((quiz) => {
+                state.renderedStates[quiz.id] = examScheduleState(quiz, now) +
+                    (state.submissions[quiz.id]
+                        ? (examResultsReleased(quiz, now) ? ":released" : ":waiting")
+                        : "");
+            });
+            html = '<div class="exam-list">' +
+                state.quizzes.map((quiz) => quizCardHtml(quiz, now)).join("") + "</div>" +
             '<p class="exam-note">One attempt per exam. The countdown starts when you tap Start and keeps running if you refresh. ' +
-            "Use one device only — a second device cannot open the same exam while you are writing it.</p>";
+            "Use one device only — a second device cannot open the same exam while you are writing it. " +
+            "For a scheduled exam, everyone starts together and results release when the exam closes.</p>";
         }
         appEl.innerHTML = html;
         const retry = document.getElementById("examRetryBtn");
         if (retry) retry.addEventListener("click", () => loadList(true));
         appEl.querySelectorAll("[data-exam-start]").forEach((btn) => {
-            btn.addEventListener("click", () => startExam(btn.getAttribute("data-exam-start"), btn));
+            btn.addEventListener("click", () => {
+                const quiz = state.quizzes.find((q) => q.id === btn.getAttribute("data-exam-start"));
+                if (!quiz) return;
+                if (quizSchedule(quiz)) renderPrestart(quiz);
+                else startExam(quiz.id, btn);
+            });
         });
         appEl.querySelectorAll("[data-exam-review]").forEach((btn) => {
             btn.addEventListener("click", () => {
@@ -211,6 +264,122 @@ export function initStudentExam(options) {
                 if (quiz) renderReview(quiz, state.submissions[quiz.id]);
             });
         });
+        appEl.querySelectorAll("[data-exam-waiting]").forEach((btn) => {
+            btn.addEventListener("click", () => {
+                const quiz = state.quizzes.find((q) => q.id === btn.getAttribute("data-exam-waiting"));
+                if (quiz) renderWaiting(quiz, state.submissions[quiz.id]);
+            });
+        });
+        startTicker();
+    }
+
+    /* ---------- Start / results-release countdown ticker ----------
+       Text-only updates (reduced-motion safe). Re-renders the list
+       when a schedule boundary is crossed, and reveals results on
+       the waiting screen the moment the close time is reached. */
+    function startTicker() {
+        stopTicker();
+        state.tickerId = setInterval(tickCountdowns, 500);
+    }
+
+    function stopTicker() {
+        if (state.tickerId) clearInterval(state.tickerId);
+        state.tickerId = null;
+    }
+
+    function tickCountdowns() {
+        const now = Date.now();
+        appEl.querySelectorAll("[data-exam-countdown-to]").forEach((el) => {
+            el.textContent = formatExamClockHMS(Number(el.getAttribute("data-exam-countdown-to")) - now);
+        });
+        if (state.screen === "waiting" && state.activeQuiz &&
+            examResultsReleased(state.activeQuiz, now)) {
+            renderReview(state.activeQuiz, state.submissions[state.activeQuiz.id]);
+            return;
+        }
+        if (state.screen === "list" && state.listLoaded) {
+            const changed = state.quizzes.some((quiz) => {
+                const key = examScheduleState(quiz, now) +
+                    (state.submissions[quiz.id]
+                        ? (examResultsReleased(quiz, now) ? ":released" : ":waiting")
+                        : "");
+                return state.renderedStates[quiz.id] !== key;
+            });
+            if (changed) renderList();
+        }
+    }
+
+    /* ---------- Pre-start screen (scheduled quizzes) ---------- */
+    function renderPrestart(quiz) {
+        const schedule = quizSchedule(quiz);
+        if (!schedule) { startExam(quiz.id, null); return; }
+        const now = Date.now();
+        if (now < schedule.startAt || now >= schedule.closeAt) {
+            state.screen = "list";
+            renderList();
+            return;
+        }
+        state.screen = "prestart";
+        state.activeQuiz = quiz;
+        stopTicker();
+        const available = examAvailableMinutes(quiz, now);
+        const count = Array.isArray(quiz.questions) ? quiz.questions.length : 0;
+        appEl.innerHTML =
+            '<div class="exam-score-card"><p class="exam-score-sub">' + esc(examCohortLabel(quiz.cohort)) +
+            " · " + count + " question" + (count === 1 ? "" : "s") + "</p>" +
+            '<div class="exam-prestart-title">' + esc(quiz.title) + "</div>" +
+            '<p class="exam-score-sub">This exam closes at <strong>' + esc(formatExamDateTime(schedule.closeAt)) +
+            "</strong>. You have <strong>" + available + " minute" + (available === 1 ? "" : "s") +
+            "</strong> from when you start" +
+            (available < (Number(quiz.timeLimitMinutes) || 0)
+                ? " (the close time is the hard stop, even though the paper allows " +
+                  (Number(quiz.timeLimitMinutes) || 0) + " minutes)"
+                : "") +
+            ".<br>One attempt only. Your score and the correct answers release when the exam closes.</p>" +
+            '<div class="exam-quiz-actions exam-prestart-actions">' +
+            '<button class="exam-btn" type="button" id="examBeginBtn">Start now</button>' +
+            '<button class="exam-btn ghost" type="button" id="examPrestartBackBtn">&larr; Back to exams</button>' +
+            "</div></div>";
+        document.getElementById("examBeginBtn").addEventListener("click", (event) => {
+            startExam(quiz.id, event.currentTarget);
+        });
+        document.getElementById("examPrestartBackBtn").addEventListener("click", () => {
+            state.screen = "list";
+            state.activeQuiz = null;
+            renderList();
+        });
+        window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    /* ---------- Waiting for results release (submitted early) ---------- */
+    function renderWaiting(quiz, submission) {
+        if (!quiz || !submission) return;
+        if (examResultsReleased(quiz, Date.now())) { renderReview(quiz, submission); return; }
+        const schedule = quizSchedule(quiz);
+        state.screen = "waiting";
+        state.activeQuiz = quiz;
+        appEl.innerHTML =
+            '<div class="exam-score-card">' +
+            '<div class="exam-waiting-check" aria-hidden="true">✓</div>' +
+            '<div class="exam-prestart-title">Submitted</div>' +
+            '<p class="exam-score-sub">' + esc(quiz.title) +
+            "<br>Your paper is in. Results and correct answers release when the exam closes at <strong>" +
+            esc(formatExamDateTime(schedule.closeAt)) + "</strong>.</p>" +
+            '<div class="exam-waiting-countdown" id="examWaitingCountdown" role="timer" ' +
+            'data-exam-countdown-to="' + schedule.closeAt + '">' +
+            formatExamClockHMS(schedule.closeAt - Date.now()) + "</div>" +
+            '<p class="exam-score-sub">until results release</p>' +
+            '<div class="exam-quiz-actions exam-prestart-actions">' +
+            '<button class="exam-btn ghost" type="button" id="examWaitingBackBtn">&larr; Back to exams</button>' +
+            "</div></div>";
+        document.getElementById("examWaitingBackBtn").addEventListener("click", () => {
+            state.screen = "list";
+            state.activeQuiz = null;
+            renderList();
+            window.scrollTo({ top: 0, behavior: "auto" });
+        });
+        startTicker();
+        window.scrollTo({ top: 0, behavior: "auto" });
     }
 
     /* ---------- Exam session ---------- */
@@ -236,6 +405,14 @@ export function initStudentExam(options) {
         const quiz = state.quizzes.find((q) => q.id === quizId);
         if (!quiz || state.submitting) return;
         if (state.submissions[quizId]) { renderReview(quiz, state.submissions[quizId]); return; }
+        const schedule = quizSchedule(quiz);
+        if (schedule && Date.now() < schedule.startAt) {
+            /* No session claim before the start time — questions
+               must not leak early. */
+            state.screen = "list";
+            renderList();
+            return;
+        }
         if (btn) { btn.disabled = true; btn.textContent = "Starting…"; }
         try {
             const fb = await firebase();
@@ -244,6 +421,15 @@ export function initStudentExam(options) {
             const snap = await fb.getDoc(sessionRef);
             const existing = snap.exists() ? snap.data() : null;
             const now = Date.now();
+            if (schedule && now >= schedule.closeAt &&
+                !(existing && existing.status === "active")) {
+                /* Window missed: a fresh start is no longer possible.
+                   An existing active session still resumes below so
+                   the timer can auto-submit it at the close. */
+                state.screen = "list";
+                renderList();
+                return;
+            }
             const decision = examSessionDecision(existing, deviceId(), now);
 
             if (decision === "blocked-other-device") {
@@ -276,6 +462,7 @@ export function initStudentExam(options) {
             state.startedAt = startedAt;
             state.tabSwitches = resuming && existing ? Number(existing.tabSwitches || 0) : 0;
             state.screen = "exam";
+            stopTicker();
             renderExam();
             startTimerAndHeartbeat();
         } catch (err) {
@@ -390,7 +577,12 @@ export function initStudentExam(options) {
     function tickTimer() {
         const timerEl = document.getElementById("examTimer");
         if (!timerEl || !state.activeQuiz) return;
-        const remaining = examRemainingMs(state.startedAt, state.activeQuiz.timeLimitMinutes, Date.now());
+        const schedule = quizSchedule(state.activeQuiz);
+        /* Personal deadline = duration from start, capped by the
+           scheduled close (hard stop for everyone still writing). */
+        const remaining = examRemainingMs(
+            state.startedAt, state.activeQuiz.timeLimitMinutes, Date.now(),
+            schedule ? schedule.closeAt : null);
         timerEl.textContent = formatExamClock(remaining);
         timerEl.classList.toggle("low", remaining <= 60000);
         if (remaining <= 0 && state.screen === "exam" && !state.submitting) {
@@ -479,7 +671,10 @@ export function initStudentExam(options) {
             try { localStorage.removeItem(answersStorageKey(quiz.id)); } catch (e) { /* ignore */ }
             state.submissions[quiz.id] = submission;
             stopTimerAndHeartbeat();
-            renderReview(quiz, submission);
+            /* Scheduled exam submitted before the close: waiting
+               countdown, no score/answers until release. */
+            if (examResultsReleased(quiz, Date.now())) renderReview(quiz, submission);
+            else renderWaiting(quiz, submission);
         } catch (err) {
             console.error("Exam submit failed", err);
             window.alert("Your exam could not be submitted. Please check your connection and tap Submit again — your answers are saved on this device.");
@@ -489,9 +684,15 @@ export function initStudentExam(options) {
         }
     }
 
-    /* ---------- Review (answers shown only after submit) ---------- */
+    /* ---------- Review (answers shown only after submit, and for
+       scheduled quizzes only once results release at the close) ---------- */
     function renderReview(quiz, submission) {
         if (!quiz || !submission) return;
+        if (!examResultsReleased(quiz, Date.now())) {
+            renderWaiting(quiz, submission);
+            return;
+        }
+        stopTicker();
         state.screen = "review";
         state.activeQuiz = quiz;
         const letters = ["A", "B", "C", "D", "E", "F"];

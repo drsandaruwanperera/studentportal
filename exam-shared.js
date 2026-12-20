@@ -6,6 +6,8 @@
 //   appSettings/examComingSoon   { comingSoon, updatedAt, updatedBy }
 //   quizzes/{quizId}             { title, cohort, timeLimitMinutes,
 //                                  status: "draft" | "published",
+//                                  startAt, closeAt (epoch ms, optional
+//                                  schedule; both null = no schedule),
 //                                  questions: [question, ...],
 //                                  createdAt, updatedAt, createdBy }
 //   quizSubmissions/{quizId}__{studentId}
@@ -132,12 +134,18 @@ export function correctAnswerText(question) {
 export const EXAM_HEARTBEAT_MS = 10000;
 export const EXAM_SESSION_STALE_MS = 45000;
 
-export function examDeadline(startedAt, timeLimitMinutes) {
-    return Number(startedAt) + Math.max(1, Number(timeLimitMinutes) || 1) * 60000;
+export function examDeadline(startedAt, timeLimitMinutes, closeAt) {
+    const durationDeadline = Number(startedAt) + Math.max(1, Number(timeLimitMinutes) || 1) * 60000;
+    const close = Number(closeAt);
+    /* Scheduled exam: the close time is a hard stop for everyone,
+       so a late starter gets only the time left in the window. */
+    return Number.isFinite(close) && close > 0
+        ? Math.min(durationDeadline, close)
+        : durationDeadline;
 }
 
-export function examRemainingMs(startedAt, timeLimitMinutes, now) {
-    return examDeadline(startedAt, timeLimitMinutes) - Number(now);
+export function examRemainingMs(startedAt, timeLimitMinutes, now, closeAt) {
+    return examDeadline(startedAt, timeLimitMinutes, closeAt) - Number(now);
 }
 
 /* Decide what happens when a student taps Start.
@@ -160,6 +168,117 @@ export function formatExamClock(ms) {
     return (h > 0 ? h + ":" : "") + mm + ":" + ss;
 }
 
+/* Always hh:mm:ss — used for the start / results-release countdowns. */
+export function formatExamClockHMS(ms) {
+    const totalSeconds = Math.max(0, Math.ceil(Number(ms) / 1000));
+    const h = Math.floor(totalSeconds / 3600);
+    const m = Math.floor((totalSeconds % 3600) / 60);
+    const s = totalSeconds % 60;
+    return h + ":" + String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+}
+
+/* ---------- Scheduled exam window (optional) ----------
+   A quiz may carry startAt + closeAt (epoch ms): everyone starts
+   together, nobody can enter before the start, the close time is
+   a hard stop, and scores/answers release only at the close time
+   so early finishers cannot share answers with students still
+   writing. No schedule (both null/absent) = current behaviour:
+   start any time, results immediately after submit.
+   Times are compared against the device clock — a student who
+   changes their device time could see results early. That is the
+   same known-limitation family as answers being readable under
+   the current open Firestore rules; full protection needs
+   server-side time/grading (Blaze). No fake protection here. */
+export function quizSchedule(quiz) {
+    const startAt = Number(quiz && quiz.startAt);
+    const closeAt = Number(quiz && quiz.closeAt);
+    if (!Number.isFinite(startAt) || !Number.isFinite(closeAt) ||
+        startAt <= 0 || closeAt <= startAt) return null;
+    return { startAt, closeAt };
+}
+
+/* "unscheduled" | "before-start" | "open" | "closed" */
+export function examScheduleState(quiz, now) {
+    const schedule = quizSchedule(quiz);
+    if (!schedule) return "unscheduled";
+    const t = Number(now);
+    if (t < schedule.startAt) return "before-start";
+    if (t >= schedule.closeAt) return "closed";
+    return "open";
+}
+
+/* Scores/answers may be shown to the student only once released:
+   immediately for unscheduled quizzes, at closeAt for scheduled. */
+export function examResultsReleased(quiz, now) {
+    const schedule = quizSchedule(quiz);
+    return !schedule || Number(now) >= schedule.closeAt;
+}
+
+/* Minutes a student starting at `now` actually gets: the quiz
+   duration, capped by the time left until the close. */
+export function examAvailableMinutes(quiz, now) {
+    const duration = Math.max(1, Number(quiz && quiz.timeLimitMinutes) || 1);
+    const schedule = quizSchedule(quiz);
+    if (!schedule) return duration;
+    const windowLeft = Math.floor((schedule.closeAt - Number(now)) / 60000);
+    return Math.max(0, Math.min(duration, windowLeft));
+}
+
+/* Schedule dates/times are entered and shown in Asia/Colombo
+   (UTC+05:30, no daylight saving), whatever the device timezone. */
+const COLOMBO_OFFSET_MS = (5 * 60 + 30) * 60000;
+
+export function formatExamDateTime(ms) {
+    const t = Number(ms);
+    if (!Number.isFinite(t) || t <= 0) return "";
+    try {
+        return new Intl.DateTimeFormat("en-GB", {
+            timeZone: "Asia/Colombo",
+            day: "numeric", month: "short", year: "numeric",
+            hour: "numeric", minute: "2-digit", hour12: true
+        }).format(new Date(t)).replace(",", " ·");
+    } catch (e) {
+        return new Date(t).toLocaleString("en-GB");
+    }
+}
+
+/* datetime-local input value ("2026-12-20T09:00") read as Colombo
+   wall time -> epoch ms. Returns null for empty/invalid input. */
+export function colomboInputToEpoch(value) {
+    const match = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(String(value || "").trim());
+    if (!match) return null;
+    const epoch = Date.UTC(
+        Number(match[1]), Number(match[2]) - 1, Number(match[3]),
+        Number(match[4]), Number(match[5])
+    ) - COLOMBO_OFFSET_MS;
+    return Number.isFinite(epoch) ? epoch : null;
+}
+
+/* Epoch ms -> datetime-local input value in Colombo wall time. */
+export function epochToColomboInput(ms) {
+    const t = Number(ms);
+    if (!Number.isFinite(t) || t <= 0) return "";
+    const d = new Date(t + COLOMBO_OFFSET_MS);
+    const pad = (n) => String(n).padStart(2, "0");
+    return d.getUTCFullYear() + "-" + pad(d.getUTCMonth() + 1) + "-" + pad(d.getUTCDate()) +
+        "T" + pad(d.getUTCHours()) + ":" + pad(d.getUTCMinutes());
+}
+
+/* Non-blocking schedule warnings for the admin editor. */
+export function quizScheduleWarnings(quiz) {
+    const warnings = [];
+    const schedule = quizSchedule(quiz);
+    if (schedule) {
+        const windowMinutes = Math.round((schedule.closeAt - schedule.startAt) / 60000);
+        const duration = Number(quiz && quiz.timeLimitMinutes) || 0;
+        if (duration > windowMinutes) {
+            warnings.push("Time limit (" + duration + " minutes) is longer than the exam window (" +
+                windowMinutes + " minutes) — students get only the time left until the close.");
+        }
+    }
+    return warnings;
+}
+
 /* ---------- Validation (admin editor) ---------- */
 export function validateQuiz(quiz) {
     const errors = [];
@@ -170,6 +289,18 @@ export function validateQuiz(quiz) {
     const minutes = Number(quiz && quiz.timeLimitMinutes);
     if (!Number.isFinite(minutes) || minutes < 1 || minutes > 600) {
         errors.push("Time limit must be between 1 and 600 minutes.");
+    }
+    const hasStart = quiz && quiz.startAt !== null && quiz.startAt !== undefined && quiz.startAt !== "";
+    const hasClose = quiz && quiz.closeAt !== null && quiz.closeAt !== undefined && quiz.closeAt !== "";
+    if (hasStart || hasClose) {
+        const startAt = Number(quiz.startAt);
+        const closeAt = Number(quiz.closeAt);
+        if (!hasStart || !hasClose || !Number.isFinite(startAt) || !Number.isFinite(closeAt) ||
+            startAt <= 0 || closeAt <= 0) {
+            errors.push("Exam schedule needs both a start date/time and a close date/time — or clear both for no schedule.");
+        } else if (closeAt <= startAt) {
+            errors.push("Exam close time must be after the start time.");
+        }
     }
     const questions = (quiz && Array.isArray(quiz.questions)) ? quiz.questions : [];
     if (!questions.length) errors.push("Add at least one question.");
