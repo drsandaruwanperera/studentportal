@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#050b1a">
   <title>Exam | Dr. Sandaruwan LMS Admin</title>
-  <link rel="stylesheet" href="admin-exam.css?v=1">
+  <link rel="stylesheet" href="admin-exam.css?v=2">
   <link rel="stylesheet" href="admin-nav.css?v=2">
 </head>
 <body data-admin-section="exam">
@@ -18,7 +18,7 @@
       <div>
         <div class="exam-eyebrow">ONLINE EXAMS</div>
         <h1>Exam</h1>
-        <p>Create timed quizzes for each cohort. Students see the correct answers and their score only after they submit. One attempt per student — reset a submission below to allow a retake.</p>
+        <p>Create timed quizzes for each cohort. Students see the correct answers and their score only after they submit — or, for a scheduled exam, only when the exam closes. One attempt per student — reset a submission below to allow a retake.</p>
       </div>
       <a class="exam-back-link" href="admin.html">&larr; Admin Dashboard</a>
     </header>
@@ -96,7 +96,23 @@
             <option value="published">Published (students can start)</option>
           </select>
         </label>
+        <label class="exam-field">
+          <span>Exam starts (optional)</span>
+          <input type="datetime-local" id="quizStartAt">
+        </label>
+        <label class="exam-field">
+          <span>Exam closes (optional)</span>
+          <input type="datetime-local" id="quizCloseAt">
+        </label>
+        <div class="exam-field exam-schedule-clear">
+          <span>Schedule</span>
+          <button type="button" class="exam-secondary-btn" id="quizScheduleClearBtn">Clear schedule</button>
+        </div>
       </div>
+      <p class="exam-hint">Leave both schedule times empty for a normal quiz (start any time, results straight after submit).
+      With a schedule, everyone starts together: students cannot enter before the start time, the exam closes for
+      everyone at the close time, and scores and answers release only at the close time. Times are Sri Lanka time.</p>
+      <p class="exam-message" id="examScheduleWarning" role="status" aria-live="polite"></p>
 
       <div class="exam-questions-head">
         <h3>Questions <span class="exam-total-pill" id="examQuestionCount">0</span></h3>
@@ -133,6 +149,6 @@
     <footer class="exam-page-footer">Dr. Sandaruwan Student Assessment Portal · Online Exams</footer>
   </main>
 </div>
-<script type="module" src="admin-exam.js?v=1"></script>
+<script type="module" src="admin-exam.js?v=2"></script>
 </body>
 </html>

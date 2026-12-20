@@ -1,9 +1,12 @@
 // =====================================================
-// ADMIN EXAM MANAGER (admin-exam.js?v=1)
+// ADMIN EXAM MANAGER (admin-exam.js?v=2)
 // Superadmin-only. Coming Soon toggle (appSettings/
 // examComingSoon, default ON), quiz CRUD with MCQ /
 // direct-answer question editor + picture upload,
-// and per-quiz submissions with reset-for-retake.
+// optional start/close schedule (results release at
+// close), and per-quiz submissions with reset-for-retake.
+// Admin sees submissions/scores immediately, even before
+// a scheduled exam closes.
 // =====================================================
 
 import {
@@ -11,8 +14,14 @@ import {
     examCohortLabel,
     isExamComingSoon,
     validateQuiz,
-    newQuestionId
-} from "./exam-shared.js?v=1";
+    newQuestionId,
+    quizSchedule,
+    examScheduleState,
+    quizScheduleWarnings,
+    formatExamDateTime,
+    colomboInputToEpoch,
+    epochToColomboInput
+} from "./exam-shared.js?v=2";
 
 function esc(value) {
     return String(value == null ? "" : value).replace(/[&<>"]/g, (m) => ({
@@ -57,6 +66,10 @@ async function initAdminExam() {
         quizCohort: document.getElementById("quizCohort"),
         quizMinutes: document.getElementById("quizMinutes"),
         quizStatus: document.getElementById("quizStatus"),
+        quizStartAt: document.getElementById("quizStartAt"),
+        quizCloseAt: document.getElementById("quizCloseAt"),
+        quizScheduleClearBtn: document.getElementById("quizScheduleClearBtn"),
+        scheduleWarning: document.getElementById("examScheduleWarning"),
         questionCount: document.getElementById("examQuestionCount"),
         questions: document.getElementById("examQuestions"),
         addMcqBtn: document.getElementById("addMcqBtn"),
@@ -152,6 +165,10 @@ async function initAdminExam() {
         els.quizList.innerHTML = "";
     });
 
+    /* Keep Scheduled / Live now / Closed tags current while the
+       admin page stays open across a start or close time. */
+    setInterval(() => { if (quizzes.length) renderQuizList(); }, 30000);
+
     function renderQuizList() {
         els.listMessage.classList.remove("error");
         els.listMessage.textContent = quizzes.length
@@ -164,12 +181,24 @@ async function initAdminExam() {
         els.quizList.innerHTML = quizzes.map((quiz) => {
             const count = Array.isArray(quiz.questions) ? quiz.questions.length : 0;
             const published = quiz.status === "published";
+            const schedule = quizSchedule(quiz);
+            const schedState = examScheduleState(quiz, Date.now());
+            const schedTag = !schedule ? ""
+                : schedState === "before-start" ? '<span class="exam-tag scheduled">SCHEDULED</span>'
+                : schedState === "open" ? '<span class="exam-tag live">LIVE NOW</span>'
+                : '<span class="exam-tag closed">CLOSED</span>';
+            const schedText = schedule
+                ? "<br>Starts " + esc(formatExamDateTime(schedule.startAt)) +
+                  " · closes " + esc(formatExamDateTime(schedule.closeAt)) +
+                  " · results release at close"
+                : "";
             return '<div class="exam-quiz-row"><div class="exam-quiz-main">' +
                 "<strong>" + esc(quiz.title || "Untitled quiz") +
                 '<span class="exam-tag ' + (published ? "published" : "draft") + '">' +
-                (published ? "PUBLISHED" : "DRAFT") + "</span></strong>" +
+                (published ? "PUBLISHED" : "DRAFT") + "</span>" + schedTag + "</strong>" +
                 "<small>" + esc(examCohortLabel(quiz.cohort)) + " · " + count + " question" + (count === 1 ? "" : "s") +
-                " · " + (Number(quiz.timeLimitMinutes) || 0) + " minutes · updated " + esc(formatDateTime(quiz.updatedAt)) + "</small></div>" +
+                " · " + (Number(quiz.timeLimitMinutes) || 0) + " minutes · updated " + esc(formatDateTime(quiz.updatedAt)) +
+                schedText + "</small></div>" +
                 '<button type="button" class="exam-small-btn" data-edit-quiz="' + esc(quiz.id) + '">Edit</button>' +
                 '<button type="button" class="exam-small-btn" data-results-quiz="' + esc(quiz.id) + '">Results</button>' +
                 "</div>";
@@ -211,6 +240,10 @@ async function initAdminExam() {
         els.quizCohort.value = quiz && EXAM_COHORTS.some((c) => c.key === quiz.cohort) ? quiz.cohort : "al2028";
         els.quizMinutes.value = quiz ? (Number(quiz.timeLimitMinutes) || 30) : 30;
         els.quizStatus.value = quiz && quiz.status === "published" ? "published" : "draft";
+        const schedule = quiz ? quizSchedule(quiz) : null;
+        els.quizStartAt.value = schedule ? epochToColomboInput(schedule.startAt) : "";
+        els.quizCloseAt.value = schedule ? epochToColomboInput(schedule.closeAt) : "";
+        updateScheduleWarning();
         draftQuestions = quiz && Array.isArray(quiz.questions)
             ? JSON.parse(JSON.stringify(quiz.questions))
             : [blankQuestion("mcq")];
@@ -230,6 +263,33 @@ async function initAdminExam() {
 
     els.newQuizBtn.addEventListener("click", () => openEditor(null));
     els.editorCloseBtn.addEventListener("click", closeEditor);
+
+    /* Optional start/close schedule (Asia/Colombo wall time in the
+       inputs, epoch ms on the quiz doc; both empty = no schedule). */
+    function readScheduleInputs() {
+        return {
+            startAt: colomboInputToEpoch(els.quizStartAt.value),
+            closeAt: colomboInputToEpoch(els.quizCloseAt.value)
+        };
+    }
+
+    function updateScheduleWarning() {
+        if (!els.scheduleWarning) return;
+        const warnings = quizScheduleWarnings(Object.assign(
+            { timeLimitMinutes: Number(els.quizMinutes.value) }, readScheduleInputs()));
+        els.scheduleWarning.textContent = warnings.length ? "⚠ " + warnings.join(" ") : "";
+    }
+
+    [els.quizStartAt, els.quizCloseAt, els.quizMinutes].forEach((input) => {
+        if (input) input.addEventListener("input", updateScheduleWarning);
+    });
+    if (els.quizScheduleClearBtn) {
+        els.quizScheduleClearBtn.addEventListener("click", () => {
+            els.quizStartAt.value = "";
+            els.quizCloseAt.value = "";
+            updateScheduleWarning();
+        });
+    }
     els.addMcqBtn.addEventListener("click", () => { draftQuestions.push(blankQuestion("mcq")); renderQuestions(); });
     els.addDirectBtn.addEventListener("click", () => { draftQuestions.push(blankQuestion("direct")); renderQuestions(); });
 
@@ -386,11 +446,14 @@ async function initAdminExam() {
     }
 
     function collectQuiz() {
+        const schedule = readScheduleInputs();
         return {
             title: els.quizTitle.value.trim(),
             cohort: els.quizCohort.value,
             timeLimitMinutes: Number(els.quizMinutes.value),
             status: els.quizStatus.value === "published" ? "published" : "draft",
+            startAt: schedule.startAt,
+            closeAt: schedule.closeAt,
             questions: draftQuestions.map((q) => ({
                 id: q.id,
                 type: q.type,
@@ -426,7 +489,9 @@ async function initAdminExam() {
                     updatedAt: now,
                     updatedBy: adminUsername
                 }), { merge: true });
-                els.editorMessage.textContent = "✓ Quiz saved.";
+                const warnings = quizScheduleWarnings(quiz);
+                els.editorMessage.textContent = "✓ Quiz saved." +
+                    (warnings.length ? " ⚠ " + warnings.join(" ") : "");
             } else {
                 const ref = fb.doc(fb.collection(fb.db, "quizzes"));
                 await fb.setDoc(ref, Object.assign({}, quiz, {
@@ -437,7 +502,9 @@ async function initAdminExam() {
                 editingId = ref.id;
                 els.editorTitle.textContent = "Edit quiz";
                 els.deleteBtn.hidden = false;
-                els.editorMessage.textContent = "✓ Quiz created and saved.";
+                const warnings = quizScheduleWarnings(quiz);
+                els.editorMessage.textContent = "✓ Quiz created and saved." +
+                    (warnings.length ? " ⚠ " + warnings.join(" ") : "");
             }
         } catch (err) {
             console.error("Quiz save failed", err);

@@ -1,5 +1,5 @@
 /* =====================================================
-   ONLINE EXAMS — student player (student-exam.css?v=1)
+   ONLINE EXAMS — student player (student-exam.css?v=2)
    Loaded by the 4 cohort dashboards. Uses the dashboard
    theme variables (--surface, --line, --lime, --muted...).
    ===================================================== */
@@ -33,6 +33,22 @@
 }
 .exam-pill.live { background: rgba(166, 255, 46, 0.14); color: var(--lime); border: 1px solid rgba(166, 255, 46, 0.4); }
 .exam-pill.done { background: rgba(166, 255, 46, 0.12); color: var(--lime); border: 1px solid rgba(166, 255, 46, 0.35); }
+.exam-pill.scheduled { background: rgba(120, 170, 255, 0.13); color: #9cc2ff; border: 1px solid rgba(120, 170, 255, 0.4); }
+.exam-pill.waiting { background: rgba(255, 176, 102, 0.13); color: #ffb066; border: 1px solid rgba(255, 176, 102, 0.45); }
+.exam-pill.closed { background: var(--surface-3); color: var(--muted); border: 1px solid var(--line); }
+.exam-countdown-line { align-self: center; font-size: 13px; font-weight: 700; color: var(--muted); line-height: 1.5; }
+.exam-countdown-line strong { color: var(--text); font-variant-numeric: tabular-nums; }
+.exam-prestart-title { font-size: 26px; font-weight: 800; letter-spacing: -0.01em; margin-top: 6px; overflow-wrap: anywhere; }
+.exam-prestart-actions { justify-content: center; margin-top: 20px; }
+.exam-waiting-check {
+  width: 58px; height: 58px; margin: 0 auto; border-radius: 50%;
+  background: rgba(166, 255, 46, 0.14); border: 1px solid rgba(166, 255, 46, 0.45);
+  color: var(--lime); font-size: 28px; font-weight: 800; display: grid; place-items: center;
+}
+.exam-waiting-countdown {
+  font-size: 46px; font-weight: 800; letter-spacing: 0.02em; color: var(--lime);
+  font-variant-numeric: tabular-nums; margin-top: 16px;
+}
 .exam-quiz-actions { margin-top: 14px; display: flex; gap: 10px; flex-wrap: wrap; }
 .exam-btn {
   border: 0; border-radius: 999px; padding: 12px 22px;

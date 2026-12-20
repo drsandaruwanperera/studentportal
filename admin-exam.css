@@ -1,4 +1,4 @@
-/* Admin Exam manager (admin-exam.css?v=1) — mirrors admin-fees theme */
+/* Admin Exam manager (admin-exam.css?v=2) — mirrors admin-fees theme */
 :root{--bg:#050b1a;--lime:#a6ff2e;--lime-soft:rgba(166,255,46,.12);--lime-line:rgba(166,255,46,.28);--amber:#ffb066;--amber-soft:rgba(255,176,102,.13);--amber-line:rgba(255,176,102,.38);--red:#ff8a94;--text:#eef2f8;--muted:#8f9bb2;--muted2:#6b7a93;--line:rgba(255,255,255,.09);--line2:rgba(255,255,255,.14);--panel:rgba(255,255,255,.045);--panel2:rgba(255,255,255,.07);--input:rgba(255,255,255,.05);color-scheme:dark}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;font-family:Inter,"Segoe UI",Arial,sans-serif;background:#050b1a;color:var(--text)}
@@ -41,6 +41,11 @@ a{color:inherit}
 .exam-tag{display:inline-block;margin-left:7px;padding:2px 8px;border-radius:99px;background:rgba(255,255,255,.07);color:#aeb8ce;font-size:8px;font-weight:900;letter-spacing:.4px;vertical-align:1px}
 .exam-tag.published{background:var(--lime-soft);color:var(--lime);border:1px solid var(--lime-line)}
 .exam-tag.draft{background:var(--amber-soft);color:var(--amber);border:1px solid var(--amber-line)}
+.exam-tag.scheduled{background:rgba(120,170,255,.13);color:#9cc2ff;border:1px solid rgba(120,170,255,.4)}
+.exam-tag.live{background:var(--lime-soft);color:var(--lime);border:1px solid var(--lime-line)}
+.exam-tag.closed{background:rgba(255,255,255,.07);color:#aeb8ce;border:1px solid var(--line2)}
+.exam-schedule-clear{align-content:start}
+#examScheduleWarning{color:var(--amber)}
 .exam-empty{border:1px dashed var(--line2);border-radius:14px;padding:22px;text-align:center;color:var(--muted);font-size:12px;font-weight:700}
 .exam-form-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .exam-field{display:grid;gap:6px;min-width:0}
