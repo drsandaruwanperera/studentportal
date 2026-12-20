@@ -215,3 +215,123 @@ export const smsSend = onRequest(
         }
     }
 );
+
+// =====================================================
+// Social stats auto-update (main website social section)
+//
+// Hourly sync of Facebook / Instagram / TikTok counts into
+// Firestore socialStats/current, which the main website reads.
+// Ships dark until Blaze + secrets/params are set (see the
+// social-auto-update SETUP guide): without a Meta token/IDs,
+// Facebook and Instagram report "not_configured" and keep last
+// good values; TikTok (public profile) can sync on its own.
+// The Meta Page token and the manual-trigger secret live ONLY
+// as Cloud Functions secrets — never in this repo or chat.
+//   firebase functions:secrets:set META_PAGE_ACCESS_TOKEN
+//   firebase functions:secrets:set SOCIAL_SYNC_TRIGGER_SECRET
+// Non-secret IDs are params (functions/.env or deploy prompt):
+//   META_PAGE_ID, META_IG_USER_ID, TIKTOK_USERNAME,
+//   META_GRAPH_API_VERSION
+// =====================================================
+
+import { onSchedule } from "firebase-functions/v2/scheduler";
+import { defineString } from "firebase-functions/params";
+import {
+    createMetaAdapter,
+    createTikTokPublicAdapter,
+    mergeSocialStats,
+    handleScheduledSync,
+    handleManualTrigger,
+    DEFAULT_TIKTOK_USERNAME,
+    DEFAULT_GRAPH_API_VERSION
+} from "./social-stats-core.js";
+
+const META_PAGE_ACCESS_TOKEN = defineSecret("META_PAGE_ACCESS_TOKEN");
+const SOCIAL_SYNC_TRIGGER_SECRET = defineSecret("SOCIAL_SYNC_TRIGGER_SECRET");
+const META_PAGE_ID = defineString("META_PAGE_ID", { default: "" });
+const META_IG_USER_ID = defineString("META_IG_USER_ID", { default: "" });
+const TIKTOK_USERNAME = defineString("TIKTOK_USERNAME", {
+    default: DEFAULT_TIKTOK_USERNAME
+});
+const META_GRAPH_API_VERSION = defineString("META_GRAPH_API_VERSION", {
+    default: DEFAULT_GRAPH_API_VERSION
+});
+
+function socialStatsDeps() {
+    const config = {
+        metaPageAccessToken: META_PAGE_ACCESS_TOKEN.value(),
+        metaPageId: META_PAGE_ID.value(),
+        metaIgUserId: META_IG_USER_ID.value(),
+        tiktokUsername: TIKTOK_USERNAME.value()
+    };
+    return {
+        now: () => Date.now(),
+        config,
+        triggerSecret: SOCIAL_SYNC_TRIGGER_SECRET.value(),
+        meta: createMetaAdapter({
+            pageAccessToken: config.metaPageAccessToken,
+            pageId: config.metaPageId,
+            igUserId: config.metaIgUserId,
+            graphApiVersion: META_GRAPH_API_VERSION.value()
+        }),
+        // Swap point for the official TikTok Display API adapter
+        // after app review (same { fetchStats } shape).
+        tiktok: createTikTokPublicAdapter({ username: config.tiktokUsername }),
+        store: {
+            // Merge onto the freshest stored doc inside a transaction
+            // so a failed platform keeps its last good values even if
+            // two syncs overlap.
+            async writeMerged(results, nowMs) {
+                const ref = db.doc("socialStats/current");
+                return db.runTransaction(async (tx) => {
+                    const snap = await tx.get(ref);
+                    const doc = mergeSocialStats(
+                        snap.exists ? snap.data() : null, results, nowMs
+                    );
+                    tx.set(ref, doc);
+                    return doc;
+                });
+            }
+        }
+    };
+}
+
+export const socialStatsSyncScheduled = onSchedule(
+    {
+        region: "asia-south1",
+        schedule: "0 * * * *",
+        timeZone: "Asia/Colombo",
+        secrets: [META_PAGE_ACCESS_TOKEN, SOCIAL_SYNC_TRIGGER_SECRET],
+        maxInstances: 1,
+        timeoutSeconds: 120
+    },
+    async () => {
+        const summary = await handleScheduledSync(socialStatsDeps());
+        console.log("socialStatsSyncScheduled", JSON.stringify(summary.platforms));
+    }
+);
+
+export const socialStatsSyncManual = onRequest(
+    {
+        region: "asia-south1",
+        secrets: [META_PAGE_ACCESS_TOKEN, SOCIAL_SYNC_TRIGGER_SECRET],
+        maxInstances: 1,
+        timeoutSeconds: 120
+    },
+    async (req, res) => {
+        try {
+            const result = await handleManualTrigger(
+                { method: req.method, headers: req.headers },
+                socialStatsDeps()
+            );
+            res.status(result.status).json(result.json);
+        } catch (err) {
+            console.error("socialStatsSyncManual failed", err);
+            res.status(500).json({
+                ok: false,
+                error: "server_error",
+                message: "Social sync could not run just now."
+            });
+        }
+    }
+);
