@@ -13,7 +13,8 @@ export const SMS_AUDIENCES = [
     { key: "grade11", label: "Grade 11" },
     { key: "al2027", label: "A/L 2027" },
     { key: "al2028", label: "A/L 2028" },
-    { key: "al2029", label: "A/L 2029" }
+    { key: "al2029", label: "A/L 2029" },
+    { key: "test", label: "Test number only" }
 ];
 
 export const SMS_COHORT_LABELS = {
