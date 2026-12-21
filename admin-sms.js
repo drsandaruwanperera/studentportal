@@ -1,10 +1,13 @@
 // =====================================================
-// ADMIN SMS (admin-sms.js?v=2)
+// ADMIN SMS (admin-sms.js?v=3)
 // Superadmin-only. Compose + templates + audience/cost
 // estimate, phone coverage, auto-alert toggles and
-// provider settings (appSettings/sms). The provider API
-// is NOT connected yet: Send stays disabled until the
-// server-side API is connected and apiConnected is true.
+// provider settings (appSettings/sms). Provider: Dialog
+// eSMS, connected server-side only. Send stays disabled
+// until apiConnected is true, and also during Dialog's
+// 20:00-08:00 Asia/Colombo blackout (see smsSendGate in
+// sms-shared.js). Auto-alert toggles are stored only —
+// automatic sending is not wired yet.
 // =====================================================
 
 import {
@@ -15,11 +18,15 @@ import {
     defaultSmsSettings,
     estimateSmsCost,
     fillSmsTemplate,
+    formatSmsSendResult,
+    isDialogBlackout,
     normalizeSmsSettings,
     smsAudienceStats,
+    smsLogProviderSummary,
     smsRecipientCount,
-    smsSegmentInfo
-} from "./sms-shared.js?v=2";
+    smsSegmentInfo,
+    smsSendGate
+} from "./sms-shared.js?v=3";
 import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
 
 const SMS_SEND_ENDPOINT = "https://asia-south1-answersheet2026.cloudfunctions.net/smsSend";
@@ -55,6 +62,7 @@ async function initAdminSms() {
 
     const els = {
         banner: document.getElementById("smsApiBanner"),
+        blackoutBanner: document.getElementById("smsBlackoutBanner"),
         template: document.getElementById("smsTemplate"),
         audience: document.getElementById("smsAudience"),
         message: document.getElementById("smsMessage"),
@@ -70,6 +78,7 @@ async function initAdminSms() {
         apiStatus: document.getElementById("smsApiStatus"),
         rate: document.getElementById("smsRate"),
         senderId: document.getElementById("smsSenderId"),
+        paymentMethod: document.getElementById("smsPaymentMethod"),
         settingsStatus: document.getElementById("smsSettingsStatus"),
         saveSettingsBtn: document.getElementById("smsSaveSettingsBtn"),
         logStatus: document.getElementById("smsLogStatus"),
@@ -145,11 +154,21 @@ async function initAdminSms() {
         }).join("");
     }
 
+    function renderBlackout() {
+        els.blackoutBanner.hidden = !isDialogBlackout(Date.now());
+    }
+
     function renderSettings() {
-        els.apiStatus.value = settings.apiConnected ? "Connected" : "Not connected";
+        els.apiStatus.value = settings.apiConnected
+            ? "Dialog eSMS — Connected"
+            : "Dialog eSMS — Not connected";
         els.banner.hidden = settings.apiConnected;
+        renderBlackout();
         if (document.activeElement !== els.rate) els.rate.value = settings.ratePerSms;
         if (document.activeElement !== els.senderId) els.senderId.value = settings.senderId;
+        if (document.activeElement !== els.paymentMethod) {
+            els.paymentMethod.value = String(settings.paymentMethod);
+        }
         els.phonePrompt.checked = settings.phonePrompt === true;
         els.phonePrompt.disabled = false;
         els.autoAlerts.querySelectorAll("[data-auto-alert]").forEach((input) => {
@@ -228,15 +247,18 @@ async function initAdminSms() {
             ? entries.length + " broadcast" + (entries.length === 1 ? "" : "s") + " recorded."
             : "";
         els.logList.innerHTML = entries.length
-            ? entries.slice(0, 50).map((entry) =>
-                '<div class="sms-log-row"><div class="sms-log-main">' +
+            ? entries.slice(0, 50).map((entry) => {
+                const providerSummary = smsLogProviderSummary(entry);
+                return '<div class="sms-log-row"><div class="sms-log-main">' +
                 "<strong>" + esc(entry.message || "") + "</strong>" +
                 "<small>" + esc(audienceLabel(entry.audience || "all")) + " · " +
                 (Number(entry.recipientCount) || 0) + " recipients · " +
                 (Number(entry.segments) || 0) + " segment(s) · est. " + formatRs(entry.estimatedCost) +
                 " · " + esc(entry.status || "recorded") + " · " + esc(formatDateTime(entry.createdAt)) +
-                (entry.sentBy ? " · by " + esc(entry.sentBy) : "") + "</small></div></div>"
-            ).join("")
+                (entry.sentBy ? " · by " + esc(entry.sentBy) : "") + "</small>" +
+                (providerSummary ? "<small>" + esc(providerSummary) + "</small>" : "") +
+                "</div></div>";
+            }).join("")
             : '<div class="sms-empty">No SMS sent yet.</div>';
     }, (err) => {
         console.error("SMS log load failed", err);
@@ -276,7 +298,7 @@ async function initAdminSms() {
         const key = input.getAttribute("data-auto-alert");
         const next = Object.assign({}, settings.autoAlerts, { [key]: input.checked });
         const ok = await saveSettings({ autoAlerts: next }, els.autoStatus,
-            "auto-alert choices updated. They start working when the provider API is connected.");
+            "auto-alert choices updated. Automatic sending is not wired yet — these stay OFF until that step is connected.");
         if (!ok) input.checked = !input.checked;
     });
 
@@ -291,6 +313,7 @@ async function initAdminSms() {
     els.saveSettingsBtn.addEventListener("click", async () => {
         const rate = Number(els.rate.value);
         const senderId = els.senderId.value.trim().slice(0, 11);
+        const paymentMethod = Number(els.paymentMethod.value) === 4 ? 4 : 0;
         if (!Number.isFinite(rate) || rate < 0) {
             els.settingsStatus.textContent = "Enter a valid rate per SMS (0 or more).";
             els.settingsStatus.classList.add("error");
@@ -299,9 +322,11 @@ async function initAdminSms() {
         }
         els.saveSettingsBtn.disabled = true;
         await saveSettings(
-            { ratePerSms: rate, senderId },
+            { ratePerSms: rate, senderId, paymentMethod },
             els.settingsStatus,
-            "rate " + formatRs(rate) + " per SMS" + (senderId ? ", sender ID “" + senderId + "”" : "") + "."
+            "rate " + formatRs(rate) + " per SMS" +
+            (senderId ? ", sender ID “" + senderId + "” (must be attached to the Dialog account)" : ", Dialog default mask") +
+            ", payment by " + (paymentMethod === 4 ? "API package" : "eSMS wallet") + "."
         );
         els.saveSettingsBtn.disabled = false;
     });
@@ -334,20 +359,15 @@ async function initAdminSms() {
             " segment(s) per student (" + info.encoding + ")<br>" +
             "<strong>Estimated cost:</strong> " + formatRs(cost) + " at " + formatRs(settings.ratePerSms) + " per SMS";
         els.confirmStatus.classList.remove("error");
-        if (!settings.apiConnected) {
-            els.confirmSendBtn.disabled = true;
-            els.confirmSendBtn.textContent = "Send SMS (API not connected)";
-            els.confirmStatus.textContent =
-                "Sending is disabled until the provider API is connected on the server. Nothing will be sent now.";
-        } else if (recipients === 0) {
-            els.confirmSendBtn.disabled = true;
-            els.confirmSendBtn.textContent = "Send SMS";
-            els.confirmStatus.textContent = "No recipient in this audience has a mobile number yet.";
-        } else {
-            els.confirmSendBtn.disabled = false;
-            els.confirmSendBtn.textContent = "Send to " + recipients + " students";
-            els.confirmStatus.textContent = "This will charge your SMS credits. Check the message and cost before sending.";
-        }
+        renderBlackout();
+        const gate = smsSendGate({
+            apiConnected: settings.apiConnected,
+            recipients,
+            now: Date.now()
+        });
+        els.confirmSendBtn.disabled = gate.disabled;
+        els.confirmSendBtn.textContent = gate.buttonText;
+        els.confirmStatus.textContent = gate.statusText;
         els.confirmModal.hidden = false;
     });
 
@@ -357,7 +377,20 @@ async function initAdminSms() {
     });
 
     els.confirmSendBtn.addEventListener("click", async () => {
-        if (sending || !settings.apiConnected) return;
+        // Re-check the gate at click time: the blackout may
+        // have started while the confirm dialog was open.
+        const gate = smsSendGate({
+            apiConnected: settings.apiConnected,
+            recipients: currentEstimate().recipients,
+            now: Date.now()
+        });
+        if (sending || gate.disabled) {
+            els.confirmSendBtn.disabled = gate.disabled;
+            els.confirmSendBtn.textContent = gate.buttonText;
+            els.confirmStatus.textContent = gate.statusText;
+            renderBlackout();
+            return;
+        }
         sending = true;
         els.confirmSendBtn.disabled = true;
         els.confirmStatus.classList.remove("error");
@@ -375,11 +408,15 @@ async function initAdminSms() {
             });
             const data = await response.json().catch(() => ({}));
             if (!response.ok || data.ok !== true) {
+                // Server maps Dialog errors (blackout, wallet,
+                // mask, credentials) to a friendly message.
                 throw new Error(data.message || "SMS could not be sent.");
             }
-            els.confirmStatus.textContent = "✓ Sent to " + (data.recipientCount || 0) + " students.";
-            els.composeStatus.textContent = "✓ SMS sent. See the send log below.";
-            setTimeout(closeConfirm, 1200);
+            const resultText = formatSmsSendResult(data);
+            els.confirmStatus.textContent = resultText;
+            els.composeStatus.textContent = resultText + " See the send log below.";
+            els.composeStatus.classList.toggle("error", !!data.partial);
+            setTimeout(closeConfirm, data.partial ? 4000 : 1600);
         } catch (err) {
             console.error("SMS send failed", err);
             els.confirmStatus.textContent = "⚠ " + (err.message || "SMS could not be sent. Please try again.");
@@ -392,6 +429,10 @@ async function initAdminSms() {
 
     renderSettings();
     renderCoverage();
+    renderBlackout();
+    // Keep the blackout banner honest if the page stays
+    // open across 8:00 pm / 8:00 am.
+    setInterval(renderBlackout, 60000);
 }
 
 initAdminSms();
