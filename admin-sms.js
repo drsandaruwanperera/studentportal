@@ -78,6 +78,7 @@ async function initAdminSms() {
         autoAlerts: document.getElementById("smsAutoAlerts"),
         autoStatus: document.getElementById("smsAutoStatus"),
         apiStatus: document.getElementById("smsApiStatus"),
+        walletBalance: document.getElementById("smsWalletBalance"),
         rate: document.getElementById("smsRate"),
         senderId: document.getElementById("smsSenderId"),
         paymentMethod: document.getElementById("smsPaymentMethod"),
@@ -246,6 +247,10 @@ async function initAdminSms() {
         const entries = [];
         snap.forEach((d) => entries.push(Object.assign({ id: d.id }, d.data())));
         entries.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        const lastBalance = entries.find((e) => e.walletBalance != null);
+        els.walletBalance.value = lastBalance
+            ? formatRs(lastBalance.walletBalance) + " (after last send, " + formatDateTime(lastBalance.createdAt) + ")"
+            : "— (shown after first send)";
         els.logStatus.classList.remove("error");
         els.logStatus.textContent = entries.length
             ? entries.length + " broadcast" + (entries.length === 1 ? "" : "s") + " recorded."
