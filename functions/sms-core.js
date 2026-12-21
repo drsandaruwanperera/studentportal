@@ -1,15 +1,23 @@
 // SMS broadcast core (pure logic, unit-testable).
 //
-// The provider API is NOT connected yet. Sending goes through a
-// provider adapter:
+// Provider: Dialog eSMS (functions/dialog-esms.js). Sending
+// goes through a provider adapter:
 //
-//   adapter.sendSms({ to, message, senderId })
-//     -> Promise<{ providerMessageId?: string }>
+//   adapter.sendBroadcast({ to: [phone...], message, senderId,
+//                           paymentMethod })
+//     -> Promise<{ campaigns, campaignIds, submittedCount,
+//                  campaignCost, walletBalance, ... }>
 //
-// Until an adapter is supplied (provider API details + SMS_API_KEY
-// secret), every send returns 503 sms_not_configured and nothing
-// is sent or logged as sent. The API key must live only as a
-// Cloud Functions secret — never in this repo or the website.
+// Ships dark: until appSettings/sms.apiConnected is true AND
+// the ESMS_USERNAME / ESMS_PASSWORD secrets are set on the
+// server, every send fails closed (503 sms_not_configured)
+// and nothing is sent. Credentials live only as Cloud
+// Functions secrets — never in this repo or the website.
+// Dialog blocks campaigns 20:00-08:00 Asia/Colombo, so sends
+// are refused here during the blackout before any login
+// attempt is made (protects against account lockout too).
+
+import { isDialogBlackout, DIALOG_BLACKOUT_MESSAGE } from "./dialog-esms.js";
 
 export const SMS_AUDIENCE_KEYS = ["all", "grade10", "grade11", "al2027", "al2028", "al2029"];
 export const SMS_MAX_MESSAGE_CHARS = 1000;
@@ -88,9 +96,10 @@ export function resolveSmsRecipients(rows, audience) {
     return recipients;
 }
 
-export function buildSmsLogEntry({ request, recipientCount, segments, ratePerSms, status, sentCount, failedCount, now }) {
+export function buildSmsLogEntry({ request, recipientCount, segments, ratePerSms, status, sentCount, failedCount, now, provider, providerError }) {
     const rate = Number(ratePerSms);
     const safeRate = Number.isFinite(rate) && rate >= 0 ? rate : 0.43;
+    const result = provider && typeof provider === "object" ? provider : null;
     return {
         audience: request.audience,
         message: request.message,
@@ -103,7 +112,24 @@ export function buildSmsLogEntry({ request, recipientCount, segments, ratePerSms
         failedCount: failedCount || 0,
         status,
         sentBy: request.adminUsername,
-        createdAt: now
+        createdAt: now,
+        // Dialog eSMS campaign details (null/empty until a
+        // campaign is created). campaignIds are strings so
+        // the delivery webhook query matches exactly.
+        provider: result ? (result.provider || "dialog-esms") : null,
+        campaignIds: result && Array.isArray(result.campaignIds) ? result.campaignIds : [],
+        campaigns: result && Array.isArray(result.campaigns) ? result.campaigns : [],
+        campaignCost: result && result.campaignCost != null ? result.campaignCost : null,
+        walletBalance: result && result.walletBalance != null ? result.walletBalance : null,
+        duplicatesRemoved: result ? (Number(result.duplicatesRemoved) || 0) : 0,
+        invalidNumbers: result ? (Number(result.invalidNumbers) || 0) : 0,
+        maskBlockedNumbers: result ? (Number(result.maskBlockedNumbers) || 0) : 0,
+        localInvalidCount: result ? (Number(result.localInvalidCount) || 0) : 0,
+        providerError: providerError || null,
+        // Filled in by the delivery webhook; stays zero when
+        // ESMS_DELIVERY_WEBHOOK_URL is not configured.
+        delivery: { submitted: 0, delivered: 0, failed: 0, total: 0 },
+        deliveryUpdatedAt: null
     };
 }
 
@@ -112,7 +138,7 @@ export function buildSmsLogEntry({ request, recipientCount, segments, ratePerSms
  *   getSetting() -> appSettings/sms data or null
  *   listStudentRows() -> [{ id, data, cohortKey }]
  *   writeLog(entry) -> Promise<void>
- *   adapter -> { sendSms } or null when provider not connected
+ *   adapter -> Dialog eSMS adapter (sendBroadcast) or null
  *   now() -> ms
  */
 export async function handleSmsSendRequest(body, deps) {
@@ -123,14 +149,28 @@ export async function handleSmsSendRequest(body, deps) {
     const request = validation.value;
     const setting = (await deps.getSetting()) || {};
 
-    if (setting.apiConnected !== true || !deps.adapter || typeof deps.adapter.sendSms !== "function") {
+    const hasAdapter = deps.adapter &&
+        (typeof deps.adapter.sendBroadcast === "function" ||
+         typeof deps.adapter.sendSms === "function");
+    if (setting.apiConnected !== true || !hasAdapter) {
         return {
             status: 503,
             json: {
                 ok: false,
                 error: "sms_not_configured",
-                message: "SMS API is not connected yet. Nothing was sent."
+                message: "Dialog eSMS is not connected yet. Nothing was sent."
             }
+        };
+    }
+
+    // Dialog blackout 20:00-08:00 Asia/Colombo: refuse before
+    // any login attempt. The Admin page blocks Send in the
+    // same window; Dialog's own 118 is still mapped if its
+    // policy window ever differs from this check.
+    if (isDialogBlackout(deps.now())) {
+        return {
+            status: 503,
+            json: { ok: false, error: "dialog_blackout", message: DIALOG_BLACKOUT_MESSAGE }
         };
     }
 
@@ -144,6 +184,118 @@ export async function handleSmsSendRequest(body, deps) {
         };
     }
 
+    const senderId = String(setting.senderId || "").trim();
+    const paymentMethod = Number(setting.paymentMethod) === 4 ? 4 : 0;
+
+    if (typeof deps.adapter.sendBroadcast === "function") {
+        let result;
+        try {
+            result = await deps.adapter.sendBroadcast({
+                to: recipients.map((r) => r.phone),
+                message: request.message,
+                senderId,
+                paymentMethod
+            });
+        } catch (err) {
+            const providerError = {
+                code: (err && err.code) || "dialog_error",
+                message: (err && err.message) || "Dialog eSMS could not send the SMS. Nothing was sent.",
+                dialogErrCode: err && err.dialogErrCode != null ? err.dialogErrCode : null
+            };
+            if (!err || err.loggable !== false) {
+                try {
+                    await deps.writeLog(buildSmsLogEntry({
+                        request,
+                        recipientCount: recipients.length,
+                        segments,
+                        ratePerSms: setting.ratePerSms,
+                        status: "failed",
+                        sentCount: 0,
+                        failedCount: recipients.length,
+                        now: deps.now(),
+                        provider: err && Array.isArray(err.campaigns) && err.campaigns.length
+                            ? { provider: "dialog-esms", campaigns: err.campaigns, campaignIds: [] }
+                            : null,
+                        providerError
+                    }));
+                } catch (logErr) {
+                    // The provider error matters more than the log.
+                }
+            }
+            return {
+                status: (err && err.httpStatus) || 502,
+                json: {
+                    ok: false,
+                    error: providerError.code,
+                    message: providerError.message,
+                    dialogErrCode: providerError.dialogErrCode,
+                    recipientCount: recipients.length,
+                    sentCount: 0,
+                    failedCount: recipients.length,
+                    segments
+                }
+            };
+        }
+
+        const sentCount = Math.min(recipients.length, Number(result.submittedCount) || 0);
+        const failedCount = recipients.length - sentCount;
+        const partialError = result.partialError || null;
+        const entry = buildSmsLogEntry({
+            request,
+            recipientCount: recipients.length,
+            segments,
+            ratePerSms: setting.ratePerSms,
+            status: sentCount === 0 ? "failed" : (failedCount === 0 && !partialError ? "sent" : "partial"),
+            sentCount,
+            failedCount,
+            now: deps.now(),
+            provider: result,
+            providerError: partialError
+        });
+        await deps.writeLog(entry);
+
+        if (sentCount === 0) {
+            return {
+                status: 422,
+                json: {
+                    ok: false,
+                    error: "dialog_no_valid_numbers",
+                    message: "Dialog created the campaign but no number could receive it " +
+                        "(" + entry.invalidNumbers + " invalid, " + entry.maskBlockedNumbers +
+                        " mask-blocked, " + entry.duplicatesRemoved + " duplicates removed).",
+                    recipientCount: recipients.length,
+                    sentCount,
+                    failedCount,
+                    segments,
+                    campaignIds: entry.campaignIds,
+                    campaignCost: entry.campaignCost,
+                    walletBalance: entry.walletBalance
+                }
+            };
+        }
+        return {
+            status: 200,
+            json: {
+                ok: true,
+                partial: !!partialError,
+                providerError: partialError,
+                recipientCount: recipients.length,
+                sentCount,
+                failedCount,
+                segments,
+                estimatedCost: entry.estimatedCost,
+                campaignIds: entry.campaignIds,
+                campaignCost: entry.campaignCost,
+                walletBalance: entry.walletBalance,
+                duplicatesRemoved: entry.duplicatesRemoved,
+                invalidNumbers: entry.invalidNumbers,
+                maskBlockedNumbers: entry.maskBlockedNumbers
+            }
+        };
+    }
+
+    // Legacy per-recipient adapter shape (kept for tests /
+    // any future provider without a broadcast API).
     let sentCount = 0;
     let failedCount = 0;
     for (const recipient of recipients) {
@@ -151,7 +303,7 @@ export async function handleSmsSendRequest(body, deps) {
             await deps.adapter.sendSms({
                 to: recipient.phone,
                 message: request.message,
-                senderId: String(setting.senderId || "").trim()
+                senderId
             });
             sentCount += 1;
         } catch (err) {

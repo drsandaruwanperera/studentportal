@@ -1,6 +1,8 @@
-// Shared SMS helpers (sms-shared.js?v=2)
-// Pure logic used by Admin SMS. No provider calls here — sending
-// happens server-side later, once the provider API is connected.
+// Shared SMS helpers (sms-shared.js?v=3)
+// Pure logic used by Admin SMS. No provider calls here —
+// sending happens server-side through Dialog eSMS
+// (functions/dialog-esms.js) once the secrets are set,
+// the function is deployed and apiConnected is true.
 
 export const SMS_PORTAL_URL = "https://drsandaruwanperera.lk/studentportal/";
 export const SMS_DEFAULT_RATE = 0.43;
@@ -66,6 +68,8 @@ export function defaultSmsSettings() {
         phonePrompt: true,
         ratePerSms: SMS_DEFAULT_RATE,
         senderId: "",
+        // Dialog eSMS payment_method: 0 = wallet, 4 = package.
+        paymentMethod: 0,
         autoAlerts: { newPaper: false, newQuiz: false, notice: false, feesDue: false, results: false }
     };
 }
@@ -81,6 +85,7 @@ export function normalizeSmsSettings(data) {
         phonePrompt: src.phonePrompt !== false,
         ratePerSms: Number.isFinite(rate) && rate >= 0 ? rate : base.ratePerSms,
         senderId: String(src.senderId || "").trim().slice(0, 11),
+        paymentMethod: Number(src.paymentMethod) === 4 ? 4 : 0,
         autoAlerts: {
             newPaper: alerts.newPaper === true,
             newQuiz: alerts.newQuiz === true,
@@ -189,4 +194,125 @@ export function smsRecipientCount(stats, audience) {
     if (audience === "all") return stats.withPhone || 0;
     const row = stats.byCohort && stats.byCohort[audience];
     return row ? row.withPhone : 0;
+}
+
+// =====================================================
+// Dialog eSMS blackout + send gate (Admin UI)
+// Dialog blocks campaigns 20:00-08:00 Asia/Colombo
+// (errCode 118). Send is BLOCKED in the Admin page during
+// the blackout rather than attempted: Dialog guarantees
+// rejection in that window and there is no send queue, so
+// attempting would only create a confusing failed log.
+// The server refuses in the same window and still maps
+// Dialog's own 118 if its policy window ever differs.
+// =====================================================
+
+export const SMS_BLACKOUT_TEXT =
+    "Dialog blocks SMS between 8:00 pm and 8:00 am (Sri Lanka time). " +
+    "Sending is disabled until 8:00 am — you can still prepare the message now.";
+
+/** Hour (0-23) in Asia/Colombo for a Date / epoch ms. */
+export function colomboHour(dateOrMs) {
+    const date = dateOrMs instanceof Date ? dateOrMs : new Date(dateOrMs);
+    const parts = new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Colombo",
+        hour: "numeric",
+        hourCycle: "h23"
+    }).formatToParts(date);
+    const hour = parts.find((part) => part.type === "hour");
+    return hour ? Number(hour.value) % 24 : 0;
+}
+
+export function isDialogBlackout(dateOrMs) {
+    const hour = colomboHour(dateOrMs == null ? Date.now() : dateOrMs);
+    return hour >= 20 || hour < 8;
+}
+
+/**
+ * One decision for the confirm dialog's Send button.
+ * Order matters: not-connected first (ships dark), then
+ * blackout, then empty audience.
+ */
+export function smsSendGate({ apiConnected, recipients, now } = {}) {
+    const blackout = isDialogBlackout(now == null ? Date.now() : now);
+    if (apiConnected !== true) {
+        return {
+            blackout,
+            disabled: true,
+            buttonText: "Send SMS (API not connected)",
+            statusText: "Sending is disabled until Dialog eSMS is connected on the server " +
+                "and the API status shows Connected. Nothing will be sent now."
+        };
+    }
+    if (blackout) {
+        return {
+            blackout,
+            disabled: true,
+            buttonText: "Send SMS (Dialog blackout until 8:00 am)",
+            statusText: SMS_BLACKOUT_TEXT
+        };
+    }
+    if (!recipients) {
+        return {
+            blackout,
+            disabled: true,
+            buttonText: "Send SMS",
+            statusText: "No recipient in this audience has a mobile number yet."
+        };
+    }
+    return {
+        blackout,
+        disabled: false,
+        buttonText: "Send to " + recipients + " students",
+        statusText: "This will charge your Dialog eSMS wallet. Check the message and cost before sending."
+    };
+}
+
+function formatRsShared(value) {
+    return "Rs. " + Number(value || 0).toLocaleString("en-LK", {
+        minimumFractionDigits: 2, maximumFractionDigits: 2
+    });
+}
+
+/** Success line after a send: actual Dialog cost + wallet. */
+export function formatSmsSendResult(data) {
+    const src = data && typeof data === "object" ? data : {};
+    let text = "✓ Sent to " + (Number(src.sentCount) || 0) + " students";
+    if (src.campaignCost != null) {
+        text += " · Dialog campaign cost " + formatRsShared(src.campaignCost);
+    }
+    if (src.walletBalance != null) {
+        text += " · wallet balance " + formatRsShared(src.walletBalance);
+    }
+    const removed = [];
+    if (Number(src.invalidNumbers)) removed.push(src.invalidNumbers + " invalid");
+    if (Number(src.maskBlockedNumbers)) removed.push(src.maskBlockedNumbers + " mask-blocked");
+    if (Number(src.duplicatesRemoved)) removed.push(src.duplicatesRemoved + " duplicates removed");
+    if (removed.length) text += " · " + removed.join(", ");
+    text += ".";
+    if (src.partial && src.providerError && src.providerError.message) {
+        text += " ⚠ Partial send: " + src.providerError.message;
+    }
+    return text;
+}
+
+/** Extra send-log line: campaign cost/wallet/delivery/error. */
+export function smsLogProviderSummary(entry) {
+    const src = entry && typeof entry === "object" ? entry : {};
+    const parts = [];
+    if (src.campaignCost != null) parts.push("Dialog cost " + formatRsShared(src.campaignCost));
+    if (src.walletBalance != null) parts.push("wallet " + formatRsShared(src.walletBalance));
+    if (Number(src.invalidNumbers)) parts.push(src.invalidNumbers + " invalid");
+    if (Number(src.maskBlockedNumbers)) parts.push(src.maskBlockedNumbers + " mask-blocked");
+    if (Number(src.duplicatesRemoved)) parts.push(src.duplicatesRemoved + " duplicates removed");
+    const delivery = src.delivery && typeof src.delivery === "object" ? src.delivery : null;
+    if (delivery && Number(delivery.total)) {
+        parts.push("delivered " + (Number(delivery.delivered) || 0) +
+            " · submitted " + (Number(delivery.submitted) || 0) +
+            " · failed " + (Number(delivery.failed) || 0));
+    }
+    if (src.providerError && src.providerError.message) {
+        parts.push("⚠ " + src.providerError.message);
+    }
+    return parts.join(" · ");
 }

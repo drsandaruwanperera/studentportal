@@ -146,54 +146,116 @@ export const studyBuddyChat = onRequest(
 );
 
 // =====================================================
-// SMS broadcast endpoint (provider API not connected yet)
+// SMS broadcast endpoint (Dialog eSMS, Adeona v3.2)
 //
-// When the provider is ready:
-//   1. firebase functions:secrets:set SMS_API_KEY
-//   2. Implement createSmsProviderAdapter() below with the
-//      provider's API docs, bind the secret in onRequest
-//      secrets: [SMS_API_KEY], and pass the adapter in deps.
-//   3. Set appSettings/sms apiConnected = true.
-// Until then every request returns 503 sms_not_configured
-// and nothing is sent. The API key must live only as a
-// Cloud Functions secret — never in this repo or chat.
+// Ships dark. To connect (see sms-setup SETUP guide):
+//   1. Register at e-sms.dialog.lk, fund the wallet, get
+//      the Sender ID mask attached to the account.
+//   2. firebase functions:secrets:set ESMS_USERNAME
+//      firebase functions:secrets:set ESMS_PASSWORD
+//      (Dialog login credentials — secrets only, never in
+//      this repo, the website, or chat. Five wrong
+//      passwords lock the account, so the adapter never
+//      loops login attempts.)
+//   3. Publish ONLY the canonical firestore.rules
+//      (social-auto-update/firestore.rules — cumulative
+//      superset incl. smsLog) so Admin can read the log.
+//   4. Deploy, test-send to ONE number in daytime
+//      (Dialog blocks 20:00-08:00 Asia/Colombo), then set
+//      appSettings/sms apiConnected = true.
+// Until apiConnected is true every request returns
+// 503 sms_not_configured and nothing is sent. Auto-alert
+// toggles in Admin are stored only — event hooks are not
+// wired yet and stay OFF.
+//
+// Delivery reports: set the ESMS_DELIVERY_WEBHOOK_URL
+// param to the deployed smsDeliveryWebhook URL (with a
+// trailing "?") after the first deploy, then redeploy.
+// Until it is set, push_notification_url is omitted and
+// delivery counts in the send log stay empty.
 // =====================================================
 
 import { handleSmsSendRequest, cohortKeyForStudent } from "./sms-core.js";
+import {
+    createDialogEsmsAdapter,
+    handleDeliveryWebhook,
+    isDeliveryWebhookAuthorized,
+    mergeDeliveryStatus,
+    deliveryCountsFromStatuses
+} from "./dialog-esms.js";
+import { defineString as defineStringParam } from "firebase-functions/params";
 
-function createSmsProviderAdapter() {
-    // TODO(provider): return { async sendSms({ to, message, senderId }) {...} }
-    return null;
+const ESMS_USERNAME = defineSecret("ESMS_USERNAME");
+const ESMS_PASSWORD = defineSecret("ESMS_PASSWORD");
+const ESMS_DELIVERY_WEBHOOK_URL = defineStringParam("ESMS_DELIVERY_WEBHOOK_URL", {
+    default: ""
+});
+// Optional shared key for the delivery webhook URL
+// (?key=<key>&campaignId=...). Set in functions/.env —
+// never commit the value. Empty = accept all reports.
+const ESMS_DELIVERY_WEBHOOK_KEY = defineStringParam("ESMS_DELIVERY_WEBHOOK_KEY", {
+    default: ""
+});
+
+// One adapter per warm instance so its in-memory Dialog
+// token cache (12h) is reused across broadcasts.
+let dialogAdapter = null;
+function getDialogAdapter() {
+    if (!dialogAdapter) {
+        dialogAdapter = createDialogEsmsAdapter({
+            username: ESMS_USERNAME.value(),
+            password: ESMS_PASSWORD.value(),
+            pushNotificationUrl: ESMS_DELIVERY_WEBHOOK_URL.value()
+        });
+    }
+    return dialogAdapter;
 }
 
-const smsDeps = {
-    now: () => Date.now(),
-    adapter: createSmsProviderAdapter(),
+function smsDeps() {
+    return {
+        now: () => Date.now(),
+        adapter: getDialogAdapter(),
 
-    async getSetting() {
-        const snap = await db.doc("appSettings/sms").get();
-        return snap.exists ? snap.data() : null;
-    },
+        async getSetting() {
+            const snap = await db.doc("appSettings/sms").get();
+            return snap.exists ? snap.data() : null;
+        },
 
-    async listStudentRows() {
-        const snap = await db.collection("students").get();
-        return snap.docs.map((docSnap) => {
-            const data = docSnap.data() || {};
-            return { id: docSnap.id, data, cohortKey: cohortKeyForStudent(docSnap.id, data) };
-        });
-    },
+        async listStudentRows() {
+            const snap = await db.collection("students").get();
+            return snap.docs.map((docSnap) => {
+                const data = docSnap.data() || {};
+                return { id: docSnap.id, data, cohortKey: cohortKeyForStudent(docSnap.id, data) };
+            });
+        },
 
-    async writeLog(entry) {
-        await db.collection("smsLog").add(
-            Object.assign({}, entry, { createdAtServer: FieldValue.serverTimestamp() })
-        );
-    }
-};
+        async writeLog(entry) {
+            const ref = await db.collection("smsLog").add(
+                Object.assign({}, entry, { createdAtServer: FieldValue.serverTimestamp() })
+            );
+            // Reconcile any delivery reports that arrived
+            // before this log entry existed (webhook race).
+            const campaignIds = Array.isArray(entry.campaignIds) ? entry.campaignIds : [];
+            if (campaignIds.length) {
+                const reports = await db.collection("smsDeliveryReports")
+                    .where("campaignId", "in", campaignIds.slice(0, 30))
+                    .get();
+                if (!reports.empty) {
+                    const delivery = deliveryCountsFromStatuses(
+                        reports.docs.map((d) => (d.data() || {}).status)
+                    );
+                    await ref.update({ delivery, deliveryUpdatedAt: Date.now() });
+                }
+            }
+        }
+    };
+}
 
 export const smsSend = onRequest(
     {
         region: "asia-south1",
         cors: ["https://drsandaruwanperera.lk"],
+        secrets: [ESMS_USERNAME, ESMS_PASSWORD],
         maxInstances: 2,
         timeoutSeconds: 300
     },
@@ -203,14 +265,93 @@ export const smsSend = onRequest(
             return;
         }
         try {
-            const result = await handleSmsSendRequest(req.body || {}, smsDeps);
+            const result = await handleSmsSendRequest(req.body || {}, smsDeps());
             res.status(result.status).json(result.json);
         } catch (err) {
-            console.error("smsSend failed", err);
+            // Code + message only: never log credentials/tokens.
+            console.error("smsSend failed", err && err.code, err && err.message);
             res.status(500).json({
                 ok: false,
                 error: "server_error",
                 message: "SMS could not be sent just now. Please try again in a moment."
+            });
+        }
+    }
+);
+
+// Dialog delivery-report webhook (GET). Updates delivery
+// counts on the smsLog entry for the campaign. Per-number
+// state lives in smsDeliveryReports keyed by a hash of
+// campaign+number — student numbers are never stored, and
+// that collection has no client rules (server-only).
+export const smsDeliveryWebhook = onRequest(
+    {
+        region: "asia-south1",
+        maxInstances: 10,
+        timeoutSeconds: 60
+    },
+    async (req, res) => {
+        if (req.method !== "GET") {
+            res.status(405).json({ ok: false, error: "method", message: "GET only." });
+            return;
+        }
+        if (!isDeliveryWebhookAuthorized(req.query || {}, ESMS_DELIVERY_WEBHOOK_KEY.value())) {
+            res.status(403).json({ ok: false, error: "forbidden", message: "Invalid delivery webhook key." });
+            return;
+        }
+        try {
+            const result = await handleDeliveryWebhook(req.query || {}, {
+                async applyDeliveryReport({ campaignId, status, reportId }) {
+                    const reportRef = db.doc("smsDeliveryReports/" + reportId);
+                    const logSnap = await db.collection("smsLog")
+                        .where("campaignIds", "array-contains", campaignId)
+                        .limit(1)
+                        .get();
+                    const logRef = logSnap.empty ? null : logSnap.docs[0].ref;
+                    return db.runTransaction(async (tx) => {
+                        const reportDoc = await tx.get(reportRef);
+                        const previous = reportDoc.exists
+                            ? Number((reportDoc.data() || {}).status) || 0
+                            : 0;
+                        const merged = mergeDeliveryStatus(previous, status);
+                        tx.set(reportRef, {
+                            campaignId,
+                            status: merged,
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                        if (!logRef) {
+                            // Log entry not written yet; stored
+                            // above and reconciled on writeLog.
+                            return { matched: false, delivery: null };
+                        }
+                        const logDoc = await tx.get(logRef);
+                        const campaignIds = logDoc.exists &&
+                            Array.isArray((logDoc.data() || {}).campaignIds)
+                            ? logDoc.data().campaignIds.slice(0, 30)
+                            : [campaignId];
+                        const reports = await tx.get(
+                            db.collection("smsDeliveryReports")
+                                .where("campaignId", "in", campaignIds)
+                        );
+                        const statuses = reports.docs.map((d) =>
+                            d.id === reportId ? merged : (d.data() || {}).status
+                        );
+                        if (!reports.docs.some((d) => d.id === reportId)) {
+                            statuses.push(merged);
+                        }
+                        const delivery = deliveryCountsFromStatuses(statuses);
+                        tx.update(logRef, { delivery, deliveryUpdatedAt: Date.now() });
+                        return { matched: true, delivery };
+                    });
+                }
+            });
+            res.status(result.status).json(result.json);
+        } catch (err) {
+            console.error("smsDeliveryWebhook failed", err && err.code, err && err.message);
+            res.status(500).json({
+                ok: false,
+                error: "server_error",
+                message: "Delivery report could not be recorded."
             });
         }
     }
