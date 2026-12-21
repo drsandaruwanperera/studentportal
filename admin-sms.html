@@ -131,6 +131,12 @@
           <input type="text" id="smsApiStatus" value="Dialog eSMS — Not connected" readonly>
         </label>
         <label class="sms-field">
+          <span>eSMS wallet balance</span>
+          <input type="text" id="smsWalletBalance" value="—" readonly>
+          <small class="sms-field-hint">Dialog reports the balance after each send, so this is the
+          balance as of the last SMS sent from here. Top up at e-sms.dialog.lk.</small>
+        </label>
+        <label class="sms-field">
           <span>Rate per SMS (Rs.)</span>
           <input type="number" id="smsRate" min="0" step="0.01" value="0.43">
         </label>
