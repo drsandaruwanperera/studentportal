@@ -25,7 +25,8 @@ import {
     smsLogProviderSummary,
     smsRecipientCount,
     smsSegmentInfo,
-    smsSendGate
+    smsSendGate,
+    studentPhone
 } from "./sms-shared.js?v=3";
 import { resolveStudentCohort } from "./student-cohort.js?v=al-routing-20261214";
 
@@ -96,6 +97,7 @@ async function initAdminSms() {
     let settings = defaultSmsSettings();
     let stats = smsAudienceStats([]);
     let studentsLoaded = false;
+    let studentRows = [];
     let savingSettings = false;
     let sending = false;
 
@@ -149,14 +151,45 @@ async function initAdminSms() {
                 : "");
     }
 
+    function downloadContactsCsv(key) {
+        const seen = new Set();
+        const lines = ["Student ID,Name,Mobile"];
+        studentRows.forEach((row) => {
+            if (!row.data || row.data.archived === true) return;
+            if (key !== "all" && row.cohortKey !== key) return;
+            const phone = studentPhone(row.data);
+            if (!phone || seen.has(phone)) return;
+            seen.add(phone);
+            const name = String(row.data.name || row.data.fullName || row.data.studentName || "")
+                .replace(/["\r\n,]/g, " ").trim();
+            // Local 07 format for eSMS contact upload / Excel.
+            lines.push(row.id + "," + name + ",0" + phone.slice(3));
+        });
+        const blob = new Blob(["\ufeff" + lines.join("\r\n")], { type: "text/csv;charset=utf-8" });
+        const a = document.createElement("a");
+        a.href = URL.createObjectURL(blob);
+        a.download = "sms-contacts-" + key + ".csv";
+        a.click();
+        setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    }
+
     function renderCoverage() {
         const order = ["grade10", "grade11", "al2027", "al2028", "al2029", "other"];
-        els.coverage.innerHTML = order.map((key) => {
-            const row = stats.byCohort[key];
-            return '<div class="sms-coverage-card"><strong>' + esc(SMS_COHORT_LABELS[key]) + "</strong>" +
-                '<span class="sms-coverage-num">' + row.withPhone + "</span>" +
-                "<small>with mobile number · " + row.withoutPhone + " without · " + row.active + " active students</small></div>";
-        }).join("");
+        els.coverage.innerHTML =
+            '<div class="sms-coverage-card"><strong>All students</strong>' +
+            '<span class="sms-coverage-num">' + stats.withPhone + "</span>" +
+            "<small>with mobile number · " + stats.withoutPhone + " without · " + stats.active + " active students</small>" +
+            '<button type="button" class="sms-secondary-btn" data-download-contacts="all">Download CSV (Excel)</button></div>' +
+            order.map((key) => {
+                const row = stats.byCohort[key];
+                return '<div class="sms-coverage-card"><strong>' + esc(SMS_COHORT_LABELS[key]) + "</strong>" +
+                    '<span class="sms-coverage-num">' + row.withPhone + "</span>" +
+                    "<small>with mobile number · " + row.withoutPhone + " without · " + row.active + " active students</small>" +
+                    '<button type="button" class="sms-secondary-btn" data-download-contacts="' + key + '">Download CSV (Excel)</button></div>';
+            }).join("");
+        els.coverage.querySelectorAll("[data-download-contacts]").forEach((btn) => {
+            btn.addEventListener("click", () => downloadContactsCsv(btn.getAttribute("data-download-contacts")));
+        });
     }
 
     function renderBlackout() {
@@ -233,6 +266,7 @@ async function initAdminSms() {
             const data = d.data() || {};
             rows.push({ id: d.id, data, cohortKey: resolveStudentCohort(d.id, data).key });
         });
+        studentRows = rows;
         stats = smsAudienceStats(rows);
         studentsLoaded = true;
         renderCoverage();
