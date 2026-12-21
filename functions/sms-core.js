@@ -19,7 +19,7 @@
 
 import { isDialogBlackout, DIALOG_BLACKOUT_MESSAGE } from "./dialog-esms.js";
 
-export const SMS_AUDIENCE_KEYS = ["all", "grade10", "grade11", "al2027", "al2028", "al2029"];
+export const SMS_AUDIENCE_KEYS = ["all", "grade10", "grade11", "al2027", "al2028", "al2029", "test"];
 export const SMS_MAX_MESSAGE_CHARS = 1000;
 
 const GSM_BASIC = new Set(
@@ -54,12 +54,16 @@ export function validateSmsRequest(body) {
     const audience = String(src.audience || "").trim();
     const message = String(src.message || "").trim();
     const templateId = src.templateId == null ? null : String(src.templateId).slice(0, 60);
+    const testNumber = audience === "test" ? normalizePhoneNumber(src.testNumber || "") : "";
 
     if (!adminUsername) {
         return { ok: false, status: 400, error: "admin_required", message: "Admin username is required." };
     }
     if (!SMS_AUDIENCE_KEYS.includes(audience)) {
         return { ok: false, status: 400, error: "bad_audience", message: "Choose a valid audience." };
+    }
+    if (audience === "test" && !testNumber) {
+        return { ok: false, status: 400, error: "bad_test_number", message: "Enter a valid Sri Lankan mobile number for the test SMS." };
     }
     if (!message) {
         return { ok: false, status: 400, error: "empty_message", message: "Write a message first." };
@@ -70,7 +74,7 @@ export function validateSmsRequest(body) {
     if (message.includes("{title}") || message.includes("{cohort}")) {
         return { ok: false, status: 400, error: "placeholder_left", message: "Replace the template placeholders before sending." };
     }
-    return { ok: true, value: { adminUsername, audience, message, templateId } };
+    return { ok: true, value: { adminUsername, audience, message, templateId, testNumber } };
 }
 
 /**
@@ -174,8 +178,11 @@ export async function handleSmsSendRequest(body, deps) {
         };
     }
 
-    const rows = await deps.listStudentRows();
-    const recipients = resolveSmsRecipients(rows, request.audience);
+    // Test audience: one admin-supplied number only, no
+    // student lookup, so a test can never reach students.
+    const recipients = request.audience === "test"
+        ? [{ studentId: "test", phone: request.testNumber }]
+        : resolveSmsRecipients(await deps.listStudentRows(), request.audience);
     const segments = smsSegments(request.message);
     if (!recipients.length) {
         return {

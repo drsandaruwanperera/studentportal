@@ -65,6 +65,8 @@ async function initAdminSms() {
         blackoutBanner: document.getElementById("smsBlackoutBanner"),
         template: document.getElementById("smsTemplate"),
         audience: document.getElementById("smsAudience"),
+        testNumberField: document.getElementById("smsTestNumberField"),
+        testNumber: document.getElementById("smsTestNumber"),
         message: document.getElementById("smsMessage"),
         estimate: document.getElementById("smsEstimate"),
         composeStatus: document.getElementById("smsComposeStatus"),
@@ -122,7 +124,9 @@ async function initAdminSms() {
 
     function currentEstimate() {
         const info = smsSegmentInfo(els.message.value.trim());
-        const recipients = smsRecipientCount(stats, els.audience.value);
+        const recipients = els.audience.value === "test"
+            ? 1
+            : smsRecipientCount(stats, els.audience.value);
         const cost = estimateSmsCost(recipients, info.segments, settings.ratePerSms);
         return { info, recipients, cost };
     }
@@ -282,7 +286,10 @@ async function initAdminSms() {
         els.message.focus();
     });
 
-    els.audience.addEventListener("change", renderEstimate);
+    els.audience.addEventListener("change", () => {
+        els.testNumberField.hidden = els.audience.value !== "test";
+        renderEstimate();
+    });
     els.message.addEventListener("input", renderEstimate);
 
     els.clearBtn.addEventListener("click", () => {
@@ -351,9 +358,17 @@ async function initAdminSms() {
             els.message.focus();
             return;
         }
+        if (els.audience.value === "test" && !els.testNumber.value.trim()) {
+            els.composeStatus.textContent = "Enter the test mobile number first.";
+            els.composeStatus.classList.add("error");
+            els.testNumber.focus();
+            return;
+        }
         els.confirmBody.innerHTML =
             "<strong>Audience:</strong> " + esc(audienceLabel(els.audience.value)) + "<br>" +
-            "<strong>Recipients:</strong> " + recipients + " active students with a mobile number<br>" +
+            "<strong>Recipients:</strong> " + (els.audience.value === "test"
+                ? "1 test number (" + esc(els.testNumber.value.trim()) + ") — no students"
+                : recipients + " active students with a mobile number") + "<br>" +
             "<strong>Message:</strong> " + esc(message) + "<br>" +
             "<strong>Length:</strong> " + info.characters + " characters · " + info.segments +
             " segment(s) per student (" + info.encoding + ")<br>" +
@@ -402,6 +417,7 @@ async function initAdminSms() {
                 body: JSON.stringify({
                     adminUsername,
                     audience: els.audience.value,
+                    testNumber: els.audience.value === "test" ? els.testNumber.value.trim() : undefined,
                     message: els.message.value.trim(),
                     templateId: els.template.value || null
                 })
