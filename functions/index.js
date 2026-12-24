@@ -476,3 +476,163 @@ export const socialStatsSyncManual = onRequest(
         }
     }
 );
+
+// =====================================================
+// OTP PASSWORD RESET (SMS)
+// Student enters ID -> 6-digit OTP sent by Dialog eSMS
+// to the phone number on the account -> verify + set new
+// password. OTP stored only as HMAC hash (pepper = eSMS
+// password secret), 5-min expiry, 5 attempts, 60s resend
+// cooldown, max 5 requests/day. Recovery-code reset stays
+// available for students without a phone on file.
+// =====================================================
+import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
+
+function otpHash(studentId, code) {
+    return createHmac("sha256", ESMS_PASSWORD.value())
+        .update(studentId + ":" + code).digest("hex");
+}
+function normalizePhone(value) {
+    let p = String(value || "").replace(/[^\d+]/g, "");
+    if (p.startsWith("+94")) p = p.slice(1);
+    else if (p.startsWith("0")) p = "94" + p.slice(1);
+    return /^947\d{8}$/.test(p) ? p : "";
+}
+function isBlackoutColombo(nowMs) {
+    const hour = Number(new Intl.DateTimeFormat("en-GB", {
+        timeZone: "Asia/Colombo", hour: "2-digit", hour12: false
+    }).format(new Date(nowMs)));
+    return hour >= 20 || hour < 8;
+}
+
+export const otpPasswordReset = onRequest(
+    {
+        region: "asia-south1",
+        cors: ["https://drsandaruwanperera.lk"],
+        secrets: [ESMS_USERNAME, ESMS_PASSWORD],
+        maxInstances: 2,
+        timeoutSeconds: 60
+    },
+    async (req, res) => {
+        if (req.method !== "POST") {
+            res.status(405).json({ ok: false, message: "POST only." });
+            return;
+        }
+        const body = req.body || {};
+        const studentId = String(body.studentId || "").trim().toUpperCase();
+        const action = String(body.action || "");
+        if (!studentId || studentId.length > 20) {
+            res.status(400).json({ ok: false, message: "Enter your Student ID." });
+            return;
+        }
+        try {
+            const studentRef = db.doc("students/" + studentId);
+            const otpRef = db.doc("otpResets/" + studentId);
+
+            if (action === "request") {
+                if (isBlackoutColombo(Date.now())) {
+                    res.status(200).json({ ok: false, message: "SMS OTP is unavailable between 8.00 PM and 8.00 AM. Please try after 8.00 AM, or reset with your Recovery Code." });
+                    return;
+                }
+                const snap = await studentRef.get();
+                const data = snap.exists ? snap.data() : null;
+                const phone = data && data.archived !== true
+                    ? normalizePhone(data.phoneNumber || data.phone || data.mobileNumber || data.mobile || "")
+                    : "";
+                // Same response whether or not the account/phone
+                // exists, so IDs cannot be probed.
+                const generic = { ok: true, message: "If this Student ID has a mobile number on file, an OTP has been sent to it." };
+                if (!phone) { res.status(200).json(generic); return; }
+
+                const otpSnap = await otpRef.get();
+                const prev = otpSnap.exists ? otpSnap.data() : {};
+                const now = Date.now();
+                const today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Colombo" }).format(new Date(now));
+                const sentToday = prev.day === today ? Number(prev.sentToday || 0) : 0;
+                if (now - Number(prev.lastSentAt || 0) < 60000) {
+                    res.status(200).json({ ok: false, message: "Please wait 1 minute before requesting another OTP." });
+                    return;
+                }
+                if (sentToday >= 5) {
+                    res.status(200).json({ ok: false, message: "Too many OTP requests today. Please reset with your Recovery Code or contact support." });
+                    return;
+                }
+                const code = String(randomInt(0, 1000000)).padStart(6, "0");
+                const settingSnap = await db.doc("appSettings/sms").get();
+                const setting = settingSnap.exists ? settingSnap.data() : {};
+                await getDialogAdapter().sendSms({
+                    to: phone,
+                    message: "Dr. Sandaruwan LMS password reset OTP: " + code + ". Valid for 5 minutes. Do not share this code.",
+                    senderId: setting.senderId || "DrPereraLMS",
+                    paymentMethod: Number(setting.paymentMethod || 0)
+                });
+                await otpRef.set({
+                    hash: otpHash(studentId, code),
+                    expiresAt: now + 5 * 60 * 1000,
+                    attempts: 0,
+                    lastSentAt: now,
+                    day: today,
+                    sentToday: sentToday + 1
+                });
+                res.status(200).json(generic);
+                return;
+            }
+
+            if (action === "verify") {
+                const code = String(body.code || "").trim();
+                const newPassword = String(body.newPassword || "");
+                if (!/^\d{6}$/.test(code)) {
+                    res.status(400).json({ ok: false, message: "Enter the 6-digit OTP." });
+                    return;
+                }
+                if (newPassword.length < 6) {
+                    res.status(400).json({ ok: false, message: "New password must be at least 6 characters." });
+                    return;
+                }
+                const otpSnap = await otpRef.get();
+                if (!otpSnap.exists) {
+                    res.status(200).json({ ok: false, message: "No OTP requested. Please request an OTP first." });
+                    return;
+                }
+                const otp = otpSnap.data();
+                if (Date.now() > Number(otp.expiresAt || 0)) {
+                    await otpRef.delete();
+                    res.status(200).json({ ok: false, message: "OTP expired. Please request a new OTP." });
+                    return;
+                }
+                if (Number(otp.attempts || 0) >= 5) {
+                    await otpRef.delete();
+                    res.status(200).json({ ok: false, message: "Too many wrong attempts. Please request a new OTP." });
+                    return;
+                }
+                const expected = Buffer.from(String(otp.hash || ""), "hex");
+                const actual = Buffer.from(otpHash(studentId, code), "hex");
+                if (expected.length !== actual.length || !timingSafeEqual(expected, actual)) {
+                    await otpRef.update({ attempts: Number(otp.attempts || 0) + 1 });
+                    res.status(200).json({ ok: false, message: "Wrong OTP. Please check and try again." });
+                    return;
+                }
+                const studentSnap = await studentRef.get();
+                if (!studentSnap.exists) {
+                    res.status(200).json({ ok: false, message: "Account not found." });
+                    return;
+                }
+                await studentRef.update({
+                    password: newPassword,
+                    failedLoginAttempts: 0,
+                    accountLocked: false,
+                    accountLockedAt: null,
+                    passwordChangedAt: Date.now()
+                });
+                await otpRef.delete();
+                res.status(200).json({ ok: true, message: "Password changed. Please sign in with your new password." });
+                return;
+            }
+
+            res.status(400).json({ ok: false, message: "Unknown action." });
+        } catch (err) {
+            console.error("otpPasswordReset failed", err && err.code, err && err.message);
+            res.status(500).json({ ok: false, message: "Could not process just now. Please try again in a moment." });
+        }
+    }
+);

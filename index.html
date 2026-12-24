@@ -225,6 +225,7 @@ h1 .w>span{will-change:transform}
    <button class="signin" type="button" id="loginBtn">Sign In <span>→</span></button>
    <p class="msg" id="msg" role="status"></p>
   <button type="button" class="forgot" id="recoveryResetOpen">Forgot Password? Reset with Recovery Code</button>
+  <button type="button" class="forgot" id="otpResetOpen">Forgot Password? Reset with SMS OTP</button>
   <div class="assist"><div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="M6 6l3.5 3.5M18 6l-3.5 3.5M6 18l3.5-3.5M18 18l-3.5-3.5"/></svg></div><div><b>Need Assistance?</b><p>Unable to sign in? Contact the System Administrator.</p><a href="https://wa.me/94777771498" target="_blank" rel="noopener">Chat with Support</a></div></div>
   <p class="secure"><span>🔒</span><span>Secure Student Access • Your dashboard opens right after you sign in</span></p>
   <p class="ver">Version 1.0 &nbsp;•&nbsp; © 2026 Student Assessment Portal</p>
@@ -330,4 +331,5 @@ if (document.documentElement.classList.contains('installed-lms-app') &&
 </script>
 <script type="module" src="app.js?v=admin-controlled-install-popup-14"></script>
 <script defer src="./pwa-install.js?v=7"></script>
+<script defer src="./otp-reset.js?v=1"></script>
 </body></html>
