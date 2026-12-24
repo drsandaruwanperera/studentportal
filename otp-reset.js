@@ -2,6 +2,20 @@
 // Flow: Student ID -> OTP to phone on file -> new password.
 (function () {
     var ENDPOINT = "https://asia-south1-answersheet2026.cloudfunctions.net/otpPasswordReset";
+    // Dialog blocks SMS 20:00-08:00 Asia/Colombo. OTP is the only
+    // forgot-password path now, so say clearly when it is unavailable
+    // and what to do instead. Keep in sync with functions/index.js.
+    var BLACKOUT_MESSAGE = "SMS OTP is unavailable between 8:00 PM and 8:00 AM (Sri Lanka time). Please try again after 8:00 AM, or contact the admin for help.";
+    function isBlackoutColombo() {
+        try {
+            var hour = Number(new Intl.DateTimeFormat("en-GB", {
+                timeZone: "Asia/Colombo", hour: "2-digit", hour12: false
+            }).format(new Date()));
+            return hour >= 20 || hour < 8;
+        } catch (e) {
+            return false; // server still enforces the blackout
+        }
+    }
     var openBtn = document.getElementById("otpResetOpen");
     if (!openBtn) return;
 
@@ -22,7 +36,7 @@
         '<button type="button" class="otp-btn" id="otpVerifyBtn">Change Password</button>' +
         '</div>' +
         '<p class="otp-msg" id="otpMsg" role="status"></p>' +
-        '<p class="otp-note">OTP is valid for 5 minutes. SMS OTP is unavailable between 8.00 PM and 8.00 AM — please try after 8.00 AM.</p>' +
+        '<p class="otp-note">OTP is valid for 5 minutes. SMS OTP is unavailable between 8:00 PM and 8:00 AM (Sri Lanka time) — please try again after 8:00 AM, or contact the admin for help. No mobile number on your account? Contact the admin.</p>' +
         '</div>';
     document.body.appendChild(overlay);
 
@@ -59,13 +73,22 @@
         overlay.hidden = false;
         var sid = document.getElementById("studentId");
         if (sid && sid.value) $("otpStudentId").value = sid.value;
-        msg("");
+        if (isBlackoutColombo()) {
+            msg(BLACKOUT_MESSAGE, true);
+            $("otpSendBtn").disabled = true;
+        } else {
+            msg("");
+            $("otpSendBtn").disabled = false;
+        }
         $("otpStudentId").focus();
     });
     $("otpClose").addEventListener("click", function () { overlay.hidden = true; });
     overlay.addEventListener("click", function (e) { if (e.target === overlay) overlay.hidden = true; });
 
     $("otpSendBtn").addEventListener("click", function () {
+        // Re-check at click time: the blackout may have started
+        // while the modal was open.
+        if (isBlackoutColombo()) { msg(BLACKOUT_MESSAGE, true); return; }
         var studentId = $("otpStudentId").value.trim().toUpperCase();
         if (!studentId) { msg("Enter your Student ID.", true); return; }
         var btn = $("otpSendBtn");
