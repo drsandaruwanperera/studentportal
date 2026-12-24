@@ -484,7 +484,6 @@ export const socialStatsSyncManual = onRequest(
 // password. OTP stored only as HMAC hash (pepper = eSMS
 // password secret), 5-min expiry, 5 attempts, 60s resend
 // cooldown, max 5 requests/day. Recovery-code reset stays
-// available for students without a phone on file.
 // =====================================================
 import { createHmac, randomInt, timingSafeEqual } from "node:crypto";
 
@@ -531,7 +530,7 @@ export const otpPasswordReset = onRequest(
 
             if (action === "request") {
                 if (isBlackoutColombo(Date.now())) {
-                    res.status(200).json({ ok: false, message: "SMS OTP is unavailable between 8.00 PM and 8.00 AM. Please try after 8.00 AM, or reset with your Recovery Code." });
+                    res.status(200).json({ ok: false, message: "SMS OTP is unavailable between 8.00 PM and 8.00 AM. Please try after 8.00 AM." });
                     return;
                 }
                 const snap = await studentRef.get();
@@ -554,7 +553,7 @@ export const otpPasswordReset = onRequest(
                     return;
                 }
                 if (sentToday >= 5) {
-                    res.status(200).json({ ok: false, message: "Too many OTP requests today. Please reset with your Recovery Code or contact support." });
+                    res.status(200).json({ ok: false, message: "Too many OTP requests today. Please contact support." });
                     return;
                 }
                 const code = String(randomInt(0, 1000000)).padStart(6, "0");
