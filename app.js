@@ -10,8 +10,6 @@ import {
     runTransaction
 } from "./firebase.js";
 
-import { requireRecoveryCodeSetup } from "./student-recovery-setup.js?v=website-handoff-2";
-import { initRecoveryPasswordReset } from "./student-recovery-reset.js?v=3";
 import { isStudentOnboardingComplete } from "./student-onboarding.js";
 import {
     normalizeStudentId,
@@ -854,10 +852,6 @@ async function loginStudent() {
 
         const loginStudentData = verifiedLogin.data || data;
 
-        // Recovery Code setup is a one-time account-security step only.
-        // It must never require installing the app or block website dashboard access.
-        await requireRecoveryCodeSetup(studentRef, studentId, loginStudentData);
-
         saveStudentSession(
             studentId,
             studentType,
@@ -1207,7 +1201,6 @@ if (passwordInput) {
 
 
 // =====================================================
-initRecoveryPasswordReset();
 
 // STARTUP LOG
 // =====================================================
