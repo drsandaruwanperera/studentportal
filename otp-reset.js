@@ -1,6 +1,5 @@
 // OTP password reset (SMS) — login page modal.
 // Flow: Student ID -> OTP to phone on file -> new password.
-// Recovery-code reset remains available separately.
 (function () {
     var ENDPOINT = "https://asia-south1-answersheet2026.cloudfunctions.net/otpPasswordReset";
     var openBtn = document.getElementById("otpResetOpen");
@@ -23,7 +22,7 @@
         '<button type="button" class="otp-btn" id="otpVerifyBtn">Change Password</button>' +
         '</div>' +
         '<p class="otp-msg" id="otpMsg" role="status"></p>' +
-        '<p class="otp-note">OTP is valid for 5 minutes. SMS OTP is unavailable between 8.00 PM and 8.00 AM — use your Recovery Code then.</p>' +
+        '<p class="otp-note">OTP is valid for 5 minutes. SMS OTP is unavailable between 8.00 PM and 8.00 AM — please try after 8.00 AM.</p>' +
         '</div>';
     document.body.appendChild(overlay);
 
