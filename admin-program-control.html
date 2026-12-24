@@ -37,11 +37,11 @@
 <section class="control-hero"><div class="eyebrow">LMS CONTENT CONTROL</div><h1>Program Publishing</h1><p>Publish or unpublish student-facing learning materials without editing the student portal code.</p></section>
 <section class="control-grid" id="controlGrid"></section>
 <div class="note">Default behaviour is published when no setting exists yet. Changing a card to Unpublished hides it from the student <b>My Program</b> page.</div>
-<section class="monthly-paper-admin">
+<section class="monthly-paper-admin" id="monthlyPaperAdmin">
   <div class="monthly-paper-hero">
     <div>
       <div class="eyebrow">A/L TOP RANKING MODEL</div>
-      <h2>Monthly Paper Publishing</h2>
+      <h2>Create New Monthly Paper — A/L 2027 Top Ranking</h2>
       <p>Add a month + paper number and upload the question papers and answers here. Published papers appear automatically on the student Top Ranking Model page in realtime, with view/download controls per file.</p>
     </div>
     <span class="realtime-pill"><i></i> REALTIME</span>
@@ -209,6 +209,13 @@ const count=document.getElementById("monthlyPaperCount"), save=document.getEleme
 const firstPdfEl=document.getElementById("firstPdfFile"), secondPdfEl=document.getElementById("secondPdfFile");
 const firstAnswerPdfEl=document.getElementById("firstAnswerPdfFile"), secondAnswerPdfEl=document.getElementById("secondAnswerPdfFile");
 const namingEl=document.getElementById("monthlyNamingRule");
+// Default to next month (e.g. Dec 2026 -> January 2027) so each new
+// monthly paper starts ready to create.
+(function(){
+  var now=new Date(); var next=new Date(now.getFullYear(),now.getMonth()+1,1);
+  var months=["january","february","march","april","may","june","july","august","september","october","november","december"];
+  monthEl.value=months[next.getMonth()]; yearEl.value=next.getFullYear();
+})();
 const monthNames={january:"January",february:"February",march:"March",april:"April",may:"May",june:"June",july:"July",august:"August",september:"September",october:"October",november:"November",december:"December"};
 
 function pad2(value){return String(value).padStart(2,"0");}
