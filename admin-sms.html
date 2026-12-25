@@ -163,6 +163,23 @@
       </div>
     </section>
 
+    <section class="sms-card" aria-label="SMS report">
+      <div class="sms-list-heading">
+        <div>
+          <span class="sms-eyebrow">REPORT</span>
+          <h2>SMS cost report</h2>
+          <p>Campaign and OTP costs from Dialog eSMS. OTP requests are logged from now on with the
+          student ID, time and whether the password was changed.</p>
+        </div>
+      </div>
+      <div id="smsReportSummary" class="sms-log-list"><div class="sms-empty">Loading report…</div></div>
+      <h3 style="margin:18px 0 8px">OTP requests</h3>
+      <p class="sms-message" id="smsOtpLogStatus" role="status" aria-live="polite"></p>
+      <div class="sms-log-list" id="smsOtpLogList">
+        <div class="sms-empty">No OTP requests logged yet.</div>
+      </div>
+    </section>
+
     <section class="sms-card" aria-label="SMS send log">
       <div class="sms-list-heading">
         <div>
@@ -194,6 +211,6 @@
   </div>
 </div>
 
-<script type="module" src="admin-sms.js?v=3"></script>
+<script type="module" src="admin-sms.js?v=4"></script>
 </body>
 </html>

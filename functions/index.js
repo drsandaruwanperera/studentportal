@@ -560,11 +560,19 @@ export const otpPasswordReset = onRequest(
                 const code = String(randomInt(0, 1000000)).padStart(6, "0");
                 const settingSnap = await db.doc("appSettings/sms").get();
                 const setting = settingSnap.exists ? settingSnap.data() : {};
-                await getDialogAdapter().sendSms({
+                const sendResult = await getDialogAdapter().sendSms({
                     to: phone,
                     message: "Dr. Sandaruwan LMS password reset OTP: " + code + ". Valid for 5 minutes. Do not share this code.",
                     senderId: setting.senderId || "DrPereraLMS",
                     paymentMethod: Number(setting.paymentMethod || 0)
+                });
+                const logRef = await db.collection("smsOtpLog").add({
+                    studentId,
+                    requestedAt: now,
+                    status: "sent",
+                    campaignCost: sendResult.campaignCost,
+                    walletBalance: sendResult.walletBalance,
+                    createdAtServer: FieldValue.serverTimestamp()
                 });
                 await otpRef.set({
                     hash: otpHash(studentId, code),
@@ -572,7 +580,8 @@ export const otpPasswordReset = onRequest(
                     attempts: 0,
                     lastSentAt: now,
                     day: today,
-                    sentToday: sentToday + 1
+                    sentToday: sentToday + 1,
+                    logId: logRef.id
                 });
                 res.status(200).json(generic);
                 return;
@@ -596,11 +605,13 @@ export const otpPasswordReset = onRequest(
                 }
                 const otp = otpSnap.data();
                 if (Date.now() > Number(otp.expiresAt || 0)) {
+                    if (otp.logId) await db.doc("smsOtpLog/" + otp.logId).update({ status: "expired" }).catch(() => {});
                     await otpRef.delete();
                     res.status(200).json({ ok: false, message: "OTP expired. Please request a new OTP." });
                     return;
                 }
                 if (Number(otp.attempts || 0) >= 5) {
+                    if (otp.logId) await db.doc("smsOtpLog/" + otp.logId).update({ status: "failed" }).catch(() => {});
                     await otpRef.delete();
                     res.status(200).json({ ok: false, message: "Too many wrong attempts. Please request a new OTP." });
                     return;
@@ -624,6 +635,7 @@ export const otpPasswordReset = onRequest(
                     accountLockedAt: null,
                     passwordChangedAt: Date.now()
                 });
+                if (otp.logId) await db.doc("smsOtpLog/" + otp.logId).update({ status: "verified", verifiedAt: Date.now() }).catch(() => {});
                 await otpRef.delete();
                 res.status(200).json({ ok: true, message: "Password changed. Please sign in with your new password." });
                 return;
