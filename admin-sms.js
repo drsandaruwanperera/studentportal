@@ -87,6 +87,9 @@ async function initAdminSms() {
         saveSettingsBtn: document.getElementById("smsSaveSettingsBtn"),
         logStatus: document.getElementById("smsLogStatus"),
         logList: document.getElementById("smsLogList"),
+        reportSummary: document.getElementById("smsReportSummary"),
+        otpLogStatus: document.getElementById("smsOtpLogStatus"),
+        otpLogList: document.getElementById("smsOtpLogList"),
         confirmModal: document.getElementById("smsConfirmModal"),
         confirmBody: document.getElementById("smsConfirmBody"),
         confirmStatus: document.getElementById("smsConfirmStatus"),
@@ -277,10 +280,64 @@ async function initAdminSms() {
         els.estimate.textContent = "Recipient count unavailable — students could not be loaded.";
     });
 
+    let reportCampaigns = [];
+    let reportOtps = [];
+    function renderSmsReport() {
+        if (!els.reportSummary) return;
+        const now = new Date();
+        const startOfDay = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime();
+        const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1).getTime();
+        const cost = (e) => Number(e.campaignCost != null ? e.campaignCost : e.estimatedCost) || 0;
+        const sum = (rows, from) => rows.filter((e) => Number(e.createdAt || e.requestedAt || 0) >= from)
+            .reduce((a, e) => a + cost(e), 0);
+        const campaignTotal = sum(reportCampaigns, 0);
+        const otpTotal = sum(reportOtps, 0);
+        const verified = reportOtps.filter((e) => e.status === "verified").length;
+        const row = (label, value) => '<div class="sms-log-row"><div class="sms-log-main"><strong>' +
+            esc(label) + '</strong><small>' + esc(value) + '</small></div></div>';
+        els.reportSummary.innerHTML =
+            row("Total SMS cost (all time)", formatRs(campaignTotal + otpTotal) +
+                " — campaigns " + formatRs(campaignTotal) + " (" + reportCampaigns.length + ") · OTP " +
+                formatRs(otpTotal) + " (" + reportOtps.length + " requests, " + verified + " verified)") +
+            row("This month", formatRs(sum(reportCampaigns, startOfMonth) + sum(reportOtps, startOfMonth)) +
+                " — campaigns " + formatRs(sum(reportCampaigns, startOfMonth)) +
+                " · OTP " + formatRs(sum(reportOtps, startOfMonth))) +
+            row("Today", formatRs(sum(reportCampaigns, startOfDay) + sum(reportOtps, startOfDay)) +
+                " — campaigns " + formatRs(sum(reportCampaigns, startOfDay)) +
+                " · OTP " + formatRs(sum(reportOtps, startOfDay)));
+    }
+
+    fb.onSnapshot(fb.collection(fb.db, "smsOtpLog"), (snap) => {
+        const entries = [];
+        snap.forEach((d) => entries.push(Object.assign({ id: d.id }, d.data())));
+        entries.sort((a, b) => Number(b.requestedAt || 0) - Number(a.requestedAt || 0));
+        reportOtps = entries;
+        renderSmsReport();
+        if (els.otpLogStatus) els.otpLogStatus.textContent = entries.length
+            ? entries.length + " OTP request" + (entries.length === 1 ? "" : "s") + " recorded." : "";
+        if (els.otpLogList) els.otpLogList.innerHTML = entries.length
+            ? entries.slice(0, 50).map((e) =>
+                '<div class="sms-log-row"><div class="sms-log-main"><strong>OTP — ' + esc(e.studentId || "") +
+                '</strong><small>' + esc(formatDateTime(e.requestedAt)) + " · " + esc(e.status || "sent") +
+                " · cost " + formatRs(e.campaignCost) +
+                (e.walletBalance != null ? " · wallet " + formatRs(e.walletBalance) : "") +
+                (e.verifiedAt ? " · password changed " + esc(formatDateTime(e.verifiedAt)) : "") +
+                "</small></div></div>").join("")
+            : '<div class="sms-empty">No OTP requests logged yet.</div>';
+    }, (err) => {
+        console.error("OTP log load failed", err);
+        if (els.otpLogStatus) {
+            els.otpLogStatus.textContent = "OTP log could not be loaded — Firestore rules may need the smsOtpLog collection allowed.";
+            els.otpLogStatus.classList.add("error");
+        }
+    });
+
     fb.onSnapshot(fb.collection(fb.db, "smsLog"), (snap) => {
         const entries = [];
         snap.forEach((d) => entries.push(Object.assign({ id: d.id }, d.data())));
         entries.sort((a, b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
+        reportCampaigns = entries;
+        renderSmsReport();
         const lastBalance = entries.find((e) => e.walletBalance != null);
         els.walletBalance.value = lastBalance
             ? formatRs(lastBalance.walletBalance) + " (after last send, " + formatDateTime(lastBalance.createdAt) + ")"
