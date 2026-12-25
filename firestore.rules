@@ -1,0 +1,262 @@
+// UPDATE 2026-12-20 (Social auto-update) — one collection added:
+//   - socialStats  (Facebook/Instagram/TikTok counts for the main
+//     website; public read, client writes denied, Cloud Function
+//     writes via Admin SDK)
+// A live REST probe on 2026-12-20 returned 403 PERMISSION_DENIED
+// for socialStats/current, so this rule is required before the
+// website can read the counts. This file is the sms-setup rules
+// file plus the socialStats block; if the published rules have
+// changed since, add ONLY the socialStats block to the published
+// version instead of replacing it wholesale.
+// =====================================================================
+// Firestore rules — USERNAME-ONLY admin login (no Firebase Auth)
+// =====================================================================
+// Paste this whole file into the Firebase console:
+//   Firestore Database -> Rules -> paste -> Publish.
+//
+// IMPORTANT — PLEASE READ THE TRADE-OFF BEFORE PUBLISHING:
+//
+// The admin panel logs in with a superadmin USERNAME + password that
+// is checked against the `admins` collection in Firestore. It does NOT
+// sign in to Firebase Auth, so Firestore cannot tell the admin apart
+// from any other visitor. These rules therefore allow ANYONE who finds
+// this Firebase project to READ and WRITE the admin collections below
+// (announcements, pop notices, paper settings, results, papers, the
+// maintenance switch, the App Install toggle, website settings).
+// That means a stranger could, for example, switch the main website
+// into maintenance mode, post a fake announcement, or change results.
+//
+// This is the price of running at zero cost with no Auth setup. The
+// secure alternative is Firebase Auth + an `admin` custom claim: the
+// admin-login code (PR #76) already tries that sign-in when an Auth
+// account exists, and the locked-down rules for it live in
+// workspace/firestore-rules-updated/firestore.rules. Whenever the
+// Auth setup is wanted, switch back to that rules file and set the
+// claim — no code change is needed.
+//
+// What changed vs. the previous rules file:
+//   - every admin-managed collection below is now
+//     `allow read, write: if true;` so the username-only admin login
+//     can save (Maintenance, Announcements, Pop Notices, Paper
+//     Settings, Results, App Install toggle).
+//   - `students` is UNCHANGED (it was already open, and the student
+//     login depends on reading it).
+//   - the `isSuperAdmin()` helper is gone — nothing in this file
+//     uses Firebase Auth any more.
+//
+// UPDATE 2026-12-13 — collections added (same open pattern, nothing
+// else changed). A live REST probe found these collections used by
+// the LMS code returned 403 PERMISSION_DENIED because they had no
+// rule here, so the features below were broken:
+//   - grade10PaperCategories / grade10CategoryPapers / grade10Papers
+//     (PR #91 Grade 10 Paper Management: terms, categories, uploads)
+//   - al2028Papers (PR #91 A/L 2028 paper uploads)
+//   - monthlyTopRankingAccess (A/L 2027 monthly access-lock reads)
+//   - websiteClasses / websiteContact / websiteFAQ / websiteGallery
+//     / websitePrograms / websiteResources / websiteResults /
+//     websiteTestimonials (main-website content manager pages)
+// Every pre-existing rule below is identical to the previous file.
+//
+// UPDATE 2026-12-18 — Online Exams collections added (same open
+// pattern, nothing else changed). A live REST probe on 2026-12-18
+// found the new exam collections returned 403 PERMISSION_DENIED:
+//   - quizzes          (Admin Exam manager: quiz + questions/answers)
+//   - quizSubmissions  (student scores; admin Results + reset)
+//   - quizSessions     (one-device exam session lock + heartbeat)
+// The exam Coming Soon toggle lives in appSettings (already allowed
+// above), so students keep seeing "Coming Soon" until these rules
+// are published AND the admin turns Coming Soon off.
+// NOTE: with open rules, quiz answers stored in `quizzes` are
+// technically readable by a technical student. Full protection
+// needs Firebase Blaze + server-side grading (already explained).
+
+// UPDATE 2026-12-18 (Study Buddy AI) — one collection added:
+//   - studyBuddyUsage  (per-student daily AI question counter)
+// The counter is written by the studyBuddyChat Cloud Function using
+// the Admin SDK, which bypasses these rules, so the chat works even
+// without this rule. This rule only lets the Admin Settings page
+// READ today's usage count. Read-only on purpose: browsers must not
+// reset their own counter. The Study Buddy on/off toggle lives in
+// appSettings (already allowed above) and defaults to OFF.
+// =====================================================================
+
+// UPDATE 2026-12-19 (SMS alerts) — one collection added:
+//   - smsLog  (SMS broadcast send log)
+// The log is written by the smsSend Cloud Function using the
+// Admin SDK, which bypasses these rules. This rule only lets
+// the Admin SMS page READ the log. Read-only on purpose:
+// browsers must not create or edit send records. SMS settings
+// live in appSettings/sms (already allowed above) and default
+// to apiConnected = false, so nothing can send until the
+// provider API is connected on the server.
+
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Students — UNCHANGED
+    match /students/{studentId} {
+      allow read, write: if true;
+    }
+
+    // Admin records
+    match /admins/{adminId} {
+      allow read, write: if true;
+    }
+
+    // Papers
+    match /papers/{paperId} {
+      allow read, write: if true;
+    }
+
+    // Paper settings
+    match /paperSettings/{settingId} {
+      allow read, write: if true;
+    }
+
+    // LMS program content
+    match /lmsProgramContent/{contentId} {
+      allow read, write: if true;
+    }
+
+    // Student results
+    match /studentResults/{resultId} {
+      allow read, write: if true;
+    }
+
+    // Announcements
+    match /announcements/{announcementId} {
+      allow read, write: if true;
+    }
+
+    // Pop notices (includes the maintenance state doc __maintenance)
+    match /popNotices/{noticeId} {
+      allow read, write: if true;
+    }
+
+    // App settings (App Install popup toggle:
+    // appSettings/studentAppInstallPrompt)
+    match /appSettings/{settingId} {
+      allow read, write: if true;
+    }
+
+    // Monthly TOP Ranking Papers
+    match /monthlyTopRankingPapers/{paperId} {
+      allow read, write: if true;
+    }
+
+    // Website settings
+    match /websiteSettings/{settingId} {
+      allow read, write: if true;
+    }
+
+    // Dashboard Study Control
+    match /dashboardStudyContent/{contentId} {
+      allow read, write: if true;
+    }
+
+    // ---- Added 2026-12-13 (were 403 PERMISSION_DENIED) ----
+
+    // Grade 10 Paper Management (PR #91): terms + categories
+    match /grade10PaperCategories/{categoryId} {
+      allow read, write: if true;
+    }
+
+    // Grade 10 Paper Management (PR #91): papers inside categories
+    match /grade10CategoryPapers/{paperId} {
+      allow read, write: if true;
+    }
+
+    // Grade 10 papers (existing term paper tables / manage flow)
+    match /grade10Papers/{paperId} {
+      allow read, write: if true;
+    }
+
+    // A/L 2028 paper uploads (PR #91)
+    match /al2028Papers/{paperId} {
+      allow read, write: if true;
+    }
+
+    // A/L 2027 Monthly Top Ranking access lock (override per month)
+    match /monthlyTopRankingAccess/{accessId} {
+      allow read, write: if true;
+    }
+
+    // Main-website content manager collections
+    match /websiteClasses/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websiteContact/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websiteFAQ/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websiteGallery/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websitePrograms/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websiteResources/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websiteResults/{itemId} {
+      allow read, write: if true;
+    }
+
+    match /websiteTestimonials/{itemId} {
+      allow read, write: if true;
+    }
+
+    // Online Exams (2026-12-18)
+    match /quizzes/{quizId} {
+      allow read, write: if true;
+    }
+
+    match /quizSubmissions/{submissionId} {
+      allow read, write: if true;
+    }
+
+    match /quizSessions/{sessionId} {
+      allow read, write: if true;
+    }
+
+    // Study Buddy AI usage counter (2026-12-18) — read-only for the
+    // Admin Settings usage display; written by Cloud Function only.
+    match /studyBuddyUsage/{usageId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // SMS send log — read-only for Admin SMS page; written by
+    // the smsSend Cloud Function (Admin SDK bypasses rules)
+    match /smsLog/{logId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // SMS OTP request log (2026-12-25) — read-only for Admin SMS
+    // report; written by otpPasswordReset Cloud Function only.
+    match /smsOtpLog/{logId} {
+      allow read: if true;
+      allow write: if false;
+    }
+
+    // Social stats (2026-12-20) — public read for the main website
+    // social section; written ONLY by the socialStatsSync Cloud
+    // Functions (Admin SDK bypasses rules). Client writes denied so
+    // nobody can fake follower counts.
+    match /socialStats/{docId} {
+      allow read: if true;
+      allow write: if false;
+    }
+  }
+}
