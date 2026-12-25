@@ -67,8 +67,8 @@
     <label>Year
       <input id="paperYear" type="number" value="2027" min="2024" max="2100">
     </label>
-    <label>Paper Number
-      <input id="paperNumber" type="number" value="01" min="1" max="50">
+    <label>Paper Number (auto)
+      <input id="paperNumber" type="number" value="1" min="1" max="50" readonly title="Automatic — next number for the selected month">
     </label>
     <label class="wide-field">Paper Title
       <input id="paperTitle" type="text" placeholder="e.g. Paper 01" value="Paper 01">
@@ -252,7 +252,20 @@ async function uploadPdfFile(file,path){
 // Options panels the admin has open — kept open across realtime re-renders.
 const openOptionPanels=new Set();
 
+let monthlyRows=[];
+function autoPaperNumber(){
+  const same=monthlyRows.filter(x=>x.month===monthEl.value&&Number(x.year)===Number(yearEl.value));
+  const next=same.length?Math.max(...same.map(x=>Number(x.paperNumber)||0))+1:1;
+  numberEl.value=next;
+  if(!titleEl.dataset.manual) titleEl.value="Paper "+pad2(next);
+  updateNamingRule();
+}
+titleEl.addEventListener("input",()=>{titleEl.dataset.manual=titleEl.value.trim()?"1":"";});
+[monthEl,yearEl].forEach(el=>el.addEventListener("change",autoPaperNumber));
+
 function render(rows){
+ monthlyRows=rows;
+ autoPaperNumber();
  rows.sort((a,b)=>String(a.month).localeCompare(String(b.month))||Number(a.paperNumber)-Number(b.paperNumber));
  count.textContent=`${rows.length} paper${rows.length===1?"":"s"}`;
  if(!rows.length){list.innerHTML='<div class="monthly-empty">No monthly papers added yet.</div>';return;}
@@ -337,7 +350,7 @@ form.addEventListener("submit",async e=>{
      });
    }
    await setDoc(doc(db,"monthlyTopRankingPapers",id),data,{merge:true});
-   [firstPdfEl,secondPdfEl,firstAnswerPdfEl,secondAnswerPdfEl].forEach(function(input){ input.value=""; });
+   [firstPdfEl,secondPdfEl,firstAnswerPdfEl,secondAnswerPdfEl].forEach(function(input){ input.value=""; }); delete titleEl.dataset.manual;
    save.textContent="Saved ✓";
    setTimeout(()=>{save.disabled=false;save.textContent="＋ Add Monthly Paper"},900);
  }catch(error){console.error(error);alert("Could not save monthly paper. Check Firestore permission."+(error.message?"\n\n"+error.message:""));save.disabled=false;save.textContent="Retry";}

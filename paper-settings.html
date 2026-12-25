@@ -136,6 +136,30 @@
              show the same shared controls, kept in sync.
         ================================================== -->
 
+
+        <!-- A/L | O/L SELECTION -->
+        <section class="paper-selector" aria-label="Paper level selection">
+            <div class="level-tabs" role="tablist">
+                <button type="button" class="level-tab active" data-level="al">A/L</button>
+                <button type="button" class="level-tab" data-level="ol">O/L</button>
+            </div>
+            <div class="cohort-tabs" id="cohortTabs"></div>
+        </section>
+        <style>
+        .paper-selector{margin:18px 0;padding:18px;border:1px solid rgba(255,255,255,.1);border-radius:18px;background:rgba(17,24,43,.94)}
+        .level-tabs{display:flex;gap:10px}.level-tab{flex:1;padding:16px;border-radius:14px;border:1px solid rgba(255,255,255,.14);background:#0c1323;color:#cbd5e1;font-size:20px;font-weight:900;cursor:pointer}
+        .level-tab.active{background:#A6FF2E;color:#000;border-color:#A6FF2E}
+        .cohort-tabs{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}
+        .cohort-tab{flex:1;min-width:140px;padding:13px;border-radius:12px;border:1px solid rgba(255,255,255,.14);background:#0c1323;color:#cbd5e1;font-weight:800;cursor:pointer}
+        .cohort-tab.active{background:linear-gradient(135deg,#5b4bff,#7c3aed);color:#fff;border-color:transparent}
+        .pending-card{padding:34px;text-align:center;border:1px dashed rgba(255,255,255,.2);border-radius:18px;color:#9aa8c0;background:rgba(17,24,43,.6)}
+        .pending-card h2{color:#f4f7ff;margin:0 0 8px}
+        .monthly-mini{margin:0 0 16px;padding:16px;border:1px solid rgba(166,255,46,.25);border-radius:14px;background:#0c1323}
+        .monthly-mini h3{margin:0 0 6px;color:#fff}.monthly-mini p{color:#9aa8c0;font-size:12px}
+        .monthly-row{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px 0;border-top:1px solid rgba(255,255,255,.07);color:#e5eaf5;font-size:13px}
+        .monthly-del{padding:7px 12px;border:0;border-radius:8px;background:rgba(255,107,122,.14);color:#ff9aa5;font-weight:800;cursor:pointer}
+        </style>
+
         <div class="cohort-grid">
 
 
@@ -406,6 +430,11 @@
                 class="paper-section-body"
                 id="al2027PaperList"
             >
+                <div class="monthly-mini" id="monthlyMini">
+                    <h3>Monthly Top Ranking Papers</h3>
+                    <p id="monthlyMiniCount">Loading…</p>
+                    <div id="monthlyMiniList"></div>
+                </div>
 
                 <p class="shared-note">
                     Shared A/L setting — these switches control both A/L 2027 and A/L 2028. There is no separate 2027 / 2028 paper setting in the database.
@@ -1003,6 +1032,16 @@
         </section>
 
 
+
+        <section class="pending-card" data-panel="al-2029" hidden>
+            <h2>A/L 2029</h2>
+            <p>Class not started yet. Papers will appear here when the A/L 2029 batch begins.</p>
+        </section>
+        <section class="pending-card" data-panel="grade-11-pending" hidden>
+            <h2>Grade 11</h2>
+            <p>Pending — new batch not opened yet.</p>
+        </section>
+
         </div><!-- /.cohort-grid -->
 
 
@@ -1088,6 +1127,68 @@
 <script src="admin-nav.js?v=5"></script>
 
 
+
+<script>
+(function(){
+  var COHORTS={al:[["al-2027","A/L 2027"],["al-2028","A/L 2028"],["al-2029","A/L 2029"]],
+               ol:[["grade-10","Grade 10"],["grade-11-pending","Grade 11"]]};
+  var level="al", cohort="al-2027";
+  var tabs=document.getElementById("cohortTabs");
+  function panelFor(key){
+    if(key==="al-2027") return document.querySelector('[data-cohort="al-2027"]');
+    if(key==="al-2028") return document.querySelector('[data-cohort="al-2028"]');
+    if(key==="grade-10") return document.querySelector('[data-cohort="grade-10"]')||document.getElementById("grade10PaperList").closest("section");
+    return document.querySelector('[data-panel="'+key+'"]');
+  }
+  function allPanels(){
+    return [panelFor("al-2027"),panelFor("al-2028"),panelFor("grade-10"),
+            document.querySelector('[data-panel="al-2029"]'),
+            document.querySelector('[data-panel="grade-11-pending"]'),
+            document.getElementById("grade11PaperList")?document.getElementById("grade11PaperList").closest("section"):null];
+  }
+  function render(){
+    tabs.innerHTML=COHORTS[level].map(function(c){
+      return '<button type="button" class="cohort-tab'+(c[0]===cohort?" active":"")+'" data-cohort-tab="'+c[0]+'">'+c[1]+'</button>';
+    }).join("");
+    tabs.querySelectorAll("[data-cohort-tab]").forEach(function(b){
+      b.addEventListener("click",function(){cohort=b.dataset.cohortTab;render();});
+    });
+    allPanels().forEach(function(p){ if(p) p.style.display="none"; });
+    var p=panelFor(cohort);
+    if(p){ p.style.display=""; p.hidden=false; }
+  }
+  document.querySelectorAll(".level-tab").forEach(function(b){
+    b.addEventListener("click",function(){
+      level=b.dataset.level; cohort=COHORTS[level][0][0];
+      document.querySelectorAll(".level-tab").forEach(function(x){x.classList.toggle("active",x===b);});
+      render();
+    });
+  });
+  render();
+})();
+</script>
+<script type="module">
+import {db,doc,deleteDoc,onSnapshot,collection} from "./firebase.js";
+const countEl=document.getElementById("monthlyMiniCount"), listEl=document.getElementById("monthlyMiniList");
+const monthNames={january:"January",february:"February",march:"March",april:"April",may:"May",june:"June",july:"July",august:"August",september:"September",october:"October",november:"November",december:"December"};
+onSnapshot(collection(db,"monthlyTopRankingPapers"),(snap)=>{
+  const rows=[]; snap.forEach(d=>rows.push(Object.assign({id:d.id},d.data())));
+  rows.sort((a,b)=>(Number(a.year)-Number(b.year))||String(a.month).localeCompare(String(b.month))||Number(a.paperNumber)-Number(b.paperNumber));
+  const published=rows.filter(r=>r.published!==false).length;
+  countEl.textContent=published+" published · "+rows.length+" total monthly papers (realtime)";
+  listEl.innerHTML=rows.length?rows.map(r=>
+    '<div class="monthly-row"><span><strong>'+(monthNames[r.month]||r.month)+" "+r.year+" — Paper "+String(r.paperNumber).padStart(2,"0")+"</strong> "+
+    (r.published!==false?"· Published":"· Hidden")+'</span>'+
+    '<button type="button" class="monthly-del" data-del="'+r.id+'">Delete</button></div>').join("")
+    :'<p>No monthly papers yet.</p>';
+  listEl.querySelectorAll("[data-del]").forEach(btn=>btn.addEventListener("click",async()=>{
+    if(!confirm("Delete this monthly paper? Students will no longer see it.")) return;
+    btn.disabled=true; btn.textContent="Deleting…";
+    try{ await deleteDoc(doc(db,"monthlyTopRankingPapers",btn.dataset.del)); }
+    catch(e){ alert("Delete failed: "+e.message); btn.disabled=false; btn.textContent="Delete"; }
+  }));
+});
+</script>
 </body>
 
 </html>
