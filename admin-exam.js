@@ -20,7 +20,9 @@ import {
     quizScheduleWarnings,
     formatExamDateTime,
     colomboInputToEpoch,
-    epochToColomboInput
+    epochToColomboInput,
+    gradeQuiz,
+    correctAnswerText
 } from "./exam-shared.js?v=2";
 
 function esc(value) {
@@ -79,7 +81,8 @@ async function initAdminExam() {
         deleteBtn: document.getElementById("examDeleteBtn"),
         resultsQuiz: document.getElementById("examResultsQuiz"),
         resultsMessage: document.getElementById("examResultsMessage"),
-        resultsList: document.getElementById("examResultsList")
+        resultsList: document.getElementById("examResultsList"),
+        report: document.getElementById("examReport")
     };
 
     let fb = null;
@@ -544,12 +547,94 @@ async function initAdminExam() {
     /* ---------- Results ---------- */
     els.resultsQuiz.addEventListener("change", loadResults);
 
+
+    /* ---------- Exam report: summary, hardest questions,
+       time management, individual student monitoring ---------- */
+    function renderExamReport(quiz, rows) {
+        if (!els.report) return;
+        if (!quiz || !rows.length) { els.report.innerHTML = ""; return; }
+        const questions = Array.isArray(quiz.questions) ? quiz.questions : [];
+        const percents = rows.map((r) => Number(r.percent) || 0).sort((a, b) => a - b);
+        const avg = Math.round(percents.reduce((a, b) => a + b, 0) / percents.length);
+        const median = percents[Math.floor(percents.length / 2)];
+        const times = rows.map((r) => Number(r.timeTakenSeconds) || 0).filter((t) => t > 0);
+        const avgTime = times.length ? Math.round(times.reduce((a, b) => a + b, 0) / times.length) : 0;
+        const fastest = rows.slice().sort((a, b) => (Number(a.timeTakenSeconds) || 1e9) - (Number(b.timeTakenSeconds) || 1e9))[0];
+        const slowest = rows.slice().sort((a, b) => (Number(b.timeTakenSeconds) || 0) - (Number(a.timeTakenSeconds) || 0))[0];
+        const autoCount = rows.filter((r) => r.autoSubmitted).length;
+        const tabCount = rows.filter((r) => Number(r.tabSwitches) > 0).length;
+        const belowHalf = rows.filter((r) => (Number(r.percent) || 0) < 50).length;
+
+        const qStats = questions.map((q, qi) => {
+            let wrong = 0, blank = 0;
+            const wrongPicks = {};
+            rows.forEach((r) => {
+                const graded = gradeQuiz(quiz, r.answers || {});
+                const pq = graded.perQuestion[qi];
+                const given = (r.answers || {})[q.id];
+                if (given === undefined || given === "") blank += 1;
+                if (pq && !pq.correct) {
+                    wrong += 1;
+                    if (q.type === "mcq" && given !== undefined) {
+                        const label = String((q.options || [])[Number(given)] || given);
+                        wrongPicks[label] = (wrongPicks[label] || 0) + 1;
+                    }
+                }
+            });
+            const topWrong = Object.entries(wrongPicks).sort((a, b) => b[1] - a[1])[0];
+            return { q, qi, wrong, blank, wrongPct: Math.round((wrong / rows.length) * 100), topWrong };
+        }).sort((a, b) => b.wrongPct - a.wrongPct);
+
+        const card = (label, value) =>
+            '<div class="exam-result-row"><div class="exam-result-main"><strong>' + esc(label) +
+            '</strong><small>' + esc(value) + '</small></div></div>';
+
+        const ranked = rows.slice().sort((a, b) =>
+            (Number(b.percent) || 0) - (Number(a.percent) || 0) ||
+            (Number(a.timeTakenSeconds) || 0) - (Number(b.timeTakenSeconds) || 0));
+
+        els.report.innerHTML =
+            '<h3 style="margin:16px 0 8px">Exam Report — ' + esc(quiz.title || "") + '</h3>' +
+            card("Class summary", rows.length + " students · average " + avg + "% · median " + median +
+                "% · highest " + percents[percents.length - 1] + "% · lowest " + percents[0] +
+                "% · below 50%: " + belowHalf + " students") +
+            card("Time management", "Average time " + formatDuration(avgTime) +
+                " of " + (quiz.timeLimitMinutes || "—") + " min · fastest " +
+                (fastest ? (fastest.studentName || fastest.studentId) + " (" + formatDuration(fastest.timeTakenSeconds) + ")" : "—") +
+                " · slowest " + (slowest ? (slowest.studentName || slowest.studentId) + " (" + formatDuration(slowest.timeTakenSeconds) + ")" : "—") +
+                " · auto-submitted (time up): " + autoCount) +
+            card("Integrity", tabCount + " student(s) left the exam tab" +
+                (tabCount ? " — see individual list below" : "")) +
+            '<h3 style="margin:16px 0 8px">Most wrong answers</h3>' +
+            qStats.slice(0, 10).map((s) => card(
+                "Q" + (s.qi + 1) + " — " + s.wrongPct + "% wrong (" + s.wrong + "/" + rows.length + ")",
+                String(s.q.text || "").slice(0, 140) + " · Correct: " + correctAnswerText(s.q) +
+                (s.topWrong ? " · Most picked wrong: " + s.topWrong[0] + " (" + s.topWrong[1] + ")" : "") +
+                (s.blank ? " · blank: " + s.blank : "")
+            )).join("") +
+            '<h3 style="margin:16px 0 8px">Individual student monitoring</h3>' +
+            ranked.map((r, i) => {
+                const graded = gradeQuiz(quiz, r.answers || {});
+                const wrongQs = graded.perQuestion
+                    .map((pq, qi) => pq.correct ? null : "Q" + (qi + 1)).filter(Boolean).join(", ");
+                return card(
+                    "#" + (i + 1) + " " + (r.studentName || "Student") + " · " + (r.studentId || "") +
+                    " — " + r.score + "/" + r.total + " (" + r.percent + "%)",
+                    "Time " + formatDuration(r.timeTakenSeconds) +
+                    (r.autoSubmitted ? " · auto-submitted" : "") +
+                    (Number(r.tabSwitches) > 0 ? " · left tab " + Number(r.tabSwitches) + "×" : "") +
+                    " · wrong: " + (wrongQs || "none")
+                );
+            }).join("");
+    }
+
     async function loadResults() {
         const quizId = els.resultsQuiz.value;
         els.resultsMessage.classList.remove("error");
         if (!quizId) {
             els.resultsMessage.textContent = "";
             els.resultsList.innerHTML = "";
+            if (els.report) els.report.innerHTML = "";
             return;
         }
         els.resultsMessage.textContent = "Loading submissions…";
@@ -564,6 +649,7 @@ async function initAdminExam() {
             els.resultsMessage.textContent = rows.length
                 ? rows.length + " submission" + (rows.length === 1 ? "" : "s") + "."
                 : "";
+            renderExamReport(quizzes.find((q) => q.id === quizId), rows);
             if (!rows.length) {
                 els.resultsList.innerHTML = '<div class="exam-empty">No submissions yet for this quiz.</div>';
                 return;
