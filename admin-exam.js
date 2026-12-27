@@ -593,6 +593,27 @@ async function initAdminExam() {
             (Number(b.percent) || 0) - (Number(a.percent) || 0) ||
             (Number(a.timeTakenSeconds) || 0) - (Number(b.timeTakenSeconds) || 0));
 
+        const bar = (label, pct, value, color) =>
+            '<div style="display:grid;grid-template-columns:110px 1fr 90px;gap:10px;align-items:center;margin:6px 0;font-size:12px;color:#cbd5e1">' +
+            '<span>' + esc(label) + '</span>' +
+            '<span style="height:16px;border-radius:8px;background:rgba(255,255,255,.08);overflow:hidden;display:block">' +
+            '<span style="display:block;height:100%;width:' + Math.max(0, Math.min(100, pct)) + '%;background:' + (color || "#A6FF2E") + ';border-radius:8px"></span></span>' +
+            '<span>' + esc(value) + '</span></div>';
+        const bands = [[0,24],[25,49],[50,74],[75,89],[90,100]].map(([lo,hi]) => {
+            const n = rows.filter((r) => (Number(r.percent)||0) >= lo && (Number(r.percent)||0) <= hi).length;
+            return { label: lo + "–" + hi + "%", n, pct: Math.round((n / rows.length) * 100) };
+        });
+        const scoreChart = '<h3 style="margin:16px 0 8px">Score distribution</h3>' +
+            bands.map((b) => bar(b.label, b.pct, b.n + " students (" + b.pct + "%)")).join("");
+        const wrongChart = '<h3 style="margin:16px 0 8px">Wrong answers by question</h3>' +
+            qStats.slice(0, 10).map((s) => bar("Q" + (s.qi + 1), s.wrongPct,
+                s.wrongPct + "% wrong", s.wrongPct >= 60 ? "#ff6b7a" : s.wrongPct >= 35 ? "#ffb020" : "#A6FF2E")).join("");
+        const limitSec = (Number(quiz.timeLimitMinutes) || 0) * 60;
+        const timeChart = limitSec ? '<h3 style="margin:16px 0 8px">Time used (top 10 slowest)</h3>' +
+            rows.slice().sort((a,b)=>(Number(b.timeTakenSeconds)||0)-(Number(a.timeTakenSeconds)||0)).slice(0,10)
+                .map((r) => bar(r.studentId || "", Math.round(((Number(r.timeTakenSeconds)||0)/limitSec)*100),
+                    formatDuration(r.timeTakenSeconds), "#5b8cff")).join("") : "";
+
         els.report.innerHTML =
             '<h3 style="margin:16px 0 8px">Exam Report — ' + esc(quiz.title || "") + '</h3>' +
             card("Class summary", rows.length + " students · average " + avg + "% · median " + median +
@@ -605,6 +626,7 @@ async function initAdminExam() {
                 " · auto-submitted (time up): " + autoCount) +
             card("Integrity", tabCount + " student(s) left the exam tab" +
                 (tabCount ? " — see individual list below" : "")) +
+            scoreChart + timeChart + wrongChart +
             '<h3 style="margin:16px 0 8px">Most wrong answers</h3>' +
             qStats.slice(0, 10).map((s) => card(
                 "Q" + (s.qi + 1) + " — " + s.wrongPct + "% wrong (" + s.wrong + "/" + rows.length + ")",
