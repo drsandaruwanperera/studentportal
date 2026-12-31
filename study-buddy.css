@@ -10,10 +10,13 @@
   display: none;
   align-items: center;
   gap: 8px;
-  padding: 10px 12px;
-  max-width: 52px;
-  overflow: hidden;
-  white-space: nowrap;
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
   border: 1px solid rgba(166, 255, 46, 0.55);
   border-radius: 999px;
   background: rgba(8, 18, 38, 0.92);

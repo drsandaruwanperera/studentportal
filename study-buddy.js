@@ -72,9 +72,44 @@ export function initStudyBuddy(options) {
         fab.className = "sb-fab";
         fab.setAttribute("aria-label", "Open Study Buddy AI chat");
         fab.innerHTML =
-            '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l1.9 4.6L18.5 9l-4.6 1.4L12 15l-1.9-4.6L5.5 9l4.6-1.4z"/><path d="M19 15.5l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8z"/></svg>' +
-            "<span>Study Buddy</span>";
-        fab.addEventListener("click", () => openChat());
+            '<svg width="30" height="30" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="8" width="16" height="11" rx="3"/><path d="M12 8V4"/><circle cx="12" cy="3" r="1" fill="currentColor"/><circle cx="9" cy="13" r="1" fill="currentColor"/><circle cx="15" cy="13" r="1" fill="currentColor"/><path d="M9.5 16.5h5"/><path d="M4 13H2.5M21.5 13H20"/></svg>';
+        // Draggable anywhere; tap opens chat. Position remembered.
+        (function () {
+            var dragged = false;
+            try {
+                var saved = JSON.parse(localStorage.getItem("sbFabPos") || "null");
+                if (saved && isFinite(saved.x) && isFinite(saved.y)) {
+                    fab.style.left = Math.min(Math.max(4, saved.x), innerWidth - 60) + "px";
+                    fab.style.top = Math.min(Math.max(4, saved.y), innerHeight - 60) + "px";
+                    fab.style.right = "auto"; fab.style.bottom = "auto";
+                }
+            } catch (e) {}
+            fab.addEventListener("pointerdown", function (ev) {
+                var r = fab.getBoundingClientRect();
+                var dx = ev.clientX - r.left, dy = ev.clientY - r.top;
+                dragged = false;
+                function move(e) {
+                    if (Math.abs(e.clientX - (r.left + dx)) + Math.abs(e.clientY - (r.top + dy)) > 6) dragged = true;
+                    if (!dragged) return;
+                    fab.style.left = Math.min(Math.max(4, e.clientX - dx), innerWidth - r.width - 4) + "px";
+                    fab.style.top = Math.min(Math.max(4, e.clientY - dy), innerHeight - r.height - 4) + "px";
+                    fab.style.right = "auto"; fab.style.bottom = "auto";
+                }
+                function up() {
+                    removeEventListener("pointermove", move);
+                    removeEventListener("pointerup", up);
+                    if (dragged) {
+                        try { localStorage.setItem("sbFabPos", JSON.stringify({ x: parseFloat(fab.style.left), y: parseFloat(fab.style.top) })); } catch (e) {}
+                    }
+                }
+                addEventListener("pointermove", move);
+                addEventListener("pointerup", up);
+            });
+            fab.addEventListener("click", function (ev) {
+                if (dragged) { ev.preventDefault(); ev.stopPropagation(); dragged = false; return; }
+                openChat();
+            });
+        })();
         document.body.appendChild(fab);
 
         panel = document.createElement("section");
