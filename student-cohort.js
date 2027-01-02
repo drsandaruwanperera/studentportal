@@ -29,6 +29,7 @@ function cohort(type, alYear = "") {
         type === "grade11" ? "./grade-11/dashboard.html?v=lmt-20261129" :
         type === "al" && alYear === "2027" ? "./al-2027/dashboard.html?v=lmt-20261129" :
         type === "al" && alYear === "2028" ? "./al-2028/dashboard.html?v=lmt-20261129" :
+        type === "al" && alYear === "2029" ? "./al-2029/dashboard.html?v=lmt-20270102" :
         "";
 
     return {
@@ -58,8 +59,7 @@ function normalizeCategory(value) {
  *   5. Every other five-digit ID -> A/L 2027
  *   6. Firestore/session studentType, category, grade and alYear fields
  *
- * A/L 2029 IDs are recognised as A/L, but have no dashboard yet; callers must
- * show a clear message instead of redirecting when dashboardPath is empty.
+ * A/L 2029 IDs (A29xxx) route to the A/L 2029 dashboard.
  */
 export function resolveStudentCohort(studentId, data = {}) {
     const id = normalizeStudentId(studentId);
