@@ -44,3 +44,9 @@ body{font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;back
 .registration-message{margin-top:14px;font-size:14px;line-height:1.5}
 .registration-footer{margin-top:18px;color:#7286a3;font-size:12.5px;text-align:center}
 @media(max-width:900px){.registration-wrapper{grid-template-columns:1fr;gap:26px;padding:30px 18px}.registration-brand h1{font-size:36px}.registration-steps,.security-note{display:none}.registration-card{padding:26px 20px}}
+
+.support-box{margin-top:18px;align-items:center}
+.support-icon{width:40px;height:40px;border-radius:12px;background:rgba(166,255,46,.14);border:1px solid rgba(166,255,46,.4);color:#a6ff2e;display:grid;place-items:center;font-weight:900;font-size:18px;flex:none}
+.support-content strong{display:block;font-size:14.5px}
+.support-content span{display:block;color:#aebdd4;font-size:13px;line-height:1.5;margin:2px 0 4px}
+.support-content a{color:#a6ff2e;font-weight:800;text-decoration:none;font-size:15px}
